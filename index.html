@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v2.7</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v2.8</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -1032,6 +1032,46 @@
       border-color: var(--accent);
     }
 
+    .text-align-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #0f172a;
+      border: 1px solid #243249;
+      border-radius: 10px;
+    }
+
+    .text-align-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .text-align-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .align-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .align-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     .phrase-toolbar {
       display: flex;
       align-items: center;
@@ -1189,7 +1229,7 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span>匯入 CAD</span>
         </button>
-        <span class="version-badge" title="程式版本">v2.7</span>
+        <span class="version-badge" title="程式版本">v2.8</span>
         <input id="cadFileInput" type="file" accept="image/*" class="hidden" />
         <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
       </div>
@@ -1363,6 +1403,15 @@
           <button id="btnTextClear" class="btn-secondary">清除</button>
         </div>
 
+        <div class="text-align-bar">
+          <span class="text-align-label">文字對齊</span>
+          <div class="text-align-group" id="textAlignGroup">
+            <button type="button" class="align-btn" data-align="left">靠左</button>
+            <button type="button" class="align-btn active" data-align="center">置中</button>
+            <button type="button" class="align-btn" data-align="right">靠右</button>
+          </div>
+        </div>
+
         <div class="phrase-toolbar">
           <div class="phrase-toolbar-group">
             <button id="btnViewCategory" class="pill-toggle active">分類檢視</button>
@@ -1429,10 +1478,11 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v2.7';
+      const APP_VERSION = 'v2.8';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
+      const STORAGE_TEXT_ALIGN_KEY = 'cad_overlay_text_align_v2';
 
       const DEFAULT_PHRASES = [
         { id: 'p1', text: '1F', category: '樓層' },
@@ -1512,6 +1562,7 @@
         textModal: document.getElementById('textModal'),
         textModalTitle: document.getElementById('textModalTitle'),
         textAnnInput: document.getElementById('textAnnInput'),
+        textAlignGroup: document.getElementById('textAlignGroup'),
         btnTextClear: document.getElementById('btnTextClear'),
         btnViewCategory: document.getElementById('btnViewCategory'),
         btnViewAll: document.getElementById('btnViewAll'),
@@ -1567,6 +1618,7 @@
           uiTier: 'lite', // 'lite' (精緻版: 箭頭、文字、雲朵、直線) | 'pro' (專業版: +矩形、圓形)
           tool: 'arrow', // 'arrow'|'text'|'cloud'|'line'|'rect'|'ellipse'|null (null = 純選取狀態)
           color: '#ef4444',
+          textAlign: 'center', // 'left' | 'center' | 'right'
           sizes: {
             arrow: 12,
             line: 12,
@@ -2015,10 +2067,17 @@
           g.fillStyle = ann.color;
           g.font = `700 ${ann.size}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
           g.textBaseline = 'middle';
-          g.textAlign = 'left';
+          const align = ann.align || 'center';
+          g.textAlign = align;
+          let textX = ann.x + box.padX;
+          if (align === 'center') {
+            textX = ann.x + box.w / 2;
+          } else if (align === 'right') {
+            textX = ann.x + box.w - box.padX;
+          }
           for (let i = 0; i < box.lines.length; i++) {
             const lineY = ann.y + box.padY + (i + 0.5) * box.lineHeight;
-            g.fillText(box.lines[i], ann.x + box.padX, lineY);
+            g.fillText(box.lines[i], textX, lineY);
           }
         }
         g.restore();
@@ -3261,6 +3320,34 @@
 
       /* ==================== N. Text Annotation & Custom Quick-Phrase Combiner ==================== */
       let textDialogContext = null;
+      let dialogTextAlign = 'center';
+
+      function setDialogTextAlign(align, persist = true) {
+        dialogTextAlign = (align === 'left' || align === 'right' || align === 'center') ? align : 'center';
+        el.textAnnInput.style.textAlign = dialogTextAlign;
+        if (el.textAlignGroup) {
+          el.textAlignGroup.querySelectorAll('.align-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.align === dialogTextAlign);
+          });
+        }
+        state.draw.textAlign = dialogTextAlign;
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_TEXT_ALIGN_KEY, dialogTextAlign);
+          } catch (err) {
+            // Ignore storage errors
+          }
+        }
+      }
+
+      if (el.textAlignGroup) {
+        el.textAlignGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('.align-btn');
+          if (!btn) return;
+          setDialogTextAlign(btn.dataset.align, true);
+          el.textAnnInput.focus();
+        });
+      }
 
       function loadPhrases() {
         try {
@@ -3406,6 +3493,10 @@
 
         el.textModalTitle.textContent = context.mode === 'edit' ? '編輯文字註解' : '新增文字註解';
         el.textAnnInput.value = context.mode === 'edit' ? context.ann.text : '';
+        const initAlign = context.mode === 'edit'
+          ? (context.ann.align || state.draw.textAlign || 'center')
+          : (state.draw.textAlign || 'center');
+        setDialogTextAlign(initAlign, false);
         renderPhrasePanel();
         el.textModal.classList.remove('hidden');
         setTimeout(() => {
@@ -3525,6 +3616,7 @@
         }
         if (textDialogContext.mode === 'edit') {
           textDialogContext.ann.text = val;
+          textDialogContext.ann.align = dialogTextAlign;
         } else {
           const ann = {
             id: genId('ann'),
@@ -3532,6 +3624,7 @@
             x: textDialogContext.worldX,
             y: textDialogContext.worldY,
             text: val,
+            align: dialogTextAlign,
             color: state.draw.color,
             size: state.draw.sizes.text || 40
           };
@@ -3817,8 +3910,11 @@
         try {
           const savedTier = localStorage.getItem(STORAGE_DRAW_UI_TIER_KEY);
           applyDrawUiTier(savedTier === 'pro' ? 'pro' : 'lite');
+          const savedAlign = localStorage.getItem(STORAGE_TEXT_ALIGN_KEY);
+          setDialogTextAlign(savedAlign || 'center', false);
         } catch (err) {
           applyDrawUiTier('lite');
+          setDialogTextAlign('center', false);
         }
         pushHistory();
         syncOrientationLayout();
