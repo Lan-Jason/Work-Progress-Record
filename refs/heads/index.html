@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v2.1</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.1</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -101,24 +101,114 @@
       background: var(--bg-dark);
     }
 
-    /* Top Bar */
+    /* Top Bar (Unified with Bottom 4-Button Style & Zero-Overflow Layout) */
     .top-bar {
       flex-shrink: 0;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: calc(7px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 7px calc(10px + env(safe-area-inset-left));
+      flex-direction: column;
+      gap: 4px;
+      padding: calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 4px calc(6px + env(safe-area-inset-left));
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       z-index: 30;
+      width: 100%;
+      overflow: hidden;
     }
 
-    .top-group {
+    .top-actions-primary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+
+    .top-meta-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
+      width: 100%;
       min-width: 0;
+    }
+
+    .top-history-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .top-tab {
+      flex-direction: row;
+      gap: 4px;
+      min-width: 0;
+      min-height: 26px;
+      padding: 4px 4px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      line-height: 1.2;
+    }
+
+    .top-tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-tab .icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .top-tab-photo {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #38bdf8;
+    }
+
+    .top-tab-photo:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .top-tab-cad {
+      background: rgba(129, 140, 248, 0.16);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #a5b4fc;
+    }
+
+    .top-tab-cad:hover:not(:disabled) {
+      background: rgba(129, 140, 248, 0.25);
+    }
+
+    .top-tab-util {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    .top-tab-util:hover:not(:disabled) {
+      background: #283548;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+
+    .top-tab-export {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+
+    .top-tab-export:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .top-tab-compact {
+      min-height: 24px;
+      padding: 3px 7px;
     }
 
     .version-badge {
@@ -126,12 +216,12 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.3px;
       line-height: 1.3;
@@ -182,23 +272,25 @@
     }
 
     .status-strip {
-      flex: 1;
+      flex: 1 1 0;
       min-width: 0;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 6px;
-      padding: 4px 10px;
+      min-height: 24px;
+      padding: 2px 8px;
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid #1e293b;
-      border-radius: 999px;
-      font-size: 12px;
+      border-radius: 7px;
+      font-size: 11px;
       color: var(--text-muted);
       overflow: hidden;
     }
 
     .cad-name {
-      max-width: 150px;
+      flex: 1 1 0;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -284,38 +376,49 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
     }
 
     .zoom-btn {
-      width: 38px;
-      height: 34px;
+      width: 44px;
+      height: 40px;
       border-radius: 10px;
-      background: rgba(17, 24, 39, 0.86);
-      border: 1px solid #334155;
+      background: #1e293b;
+      border: 1px solid #475569;
       color: #f8fafc;
-      font-size: 18px;
-      font-weight: 600;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .zoom-btn:hover:not(:disabled) {
+      background: #283548;
+      border-color: var(--accent);
     }
 
     .zoom-fit-btn {
-      width: 38px;
-      height: 30px;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 0 2px;
+      width: 44px;
+      height: 34px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 4px;
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
     }
 
     .zoom-percent {
       font-size: 11px;
-      font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid #1e293b;
-      padding: 2px 6px;
-      border-radius: 6px;
-      min-width: 38px;
+      font-weight: 700;
+      color: #e2e8f0;
+      padding: 2px 4px;
+      min-width: 44px;
       text-align: center;
     }
 
@@ -336,10 +439,6 @@
       border: 1px solid #334155;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       max-width: calc(100% - 20px);
-    }
-
-    #annContextBar {
-      top: 46px;
     }
 
     #layerContextBar {
@@ -413,7 +512,7 @@
       display: none !important;
     }
 
-    /* ==================== 4. Bottom Bar (Portrait Mode) ==================== */
+    /* ==================== 4. Bottom Bar (Portrait Mode — 50% Compact Height) ==================== */
     .bottom-bar {
       flex-shrink: 0;
       display: flex;
@@ -426,8 +525,8 @@
     .draw-subbar {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 7px 10px;
+      gap: 4px;
+      padding: 4px 8px;
       background: var(--bg-panel-2);
       border-bottom: 1px solid var(--border);
     }
@@ -435,9 +534,9 @@
     .tool-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: 1px;
       scrollbar-width: none;
     }
 
@@ -445,42 +544,104 @@
 
     .tool-btn {
       flex: 1 0 auto;
-      min-width: 56px;
-      padding: 7px 8px;
-      border-radius: 9px;
+      min-width: 38px;
+      min-height: 22px;
+      padding: 3px 6px;
+      border-radius: 6px;
       background: #1e293b;
       border: 1px solid #334155;
       color: #cbd5e1;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
+      line-height: 1.15;
     }
 
     .tool-btn.active {
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(56, 189, 248, 0.22);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .ui-tier-btn {
+      flex: 0 0 auto;
+      min-height: 22px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .ui-tier-btn.is-pro {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(192, 132, 252, 0.6);
+      color: #e9d5ff;
+    }
+
+    .tool-sep {
+      width: 1px;
+      height: 14px;
+      background: #334155;
+      flex-shrink: 0;
+      margin: 0 1px;
+    }
+
+    .ann-action-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ann-act-btn {
+      flex: 0 0 auto;
+      min-height: 22px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .ann-act-btn:hover:not(:disabled) {
+      background: #2c3c54;
+    }
+
+    .ann-act-btn.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
     }
 
     .style-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .swatch-group {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .swatch {
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
       border-radius: 999px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.28);
       padding: 0;
       flex-shrink: 0;
     }
@@ -491,6 +652,7 @@
       transform: scale(1.08);
     }
 
+    /* Prominent Size Stepper (− / +) — One size larger than compact buttons for easy tapping */
     .size-stepper {
       display: flex;
       align-items: center;
@@ -499,33 +661,50 @@
     }
 
     .step-btn {
-      width: 38px;
-      height: 32px;
-      border-radius: 9px;
-      background: #1e293b;
-      border: 1px solid #475569;
+      width: 52px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #26354d, #1e293b);
+      border: 1.5px solid #64748b;
       color: #f8fafc;
-      font-size: 18px;
+      font-size: 22px;
       font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: #2d3f5b;
+      border-color: var(--accent);
     }
 
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 7px calc(8px + env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
       background: var(--bg-panel);
     }
 
     .mode-tab {
-      flex-direction: column;
-      gap: 3px;
-      padding: 8px 4px;
-      border-radius: 10px;
+      flex-direction: row;
+      gap: 4px;
+      min-width: 0;
+      min-height: 26px;
+      padding: 4px 4px;
+      border-radius: 7px;
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       border: 1px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .mode-tab .icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
 
     .mode-tab.active {
@@ -537,8 +716,16 @@
     /* Small Portrait Tweaks */
     @media (max-width: 640px) {
       .top-bar {
-        padding: calc(6px + env(safe-area-inset-top)) 8px 6px 8px;
-        gap: 5px;
+        padding: calc(4px + env(safe-area-inset-top)) calc(5px + env(safe-area-inset-right)) 4px calc(5px + env(safe-area-inset-left));
+        gap: 4px;
+      }
+      .top-tab {
+        padding: 4px 2px;
+        gap: 3px;
+        font-size: 11px;
+      }
+      .top-tab-compact {
+        padding: 3px 6px;
       }
       .btn-primary, .btn-export {
         padding: 6px 9px;
@@ -547,12 +734,13 @@
       .hide-xs {
         display: none;
       }
-      .cad-name, .status-sep {
+      .status-sep {
         display: none;
       }
       .mode-tab {
         font-size: 11px;
-        padding: 7px 2px;
+        padding: 4px 2px;
+        gap: 3px;
       }
     }
 
@@ -567,50 +755,55 @@
       display: inline;
     }
 
-    /* Compact Top Bar (~38px) — Version Badge Remains Visible */
+    /* Compact Single-Row Top Bar (~36px) in Landscape — Zero Overflow */
     body.is-landscape .top-bar {
-      height: 38px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
       padding: 3px calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
       gap: 6px;
     }
-    body.is-landscape .top-group {
-      gap: 5px;
+    body.is-landscape .top-actions-primary {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: auto;
+      flex-shrink: 0;
+    }
+    body.is-landscape .top-meta-row {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      gap: 6px;
+    }
+    body.is-landscape .top-tab {
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    body.is-landscape .top-tab-compact {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px 6px;
+    }
+    body.is-landscape .top-tab .icon {
+      width: 14px;
+      height: 14px;
     }
     body.is-landscape .version-badge {
-      padding: 2px 6px;
+      padding: 1px 6px;
       font-size: 10px;
     }
-    body.is-landscape .top-bar .btn-primary,
-    body.is-landscape .top-bar .btn-export,
-    body.is-landscape .top-bar .btn-secondary {
-      padding: 4px 8px;
-      font-size: 12px;
-      min-height: 30px;
-      border-radius: 8px;
-    }
-    body.is-landscape .top-bar .btn-icon-only {
-      min-width: 32px;
-      min-height: 30px;
-      padding: 4px;
-    }
-    body.is-landscape .top-bar .icon {
-      width: 16px;
-      height: 16px;
-    }
     body.is-landscape .status-strip {
-      background: transparent;
-      border: none;
-      padding: 0;
-      justify-content: flex-start;
-    }
-    body.is-landscape .cad-name,
-    body.is-landscape .status-sep,
-    body.is-landscape .status-date {
-      display: none;
+      min-height: 26px;
+      padding: 2px 7px;
     }
     body.is-landscape .gps-warn-pill {
-      padding: 2px 7px;
-      font-size: 11px;
+      padding: 1px 6px;
+      font-size: 10px;
     }
 
     /* 3-Column Workspace Grid */
@@ -646,6 +839,7 @@
     }
     body.is-landscape .mode-tabs::-webkit-scrollbar { display: none; }
     body.is-landscape .mode-tab {
+      flex-direction: column;
       flex: 1;
       min-height: 48px;
       padding: 5px 2px;
@@ -662,13 +856,13 @@
     body.is-landscape .draw-subbar {
       grid-column: 3;
       grid-row: 1;
-      width: calc(64px + env(safe-area-inset-right));
-      padding: 6px calc(5px + env(safe-area-inset-right)) 6px 5px;
+      width: calc(96px + env(safe-area-inset-right));
+      padding: 7px calc(6px + env(safe-area-inset-right)) 7px 6px;
       border-left: 1px solid var(--border);
       border-bottom: none;
       overflow-y: auto;
       overflow-x: hidden;
-      gap: 6px;
+      gap: 7px;
       justify-content: flex-start;
     }
     body.is-landscape .draw-subbar::-webkit-scrollbar { display: none; }
@@ -676,44 +870,73 @@
       flex-direction: column;
       overflow: visible;
       padding-bottom: 0;
-      gap: 4px;
+      gap: 5px;
     }
     body.is-landscape .tool-btn {
       flex: none;
       width: 100%;
       min-width: 0;
+      min-height: 36px;
+      padding: 7px 4px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    body.is-landscape .ui-tier-btn {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 4px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    body.is-landscape .tool-sep {
+      width: 100%;
+      height: 1px;
+      margin: 2px 0;
+    }
+    body.is-landscape .ann-action-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      width: 100%;
+      gap: 4px;
+    }
+    body.is-landscape .ann-act-btn {
+      width: 100%;
+      min-height: 34px;
       padding: 6px 2px;
       font-size: 11px;
-      border-radius: 7px;
+      border-radius: 8px;
+    }
+    body.is-landscape #btnAnnEditText {
+      grid-column: 1 / -1;
     }
     body.is-landscape .style-row {
       flex-direction: column;
       align-items: stretch;
-      gap: 6px;
-      padding-top: 6px;
+      gap: 8px;
+      padding-top: 7px;
       border-top: 1px solid #1e293b;
     }
     body.is-landscape .swatch-group {
       display: grid;
-      grid-template-columns: repeat(2, 22px);
+      grid-template-columns: repeat(3, 24px);
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
     }
     body.is-landscape .swatch {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
     body.is-landscape .size-stepper {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 4px;
+      gap: 6px;
       width: 100%;
     }
     body.is-landscape .step-btn {
       width: 100%;
-      height: 30px;
-      font-size: 16px;
-      border-radius: 7px;
+      height: 52px;
+      font-size: 26px;
+      border-radius: 10px;
     }
 
     /* Right Sidebar (Layer Mode when layer selected) */
@@ -751,28 +974,26 @@
       padding: 4px 10px;
       font-size: 11px;
     }
-    body.is-landscape #annContextBar {
-      top: 34px;
-      padding: 4px 6px;
-    }
     body.is-landscape .zoom-controls {
       top: 6px;
       right: 6px;
       gap: 4px;
+      padding: 4px;
     }
     body.is-landscape .zoom-btn {
-      width: 34px;
-      height: 30px;
-      font-size: 16px;
-      border-radius: 8px;
+      width: 40px;
+      height: 36px;
+      font-size: 20px;
+      border-radius: 9px;
     }
     body.is-landscape .zoom-fit-btn {
-      height: 28px;
-      font-size: 10px;
+      height: 30px;
+      font-size: 11px;
     }
     body.is-landscape .zoom-percent {
       font-size: 10px;
       padding: 2px 4px;
+      min-width: 40px;
     }
 
     /* ==================== 6. Full-Screen Collapsed UI Mode ==================== */
@@ -896,7 +1117,7 @@
     .text-input-row {
       display: flex;
       gap: 8px;
-      align-items: stretch;
+      align-items: flex-start;
     }
 
     .text-input {
@@ -908,11 +1129,55 @@
       color: #ffffff;
       padding: 10px 12px;
       font-size: 15px;
+      line-height: 1.45;
+      resize: vertical;
+      min-height: 76px;
+      max-height: 180px;
       outline: none;
     }
 
     .text-input:focus {
       border-color: var(--accent);
+    }
+
+    .text-align-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #0f172a;
+      border: 1px solid #243249;
+      border-radius: 10px;
+    }
+
+    .text-align-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .text-align-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .align-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .align-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .phrase-toolbar {
@@ -1061,48 +1326,266 @@
       border-radius: 6px;
       object-fit: contain;
     }
+
+    /* Mobile-First Bottom Sheets for Shared CAD Library & Save-to-Project */
+    .btn-cad {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.32);
+    }
+
+    @media (max-width: 640px) {
+      .btn-cad {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+    }
+
+    body.is-landscape .top-bar .btn-cad {
+      padding: 4px 8px;
+      font-size: 12px;
+      min-height: 30px;
+      border-radius: 8px;
+    }
+
+    .sheet-backdrop {
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 767px) {
+      .sheet-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .sheet-backdrop .modal-card {
+        max-width: 100%;
+        width: 100%;
+        max-height: 88dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+      }
+    }
+
+    .sheet-section {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sheet-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .sheet-input, .sheet-select {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .chip-pill.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .chip-pill.tag-pill {
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #c4b5fd;
+    }
+
+    .chip-pill.tag-pill.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #ffffff;
+    }
+
+    .cad-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 8px;
+      max-height: 36dvh;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .cad-lib-card {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .cad-lib-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .cad-lib-thumb {
+      width: 100%;
+      height: 86px;
+      object-fit: contain;
+      background: #020617;
+      display: block;
+    }
+
+    .cad-lib-meta {
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cad-lib-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cad-lib-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .cad-lib-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .cad-lib-badge.tag {
+      background: rgba(124, 58, 237, 0.22);
+      color: #c4b5fd;
+    }
+
+    .save-type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .save-type-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      color: #cbd5e1;
+    }
+
+    .save-type-btn.active-prog {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .save-type-btn.active-issue {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <!-- ==================== Top Bar ==================== -->
     <header class="top-bar">
-      <div class="top-group">
-        <button id="btnImportCad" class="btn-primary" title="匯入 CAD 平面圖影像">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="top-actions-primary">
+        <button id="btnImportMainPhoto" class="top-tab top-tab-photo" title="匯入現場照片作為畫布主畫面">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>匯入照片</span>
+        </button>
+        <button id="btnImportCadBase" class="top-tab top-tab-cad" title="從共用 CAD 圖庫依樓層/標籤選取，或本機匯入 CAD 底圖">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>匯入 CAD</span>
         </button>
-        <span class="version-badge" title="程式版本">v2.1</span>
+        <button id="btnCollapseUi" class="top-tab top-tab-util" title="收合介面以全畫面檢視">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span class="lbl-full">收合介面</span>
+          <span class="lbl-short">收合</span>
+        </button>
+        <button id="btnExport" class="top-tab top-tab-export" title="存入共用專案資料庫或另存圖檔">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>儲存匯出</span>
+        </button>
+        <input id="mainPhotoFileInput" type="file" accept="image/*" class="hidden" />
         <input id="cadFileInput" type="file" accept="image/*" class="hidden" />
         <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
       </div>
 
-      <div class="status-strip">
-        <span id="cadFileName" class="cad-name">示範平面圖.cad</span>
-        <span class="status-sep">|</span>
-        <span id="shootDateText" class="status-date">拍攝日: 示範圖</span>
-        <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
-          <span>⚠</span>
-          <span class="lbl-full">無 GPS 訊號</span>
-          <span class="lbl-short">無GPS</span>
-        </span>
-      </div>
+      <div class="top-meta-row">
+        <div class="status-strip">
+          <span class="version-badge" title="程式版本">v3.1</span>
+          <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
+          <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
+            <span>⚠</span>
+            <span class="lbl-full">無 GPS 訊號</span>
+            <span class="lbl-short">無GPS</span>
+          </span>
+        </div>
 
-      <div class="top-group">
-        <button id="btnUndo" class="btn-secondary btn-icon-only" title="復原 (Undo)" disabled>
-          <svg class="icon" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-        </button>
-        <button id="btnRedo" class="btn-secondary btn-icon-only" title="重做 (Redo)" disabled>
-          <svg class="icon" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
-        </button>
-        <button id="btnCollapseUi" class="btn-secondary" title="收合介面以全畫面檢視">
-          <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          <span class="hide-xs hide-land">收合介面</span>
-        </button>
-        <button id="btnExport" class="btn-export" title="匯出合成圖檔">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hide-xs">匯出截圖</span>
-        </button>
+        <div class="top-history-group">
+          <button id="btnUndo" class="top-tab top-tab-util top-tab-compact" title="復原 (Undo)" disabled>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span class="hide-land">復原</span>
+          </button>
+          <button id="btnRedo" class="top-tab top-tab-util top-tab-compact" title="重做 (Redo)" disabled>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+            <span class="hide-land">重做</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1119,13 +1602,6 @@
 
         <!-- Mode Indicator Badge -->
         <div id="modeBadge" class="mode-badge">底圖檢視：拖曳平移、滾輪或雙指縮放</div>
-
-        <!-- Annotation Floating Context Bar -->
-        <div id="annContextBar" class="context-bar hidden">
-          <button id="btnAnnEditText" class="ctx-btn hidden">編輯文字</button>
-          <button id="btnAnnDuplicate" class="ctx-btn">複製</button>
-          <button id="btnAnnDelete" class="ctx-btn danger">刪除</button>
-        </div>
 
         <!-- Zoom Controls -->
         <div class="zoom-controls">
@@ -1155,14 +1631,26 @@
         <!-- Draw Mode Sub-toolbar -->
         <div id="drawSubbar" class="draw-subbar hidden">
           <div class="tool-row" id="toolRow">
-            <button class="tool-btn active" data-tool="select">選取編輯</button>
-            <button class="tool-btn" data-tool="arrow">箭頭</button>
-            <button class="tool-btn" data-tool="line">直線</button>
-            <button class="tool-btn" data-tool="rect">矩形</button>
-            <button class="tool-btn" data-tool="ellipse">圓形</button>
-            <button class="tool-btn" data-tool="freehand">手繪</button>
+            <button id="btnDrawUiTier" class="ui-tier-btn" type="button" title="點擊切換精緻版／專業版工具列">
+              <span class="lbl-full">精緻版 ▾</span>
+              <span class="lbl-short">精緻</span>
+            </button>
+            <span class="tool-sep"></span>
+            <button class="tool-btn active" data-tool="arrow">箭頭</button>
             <button class="tool-btn" data-tool="text">文字</button>
-            <button class="tool-btn" data-tool="eraser">橡皮擦</button>
+            <button class="tool-btn" data-tool="cloud">雲朵</button>
+            <button class="tool-btn" data-tool="line">直線</button>
+            <button class="tool-btn pro-only hidden" data-tool="rect">矩形</button>
+            <button class="tool-btn pro-only hidden" data-tool="ellipse">圓形</button>
+            <span class="tool-sep"></span>
+            <div class="ann-action-group" id="annActionGroup">
+              <button id="btnAnnEditText" class="ann-act-btn hidden" type="button" title="編輯選取的文字註解">
+                <span class="lbl-full">編輯文字</span>
+                <span class="lbl-short">改字</span>
+              </button>
+              <button id="btnAnnDuplicate" class="ann-act-btn" type="button" title="複製選取的標註物件" disabled>複製</button>
+              <button id="btnAnnDelete" class="ann-act-btn danger" type="button" title="刪除選取的標註物件" disabled>刪除</button>
+            </div>
           </div>
           <div class="style-row">
             <div class="swatch-group" id="swatchGroup">
@@ -1189,7 +1677,7 @@
           </button>
           <button class="mode-tab" data-mode="importPhoto">
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>匯入照片</span>
+            <span>疊加照片</span>
           </button>
           <button class="mode-tab" data-mode="layer">
             <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -1237,8 +1725,17 @@
       </div>
       <div class="modal-body">
         <div class="text-input-row">
-          <input id="textAnnInput" class="text-input" type="text" placeholder="輸入文字或點擊下方常用詞組合..." autocomplete="off" />
+          <textarea id="textAnnInput" class="text-input" rows="3" placeholder="輸入文字（按 Enter 可換行）或點擊下方常用詞組合..." autocomplete="off"></textarea>
           <button id="btnTextClear" class="btn-secondary">清除</button>
+        </div>
+
+        <div class="text-align-bar">
+          <span class="text-align-label">文字對齊</span>
+          <div class="text-align-group" id="textAlignGroup">
+            <button type="button" class="align-btn" data-align="left">靠左</button>
+            <button type="button" class="align-btn active" data-align="center">置中</button>
+            <button type="button" class="align-btn" data-align="right">靠右</button>
+          </div>
         </div>
 
         <div class="phrase-toolbar">
@@ -1280,11 +1777,147 @@
     </div>
   </div>
 
-  <!-- ==================== Export Preview Modal ==================== -->
+  <!-- ==================== Shared CAD Library Bottom Sheet (4.A + Pure CAD Library) ==================== -->
+  <div id="cadLibraryModal" class="modal-backdrop sheet-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 class="modal-title">🗺️ 匯入 CAD 底圖（共用樓層 CAD 圖庫 ／ 本機載入）</h3>
+        <button id="btnCadLibClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <div class="sheet-section">
+          <div class="sheet-row">
+            <select id="cadLibProjectSelect" class="sheet-select" style="flex:1;"></select>
+            <button type="button" id="btnCadLibNewProject" class="btn-secondary" style="padding:6px 10px;font-size:12px;">＋新專案</button>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">樓層：</span>
+            <div id="cadLibFloorChips" class="sheet-row" style="flex:1;"></div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label" style="color:#c4b5fd;">標籤：</span>
+            <div id="cadLibTagChips" class="sheet-row" style="flex:1;"></div>
+          </div>
+          <input type="text" id="cadLibSearchInput" class="sheet-input" placeholder="搜尋 CAD 圖名、樓層或標籤..." />
+          <div id="cadLibGrid" class="cad-lib-grid"></div>
+        </div>
+
+        <div class="sheet-section">
+          <div class="sheet-label" style="color:#7dd3fc;">📁 或從手機／電腦匯入新 CAD 圖檔作為底圖</div>
+          <div class="sheet-row">
+            <input type="text" id="cadLibUploadFloor" class="sheet-input" style="width:92px;" placeholder="樓層 1F" value="1F" />
+            <input type="text" id="cadLibUploadTags" class="sheet-input" style="flex:1;min-width:120px;" placeholder="貼上標籤（逗號或空白分隔，例如：燈具配置, 新版）" />
+          </div>
+          <label class="sheet-row" style="font-size:12px;color:#e2e8f0;cursor:pointer;">
+            <input type="checkbox" id="chkCadLibSaveToShared" checked />
+            <span>同步存入所選專案的「專門樓層 CAD 圖庫」（2400px 高清，專案日曆亦可調用）</span>
+          </label>
+          <button type="button" id="btnCadLibUploadLocal" class="btn-cad" style="width:100%;justify-content:center;padding:9px;">
+            📂 選擇本機 CAD 影像檔載入為底圖
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Unified Save / Export Bottom Sheet (1.A + 2.C + 3.C) ==================== -->
+  <div id="saveExportModal" class="modal-backdrop sheet-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 class="modal-title">💾 儲存至共用專案資料庫 ／ 匯出圖檔</h3>
+        <button id="btnSaveExportClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body" style="gap:9px;">
+        <div class="sheet-section">
+          <div class="sheet-row">
+            <div style="flex:1;min-width:160px;">
+              <div class="sheet-label" style="margin-bottom:4px;">目標工程專案（共用資料庫）</div>
+              <select id="saveProjSelect" class="sheet-select"></select>
+            </div>
+            <button type="button" id="btnSaveNewProj" class="btn-secondary" style="margin-top:16px;padding:7px 10px;">＋新專案</button>
+          </div>
+
+          <div class="save-type-toggle">
+            <button type="button" id="btnSaveTypeProgress" class="save-type-btn active-prog">🔵 施工進度紀錄</button>
+            <button type="button" id="btnSaveTypeIssue" class="save-type-btn">🔴 問題／缺失紀錄</button>
+          </div>
+
+          <div class="sheet-grid-2">
+            <div>
+              <div class="sheet-label" style="margin-bottom:3px;">紀錄日期</div>
+              <input type="date" id="saveDateInput" class="sheet-input" />
+            </div>
+            <div>
+              <div class="sheet-label" style="margin-bottom:3px;">工種分類</div>
+              <select id="saveTradeSelect" class="sheet-select">
+                <option value="基礎燈具安裝">基礎燈具安裝</option>
+                <option value="進口燈具安裝">進口燈具安裝</option>
+                <option value="水電工程">水電工程</option>
+                <option value="木作工程">木作工程</option>
+                <option value="泥作工程">泥作工程</option>
+                <option value="油漆工程">油漆工程</option>
+                <option value="空調工程">空調工程</option>
+                <option value="輕隔間/天花">輕隔間/天花</option>
+                <option value="門窗鐵件">門窗鐵件</option>
+                <option value="弱電消防">弱電消防</option>
+                <option value="其他工種">其他工種</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">樓層（單指點選或輸入，供日曆頁精準篩選此照片）</div>
+            <div class="sheet-row">
+              <div id="saveFloorChips" class="sheet-row" style="flex:1;"></div>
+              <input type="text" id="saveFloorInput" class="sheet-input" style="width:86px;padding:5px 8px;" placeholder="如 4F" />
+            </div>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;color:#c4b5fd;">自定義標籤（可多選，與專案日曆共用）</div>
+            <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
+            <div class="sheet-row">
+              <input type="text" id="saveNewTagInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
+              <button type="button" id="btnSaveAddTag" class="btn-secondary" style="padding:5px 10px;">＋新增標籤</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">寫入目標（可合併至當日既有進度，或建立新紀錄）</div>
+            <select id="saveTargetRecordSelect" class="sheet-select"></select>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">工項摘要 / 現場備註（新建紀錄時帶入，既有紀錄則可留空）</div>
+            <input type="text" id="saveNoteInput" class="sheet-input" placeholder="例如：4F 基礎燈具定位確認..." />
+          </div>
+
+          <label class="sheet-row" style="font-size:12.5px;color:#e0f2fe;cursor:pointer;padding-top:2px;">
+            <input type="checkbox" id="chkStampMetaWatermark" />
+            <span>同時壓印「樓層／標籤」浮水印於照片右下角（預設不壓印，維持畫面乾淨）</span>
+          </label>
+        </div>
+
+        <div class="sheet-grid-2">
+          <button type="button" id="btnSaveStayCanvas" class="btn-primary" style="justify-content:center;padding:10px 8px;">
+            💾 存入並繼續畫
+          </button>
+          <button type="button" id="btnSaveGoCalendar" class="btn-export" style="justify-content:center;padding:10px 8px;">
+            📅 存入並看日曆
+          </button>
+        </div>
+        <button type="button" id="btnSaveExportLocal" class="btn-secondary" style="width:100%;justify-content:center;padding:8px;">
+          📤 僅另存圖片至手機相簿 ／ 電腦本機
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Export Preview Modal (Mobile Fallback) ==================== -->
   <div id="exportModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">匯出預覽（已含拍攝日期浮水印）</h3>
+        <h3 class="modal-title">圖片匯出預覽</h3>
         <button id="btnExportCloseTop" class="btn-secondary" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-body">
@@ -1307,9 +1940,24 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v2.1';
+      const APP_VERSION = 'v3.1';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
+      const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
+      const STORAGE_TEXT_ALIGN_KEY = 'cad_overlay_text_align_v2';
+      const STORAGE_LAST_CTX_KEY = 'cad_canvas_last_save_ctx_v29';
+      const STORAGE_STAMP_WM_KEY = 'cad_canvas_stamp_watermark_v29';
+
+      // Shared Unified Database Contract (Identical to Project/Calendar Management App)
+      const UNIFIED_DB_NAME = 'UnifiedEngineeringDB_v3';
+      const UNIFIED_STORE = 'unified_store';
+      const UNIFIED_KEY = 'MASTER_DATABASE';
+      const DB_SYNC_CHANNEL = 'unified_eng_db_sync_v3';
+      const DB_PING_KEY = 'unified_eng_db_ping_v3';
+      const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
+      const DEFAULT_CUSTOM_TAGS = [
+        '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
+      ];
 
       const DEFAULT_PHRASES = [
         { id: 'p1', text: '1F', category: '樓層' },
@@ -1342,12 +1990,46 @@
         canvasStage: document.getElementById('canvasStage'),
         mainCanvas: document.getElementById('mainCanvas'),
         bottomBar: document.querySelector('.bottom-bar'),
-        btnImportCad: document.getElementById('btnImportCad'),
+        btnImportMainPhoto: document.getElementById('btnImportMainPhoto'),
+        btnImportCadBase: document.getElementById('btnImportCadBase'),
+        mainPhotoFileInput: document.getElementById('mainPhotoFileInput'),
         cadFileInput: document.getElementById('cadFileInput'),
         photoFileInput: document.getElementById('photoFileInput'),
         cadFileName: document.getElementById('cadFileName'),
-        shootDateText: document.getElementById('shootDateText'),
         gpsWarnPill: document.getElementById('gpsWarnPill'),
+        // Shared CAD Library Modal
+        cadLibraryModal: document.getElementById('cadLibraryModal'),
+        btnCadLibClose: document.getElementById('btnCadLibClose'),
+        cadLibProjectSelect: document.getElementById('cadLibProjectSelect'),
+        btnCadLibNewProject: document.getElementById('btnCadLibNewProject'),
+        cadLibFloorChips: document.getElementById('cadLibFloorChips'),
+        cadLibTagChips: document.getElementById('cadLibTagChips'),
+        cadLibSearchInput: document.getElementById('cadLibSearchInput'),
+        cadLibGrid: document.getElementById('cadLibGrid'),
+        cadLibUploadFloor: document.getElementById('cadLibUploadFloor'),
+        cadLibUploadTags: document.getElementById('cadLibUploadTags'),
+        chkCadLibSaveToShared: document.getElementById('chkCadLibSaveToShared'),
+        btnCadLibUploadLocal: document.getElementById('btnCadLibUploadLocal'),
+        // Save / Export Modal
+        saveExportModal: document.getElementById('saveExportModal'),
+        btnSaveExportClose: document.getElementById('btnSaveExportClose'),
+        saveProjSelect: document.getElementById('saveProjSelect'),
+        btnSaveNewProj: document.getElementById('btnSaveNewProj'),
+        btnSaveTypeProgress: document.getElementById('btnSaveTypeProgress'),
+        btnSaveTypeIssue: document.getElementById('btnSaveTypeIssue'),
+        saveDateInput: document.getElementById('saveDateInput'),
+        saveTradeSelect: document.getElementById('saveTradeSelect'),
+        saveFloorChips: document.getElementById('saveFloorChips'),
+        saveFloorInput: document.getElementById('saveFloorInput'),
+        saveTagChips: document.getElementById('saveTagChips'),
+        saveNewTagInput: document.getElementById('saveNewTagInput'),
+        btnSaveAddTag: document.getElementById('btnSaveAddTag'),
+        saveTargetRecordSelect: document.getElementById('saveTargetRecordSelect'),
+        saveNoteInput: document.getElementById('saveNoteInput'),
+        chkStampMetaWatermark: document.getElementById('chkStampMetaWatermark'),
+        btnSaveStayCanvas: document.getElementById('btnSaveStayCanvas'),
+        btnSaveGoCalendar: document.getElementById('btnSaveGoCalendar'),
+        btnSaveExportLocal: document.getElementById('btnSaveExportLocal'),
         btnUndo: document.getElementById('btnUndo'),
         btnRedo: document.getElementById('btnRedo'),
         btnCollapseUi: document.getElementById('btnCollapseUi'),
@@ -1361,11 +2043,12 @@
         floatingToast: document.getElementById('floatingToast'),
         drawSubbar: document.getElementById('drawSubbar'),
         toolRow: document.getElementById('toolRow'),
+        btnDrawUiTier: document.getElementById('btnDrawUiTier'),
         swatchGroup: document.getElementById('swatchGroup'),
         btnSizeMinus: document.getElementById('btnSizeMinus'),
         btnSizePlus: document.getElementById('btnSizePlus'),
         modeTabs: document.getElementById('modeTabs'),
-        annContextBar: document.getElementById('annContextBar'),
+        annActionGroup: document.getElementById('annActionGroup'),
         btnAnnEditText: document.getElementById('btnAnnEditText'),
         btnAnnDuplicate: document.getElementById('btnAnnDuplicate'),
         btnAnnDelete: document.getElementById('btnAnnDelete'),
@@ -1388,6 +2071,7 @@
         textModal: document.getElementById('textModal'),
         textModalTitle: document.getElementById('textModalTitle'),
         textAnnInput: document.getElementById('textAnnInput'),
+        textAlignGroup: document.getElementById('textAlignGroup'),
         btnTextClear: document.getElementById('btnTextClear'),
         btnViewCategory: document.getElementById('btnViewCategory'),
         btnViewAll: document.getElementById('btnViewAll'),
@@ -1423,11 +2107,29 @@
           source: null,
           width: 1600,
           height: 1100,
-          name: '示範平面圖.cad'
+          name: '尚未匯入底圖'
         },
         exif: {
-          shootDate: '',
           missingGps: false
+        },
+        sharedDbCache: null,
+        cadLibFilter: {
+          projectId: '',
+          floor: 'ALL',
+          tag: 'ALL',
+          search: ''
+        },
+        sharedCtx: {
+          baseKind: 'photo', // 'photo' | 'cad'
+          projectId: '',
+          floorplanId: '',
+          floorplanName: '',
+          recordType: 'progress',
+          date: '',
+          trade: '基礎燈具安裝',
+          floor: '',
+          tags: [],
+          targetRecordId: '__NEW__'
         },
         viewport: {
           scale: 1,
@@ -1440,15 +2142,17 @@
         selectedAnnId: null,
         lastCreatedAnnId: null,
         draw: {
-          tool: 'select', // 'select'|'arrow'|'line'|'rect'|'ellipse'|'freehand'|'text'|'eraser'
+          uiTier: 'lite', // 'lite' (精緻版: 箭頭、文字、雲朵、直線) | 'pro' (專業版: +矩形、圓形)
+          tool: 'arrow', // 'arrow'|'text'|'cloud'|'line'|'rect'|'ellipse'|null (null = 純選取狀態)
           color: '#ef4444',
+          textAlign: 'center', // 'left' | 'center' | 'right'
           sizes: {
-            arrow: 5,
-            line: 5,
-            rect: 5,
-            ellipse: 5,
-            freehand: 5,
-            text: 28
+            arrow: 12,
+            line: 12,
+            rect: 12,
+            ellipse: 12,
+            cloud: 12,
+            text: 40
           }
         },
         history: [],
@@ -1530,116 +2234,6 @@
         let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
         t = clamp(t, 0, 1);
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-      }
-
-      /* ==================== E. Demo Architectural CAD Generator ==================== */
-      function createDemoCadCanvas() {
-        const w = 1600;
-        const h = 1100;
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const g = c.getContext('2d');
-
-        // Dark blueprint / crisp light CAD background
-        g.fillStyle = '#f8fafc';
-        g.fillRect(0, 0, w, h);
-
-        // Subtle engineering grid
-        g.strokeStyle = '#e2e8f0';
-        g.lineWidth = 1;
-        for (let x = 0; x <= w; x += 40) {
-          g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
-        }
-        for (let y = 0; y <= h; y += 40) {
-          g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-        }
-
-        // Outer Frame
-        g.strokeStyle = '#0f172a';
-        g.lineWidth = 4;
-        g.strokeRect(40, 40, w - 80, h - 80);
-
-        // Building Outer Walls
-        g.lineWidth = 10;
-        g.strokeStyle = '#1e293b';
-        g.strokeRect(140, 140, 1260, 760);
-
-        // Interior Partitions
-        g.lineWidth = 6;
-        // Vertical partitions
-        g.beginPath();
-        g.moveTo(620, 140); g.lineTo(620, 560);
-        g.moveTo(1040, 140); g.lineTo(1040, 900);
-        g.moveTo(460, 560); g.lineTo(460, 900);
-        // Horizontal partitions
-        g.moveTo(140, 560); g.lineTo(1040, 560);
-        g.moveTo(1040, 480); g.lineTo(1400, 480);
-        g.stroke();
-
-        // Door Arcs
-        g.lineWidth = 2;
-        g.strokeStyle = '#475569';
-        const drawDoor = (x, y, r, startA, endA) => {
-          g.beginPath();
-          g.arc(x, y, r, startA, endA);
-          g.stroke();
-          g.beginPath();
-          g.moveTo(x, y);
-          g.lineTo(x + Math.cos(startA) * r, y + Math.sin(startA) * r);
-          g.stroke();
-        };
-        drawDoor(620, 520, 55, Math.PI, Math.PI * 1.5);
-        drawDoor(1040, 320, 55, 0, Math.PI * 0.5);
-        drawDoor(510, 560, 55, 0, Math.PI * 0.5);
-
-        // Structural Columns
-        g.fillStyle = '#334155';
-        const cols = [
-          [140, 140], [620, 140], [1040, 140], [1400, 140],
-          [140, 560], [620, 560], [1040, 560], [1400, 560],
-          [140, 900], [620, 900], [1040, 900], [1400, 900]
-        ];
-        cols.forEach(([cx, cy]) => g.fillRect(cx - 14, cy - 14, 28, 28));
-
-        // Room Labels
-        g.fillStyle = '#0f172a';
-        g.font = 'bold 28px sans-serif';
-        g.textAlign = 'center';
-        g.fillText('客廳 / 公共區域', 380, 350);
-        g.fillText('主臥室', 830, 350);
-        g.fillText('廚房 / 餐區', 1220, 310);
-        g.fillText('機電管道間', 300, 730);
-        g.fillText('次臥室', 750, 730);
-        g.fillText('浴廁 / 工作陽台', 1220, 700);
-
-        // Dimension Lines
-        g.strokeStyle = '#0284c7';
-        g.fillStyle = '#0284c7';
-        g.lineWidth = 2;
-        g.font = 'bold 20px monospace';
-        g.beginPath();
-        g.moveTo(140, 95); g.lineTo(1400, 95);
-        g.moveTo(140, 82); g.lineTo(140, 108);
-        g.moveTo(1400, 82); g.lineTo(1400, 108);
-        g.stroke();
-        g.fillText('12,600 mm', 770, 85);
-
-        // Title Block
-        g.fillStyle = '#f1f5f9';
-        g.fillRect(1080, 930, 460, 110);
-        g.strokeStyle = '#0f172a';
-        g.lineWidth = 2;
-        g.strokeRect(1080, 930, 460, 110);
-        g.fillStyle = '#0f172a';
-        g.textAlign = 'left';
-        g.font = 'bold 22px sans-serif';
-        g.fillText('工地平面配置示範圖 (CAD DEMO)', 1100, 972);
-        g.font = '16px sans-serif';
-        g.fillStyle = '#475569';
-        g.fillText('可點左上角「匯入 CAD」替換為實際工地平面圖', 1100, 1008);
-
-        return c;
       }
 
       /* ==================== F. Pure-JS JPEG EXIF Parser ==================== */
@@ -1739,11 +2333,8 @@
       }
 
       function updateExifStatusUI() {
-        el.cadFileName.textContent = state.cad.name;
-        el.shootDateText.textContent = state.exif.shootDate
-          ? `拍攝日: ${state.exif.shootDate}`
-          : '拍攝日: 示範圖';
-        el.gpsWarnPill.classList.toggle('hidden', !state.exif.missingGps);
+        if (el.cadFileName) el.cadFileName.textContent = state.cad.name;
+        if (el.gpsWarnPill) el.gpsWarnPill.classList.toggle('hidden', !state.exif.missingGps);
       }
 
       /* ==================== G. Undo / Redo History ==================== */
@@ -1884,13 +2475,69 @@
       function measureTextBox(g, ann) {
         g.save();
         g.font = `700 ${ann.size}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
-        const metrics = g.measureText(ann.text || ' ');
+        const rawText = String(ann.text ?? '');
+        const lines = rawText.split(/\r?\n/);
+        if (lines.length === 0) lines.push(' ');
+        let maxLineW = 0;
+        for (const line of lines) {
+          const lw = g.measureText(line || ' ').width;
+          if (lw > maxLineW) maxLineW = lw;
+        }
         const padX = Math.max(8, ann.size * 0.32);
         const padY = Math.max(5, ann.size * 0.22);
-        const w = Math.max(24, metrics.width + padX * 2);
-        const h = ann.size * 1.25 + padY * 2;
+        const lineHeight = ann.size * 1.25;
+        const w = Math.max(24, maxLineW + padX * 2);
+        const h = lineHeight * lines.length + padY * 2;
         g.restore();
-        return { w, h, padX, padY };
+        return { w, h, padX, padY, lineHeight, lines };
+      }
+
+      function drawCloudRectPath(g, w, h, lineWidth) {
+        const hw = Math.max(2, w / 2);
+        const hh = Math.max(2, h / 2);
+        // Revision cloud bump chord length scales comfortably with stroke size & box dimensions
+        const targetChord = clamp(Math.max(22, lineWidth * 2.4), 16, Math.max(18, Math.min(w, h) * 0.55));
+        const nx = Math.max(2, Math.round(w / targetChord));
+        const ny = Math.max(2, Math.round(h / targetChord));
+
+        const pts = [];
+        // Top edge: left -> right
+        for (let i = 0; i < nx; i++) {
+          pts.push({ x: -hw + (i / nx) * w, y: -hh });
+        }
+        // Right edge: top -> bottom
+        for (let i = 0; i < ny; i++) {
+          pts.push({ x: hw, y: -hh + (i / ny) * h });
+        }
+        // Bottom edge: right -> left
+        for (let i = 0; i < nx; i++) {
+          pts.push({ x: hw - (i / nx) * w, y: hh });
+        }
+        // Left edge: bottom -> top
+        for (let i = 0; i < ny; i++) {
+          pts.push({ x: -hw, y: hh - (i / ny) * h });
+        }
+
+        g.beginPath();
+        g.moveTo(pts[0].x, pts[0].y);
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % pts.length];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          // Outward normal for clockwise perimeter in screen coords (y down) is (dy / len, -dx / len)
+          const nxOut = dy / len;
+          const nyOut = -dx / len;
+          const bulge = len * 0.58;
+          const c1x = p1.x + dx * 0.22 + nxOut * bulge;
+          const c1y = p1.y + dy * 0.22 + nyOut * bulge;
+          const c2x = p1.x + dx * 0.78 + nxOut * bulge;
+          const c2y = p1.y + dy * 0.78 + nyOut * bulge;
+          g.bezierCurveTo(c1x, c1y, c2x, c2y, p2.x, p2.y);
+        }
+        g.closePath();
+        g.stroke();
       }
 
       function drawAnnotation(g, ann) {
@@ -1916,21 +2563,16 @@
           g.translate(ann.cx, ann.cy);
           g.rotate(ann.rotation || 0);
           g.strokeRect(-ann.w / 2, -ann.h / 2, ann.w, ann.h);
+        } else if (ann.type === 'cloud') {
+          g.translate(ann.cx, ann.cy);
+          g.rotate(ann.rotation || 0);
+          drawCloudRectPath(g, ann.w, ann.h, ann.size);
         } else if (ann.type === 'ellipse') {
           g.translate(ann.cx, ann.cy);
           g.rotate(ann.rotation || 0);
           g.beginPath();
           g.ellipse(0, 0, Math.max(1, ann.w / 2), Math.max(1, ann.h / 2), 0, 0, Math.PI * 2);
           g.stroke();
-        } else if (ann.type === 'freehand') {
-          if (ann.points && ann.points.length > 0) {
-            g.beginPath();
-            g.moveTo(ann.points[0].x, ann.points[0].y);
-            for (let i = 1; i < ann.points.length; i++) {
-              g.lineTo(ann.points[i].x, ann.points[i].y);
-            }
-            g.stroke();
-          }
         } else if (ann.type === 'text') {
           const box = measureTextBox(g, ann);
           g.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -1949,8 +2591,18 @@
           g.fillStyle = ann.color;
           g.font = `700 ${ann.size}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
           g.textBaseline = 'middle';
-          g.textAlign = 'left';
-          g.fillText(ann.text, ann.x + box.padX, ann.y + box.h / 2);
+          const align = ann.align || 'center';
+          g.textAlign = align;
+          let textX = ann.x + box.padX;
+          if (align === 'center') {
+            textX = ann.x + box.w / 2;
+          } else if (align === 'right') {
+            textX = ann.x + box.w - box.padX;
+          }
+          for (let i = 0; i < box.lines.length; i++) {
+            const lineY = ann.y + box.padY + (i + 0.5) * box.lineHeight;
+            g.fillText(box.lines[i], textX, lineY);
+          }
         }
         g.restore();
       }
@@ -2007,7 +2659,7 @@
         const invS = 1 / state.viewport.scale;
         const handleR = 8 * invS;
 
-        if (ann.type === 'rect' || ann.type === 'ellipse') {
+        if (ann.type === 'rect' || ann.type === 'ellipse' || ann.type === 'cloud') {
           drawTransformGizmo(g, ann.cx, ann.cy, ann.w, ann.h, ann.rotation || 0, state.viewport.scale);
           return;
         }
@@ -2033,17 +2685,19 @@
         } else if (ann.type === 'text') {
           const box = measureTextBox(g, ann);
           g.strokeRect(ann.x - 3 * invS, ann.y - 3 * invS, box.w + 6 * invS, box.h + 6 * invS);
-        } else if (ann.type === 'freehand' && ann.points && ann.points.length) {
-          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-          ann.points.forEach(p => {
-            if (p.x < minX) minX = p.x;
-            if (p.y < minY) minY = p.y;
-            if (p.x > maxX) maxX = p.x;
-            if (p.y > maxY) maxY = p.y;
-          });
-          const pad = ann.size + 6 * invS;
-          g.strokeRect(minX - pad, minY - pad, (maxX - minX) + pad * 2, (maxY - minY) + pad * 2);
         }
+        g.restore();
+      }
+
+      function drawPhotoLayerWithShadow(g, layer, pixelRatio = 1) {
+        g.save();
+        g.translate(layer.x, layer.y);
+        g.rotate(layer.rotation || 0);
+        g.shadowColor = 'rgba(15, 23, 42, 0.38)';
+        g.shadowBlur = 18 * pixelRatio;
+        g.shadowOffsetX = 0;
+        g.shadowOffsetY = 4 * pixelRatio;
+        g.drawImage(layer.croppedCanvas, -layer.w / 2, -layer.h / 2, layer.w, layer.h);
         g.restore();
       }
 
@@ -2067,13 +2721,10 @@
           ctx.drawImage(state.cad.source, 0, 0, state.cad.width, state.cad.height);
         }
 
-        // 2. Photo Layers
+        // 2. Photo Layers (with soft outline shadow)
+        const shadowScale = dpr * state.viewport.scale;
         for (const layer of state.layers) {
-          ctx.save();
-          ctx.translate(layer.x, layer.y);
-          ctx.rotate(layer.rotation || 0);
-          ctx.drawImage(layer.croppedCanvas, -layer.w / 2, -layer.h / 2, layer.w, layer.h);
-          ctx.restore();
+          drawPhotoLayerWithShadow(ctx, layer, shadowScale);
         }
 
         // 3. Vector Annotations
@@ -2094,7 +2745,7 @@
           }
         }
 
-        if (state.mode === 'draw' && state.draw.tool === 'select' && state.selectedAnnId) {
+        if (state.mode === 'draw' && state.selectedAnnId) {
           const selAnn = state.annotations.find(a => a.id === state.selectedAnnId);
           if (selAnn) {
             drawAnnotationSelection(ctx, selAnn);
@@ -2159,15 +2810,16 @@
             if (distToSegment(wx, wy, ann.x1, ann.y1, ann.x2, ann.y2) <= tol + ann.size / 2) {
               return ann;
             }
-          } else if (ann.type === 'rect') {
+          } else if (ann.type === 'rect' || ann.type === 'cloud') {
             const local = rotatePoint(wx, wy, ann.cx, ann.cy, -(ann.rotation || 0));
             const lx = local.x - ann.cx;
             const ly = local.y - ann.cy;
             const hw = ann.w / 2;
             const hh = ann.h / 2;
-            const edgeTol = tol + ann.size / 2;
+            const bumpAllowance = ann.type === 'cloud' ? Math.max(14, ann.size * 1.4) : 0;
+            const edgeTol = tol + ann.size / 2 + bumpAllowance;
             const nearOuter = Math.abs(lx) <= hw + edgeTol && Math.abs(ly) <= hh + edgeTol;
-            const insideHole = Math.abs(lx) < Math.max(0, hw - edgeTol) && Math.abs(ly) < Math.max(0, hh - edgeTol);
+            const insideHole = Math.abs(lx) < Math.max(0, hw - (tol + ann.size / 2)) && Math.abs(ly) < Math.max(0, hh - (tol + ann.size / 2));
             if (nearOuter && !insideHole) return ann;
           } else if (ann.type === 'ellipse') {
             const local = rotatePoint(wx, wy, ann.cx, ann.cy, -(ann.rotation || 0));
@@ -2183,12 +2835,6 @@
               ? (lx * lx) / (innerRx ** 2) + (ly * ly) / (innerRy ** 2)
               : 2;
             if (outerNorm <= 1 && innerNorm >= 1) return ann;
-          } else if (ann.type === 'freehand' && ann.points && ann.points.length) {
-            for (let j = 1; j < ann.points.length; j++) {
-              if (distToSegment(wx, wy, ann.points[j - 1].x, ann.points[j - 1].y, ann.points[j].x, ann.points[j].y) <= tol + ann.size / 2) {
-                return ann;
-              }
-            }
           } else if (ann.type === 'text') {
             const box = measureTextBox(ctx, ann);
             if (wx >= ann.x - 8 && wx <= ann.x + box.w + 8 && wy >= ann.y - 8 && wy <= ann.y + box.h + 8) {
@@ -2322,20 +2968,92 @@
           return;
         }
 
-        // 3. DRAW MODE
+        // 3. DRAW MODE: Direct click-to-edit on any existing annotation/handle, otherwise draw with active tool
         if (state.mode === 'draw') {
-          const tool = state.draw.tool;
-
-          if (tool === 'eraser') {
-            const hit = hitTestAnnotation(world.x, world.y);
-            if (hit) {
-              state.annotations = state.annotations.filter(a => a.id !== hit.id);
-              if (state.selectedAnnId === hit.id) state.selectedAnnId = null;
-              pushHistory();
-              updateContextBars();
-              renderMainCanvas();
+          const selAnn = state.annotations.find(a => a.id === state.selectedAnnId);
+          if (selAnn) {
+            // Check endpoints for line/arrow
+            if (selAnn.type === 'line' || selAnn.type === 'arrow') {
+              const hitR = 20 / state.viewport.scale;
+              if (Math.hypot(world.x - selAnn.x1, world.y - selAnn.y1) <= hitR) {
+                dragOp = { type: 'ann-endpoint', ann: selAnn, end: 1, changed: false };
+                return;
+              }
+              if (Math.hypot(world.x - selAnn.x2, world.y - selAnn.y2) <= hitR) {
+                dragOp = { type: 'ann-endpoint', ann: selAnn, end: 2, changed: false };
+                return;
+              }
             }
-            dragOp = { type: 'erase' };
+
+            // Check rotated gizmo handles for rect/ellipse/cloud
+            if (selAnn.type === 'rect' || selAnn.type === 'ellipse' || selAnn.type === 'cloud') {
+              const handle = getGizmoHandleHit(world.x, world.y, selAnn.cx, selAnn.cy, selAnn.w, selAnn.h, selAnn.rotation);
+              if (handle === 'rot') {
+                dragOp = {
+                  type: 'ann-rot',
+                  ann: selAnn,
+                  startAngle: Math.atan2(world.y - selAnn.cy, world.x - selAnn.cx),
+                  origRot: selAnn.rotation || 0,
+                  changed: false
+                };
+                return;
+              }
+              if (handle === 'nw' || handle === 'ne' || handle === 'se' || handle === 'sw') {
+                dragOp = {
+                  type: 'ann-resize',
+                  ann: selAnn,
+                  corner: handle,
+                  fixedWorld: computeOppositeCornerWorld(selAnn.cx, selAnn.cy, selAnn.w, selAnn.h, selAnn.rotation, handle),
+                  changed: false
+                };
+                return;
+              }
+            }
+          }
+
+          // Hit-test existing annotation first so clicking any drawn object selects & edits it directly
+          const hit = hitTestAnnotation(world.x, world.y);
+          if (hit) {
+            state.selectedAnnId = hit.id;
+            updateContextBars();
+            renderMainCanvas();
+
+            // Double tap to edit text
+            const now = Date.now();
+            if (hit.type === 'text' && lastTapInfo.annId === hit.id && now - lastTapInfo.time < 360) {
+              lastTapInfo = { time: 0, annId: null };
+              openTextModal({ mode: 'edit', ann: hit });
+              return;
+            }
+            lastTapInfo = { time: now, annId: hit.id };
+
+            dragOp = {
+              type: 'ann-move',
+              ann: hit,
+              startWorld: world,
+              origSnapshot: JSON.parse(JSON.stringify(hit)),
+              changed: false
+            };
+            return;
+          }
+
+          // Clicked on empty space: clear current selection
+          if (state.selectedAnnId) {
+            state.selectedAnnId = null;
+            updateContextBars();
+            renderMainCanvas();
+          }
+
+          const tool = state.draw.tool;
+          // If no drawing tool is active (deselected tool button), pan the canvas
+          if (!tool) {
+            dragOp = {
+              type: 'pan',
+              startX: pt.x,
+              startY: pt.y,
+              origOffX: state.viewport.offsetX,
+              origOffY: state.viewport.offsetY
+            };
             return;
           }
 
@@ -2344,84 +3062,8 @@
             return;
           }
 
-          if (tool === 'select') {
-            const selAnn = state.annotations.find(a => a.id === state.selectedAnnId);
-            if (selAnn) {
-              // Check endpoints for line/arrow
-              if (selAnn.type === 'line' || selAnn.type === 'arrow') {
-                const hitR = 20 / state.viewport.scale;
-                if (Math.hypot(world.x - selAnn.x1, world.y - selAnn.y1) <= hitR) {
-                  dragOp = { type: 'ann-endpoint', ann: selAnn, end: 1, changed: false };
-                  return;
-                }
-                if (Math.hypot(world.x - selAnn.x2, world.y - selAnn.y2) <= hitR) {
-                  dragOp = { type: 'ann-endpoint', ann: selAnn, end: 2, changed: false };
-                  return;
-                }
-              }
-
-              // Check rotated gizmo for rect/ellipse
-              if (selAnn.type === 'rect' || selAnn.type === 'ellipse') {
-                const handle = getGizmoHandleHit(world.x, world.y, selAnn.cx, selAnn.cy, selAnn.w, selAnn.h, selAnn.rotation);
-                if (handle === 'rot') {
-                  dragOp = {
-                    type: 'ann-rot',
-                    ann: selAnn,
-                    startAngle: Math.atan2(world.y - selAnn.cy, world.x - selAnn.cx),
-                    origRot: selAnn.rotation || 0,
-                    changed: false
-                  };
-                  return;
-                }
-                if (handle === 'nw' || handle === 'ne' || handle === 'se' || handle === 'sw') {
-                  dragOp = {
-                    type: 'ann-resize',
-                    ann: selAnn,
-                    corner: handle,
-                    fixedWorld: computeOppositeCornerWorld(selAnn.cx, selAnn.cy, selAnn.w, selAnn.h, selAnn.rotation, handle),
-                    changed: false
-                  };
-                  return;
-                }
-              }
-            }
-
-            const hit = hitTestAnnotation(world.x, world.y);
-            state.selectedAnnId = hit ? hit.id : null;
-            updateContextBars();
-            renderMainCanvas();
-
-            if (hit) {
-              // Double tap to edit text
-              const now = Date.now();
-              if (hit.type === 'text' && lastTapInfo.annId === hit.id && now - lastTapInfo.time < 360) {
-                lastTapInfo = { time: 0, annId: null };
-                openTextModal({ mode: 'edit', ann: hit });
-                return;
-              }
-              lastTapInfo = { time: now, annId: hit.id };
-
-              dragOp = {
-                type: 'ann-move',
-                ann: hit,
-                startWorld: world,
-                origSnapshot: JSON.parse(JSON.stringify(hit)),
-                changed: false
-              };
-            } else {
-              dragOp = {
-                type: 'pan',
-                startX: pt.x,
-                startY: pt.y,
-                origOffX: state.viewport.offsetX,
-                origOffY: state.viewport.offsetY
-              };
-            }
-            return;
-          }
-
-          // Drawing new vector shape (arrow, line, rect, ellipse, freehand)
-          const size = state.draw.sizes[tool] || 5;
+          // Drawing new vector shape (arrow, line, rect, ellipse, cloud)
+          const size = state.draw.sizes[tool] || 12;
           if (tool === 'line' || tool === 'arrow') {
             activeDraftAnn = {
               id: genId('ann'),
@@ -2433,7 +3075,7 @@
               color: state.draw.color,
               size
             };
-          } else if (tool === 'rect' || tool === 'ellipse') {
+          } else if (tool === 'rect' || tool === 'ellipse' || tool === 'cloud') {
             activeDraftAnn = {
               id: genId('ann'),
               type: tool,
@@ -2442,14 +3084,6 @@
               w: 2,
               h: 2,
               rotation: 0,
-              color: state.draw.color,
-              size
-            };
-          } else if (tool === 'freehand') {
-            activeDraftAnn = {
-              id: genId('ann'),
-              type: 'freehand',
-              points: [{ x: world.x, y: world.y }],
               color: state.draw.color,
               size
             };
@@ -2538,12 +3172,10 @@
           if (ann.type === 'line' || ann.type === 'arrow') {
             ann.x1 = orig.x1 + dx; ann.y1 = orig.y1 + dy;
             ann.x2 = orig.x2 + dx; ann.y2 = orig.y2 + dy;
-          } else if (ann.type === 'rect' || ann.type === 'ellipse') {
+          } else if (ann.type === 'rect' || ann.type === 'ellipse' || ann.type === 'cloud') {
             ann.cx = orig.cx + dx; ann.cy = orig.cy + dy;
           } else if (ann.type === 'text') {
             ann.x = orig.x + dx; ann.y = orig.y + dy;
-          } else if (ann.type === 'freehand') {
-            ann.points = orig.points.map(p => ({ x: p.x + dx, y: p.y + dy }));
           }
           dragOp.changed = true;
           renderMainCanvas();
@@ -2563,7 +3195,7 @@
           dragOp.changed = true;
           renderMainCanvas();
         } else if (dragOp.type === 'ann-resize') {
-          // Free aspect ratio resize for rect/ellipse with locked opposite corner in rotated frame
+          // Free aspect ratio resize for rect/ellipse/cloud with locked opposite corner in rotated frame
           const ann = dragOp.ann;
           const rot = ann.rotation || 0;
           const cos = Math.cos(-rot);
@@ -2589,32 +3221,17 @@
           ann.cy = dragOp.fixedWorld.y + cxL * sinF + cyL * cosF;
           dragOp.changed = true;
           renderMainCanvas();
-        } else if (dragOp.type === 'erase') {
-          const hit = hitTestAnnotation(world.x, world.y);
-          if (hit) {
-            state.annotations = state.annotations.filter(a => a.id !== hit.id);
-            if (state.selectedAnnId === hit.id) state.selectedAnnId = null;
-            pushHistory();
-            updateContextBars();
-            renderMainCanvas();
-          }
         } else if (dragOp.type === 'draw-new' && activeDraftAnn) {
           if (activeDraftAnn.type === 'line' || activeDraftAnn.type === 'arrow') {
             activeDraftAnn.x2 = world.x;
             activeDraftAnn.y2 = world.y;
-          } else if (activeDraftAnn.type === 'rect' || activeDraftAnn.type === 'ellipse') {
+          } else if (activeDraftAnn.type === 'rect' || activeDraftAnn.type === 'ellipse' || activeDraftAnn.type === 'cloud') {
             const x1 = dragOp.startWorld.x;
             const y1 = dragOp.startWorld.y;
             activeDraftAnn.cx = (x1 + world.x) / 2;
             activeDraftAnn.cy = (y1 + world.y) / 2;
             activeDraftAnn.w = Math.max(4, Math.abs(world.x - x1));
             activeDraftAnn.h = Math.max(4, Math.abs(world.y - y1));
-          } else if (activeDraftAnn.type === 'freehand') {
-            const pts = activeDraftAnn.points;
-            const last = pts[pts.length - 1];
-            if (Math.hypot(world.x - last.x, world.y - last.y) > 2) {
-              pts.push({ x: world.x, y: world.y });
-            }
           }
           renderMainCanvas();
         }
@@ -2635,15 +3252,15 @@
             let valid = true;
             if (activeDraftAnn.type === 'line' || activeDraftAnn.type === 'arrow') {
               valid = Math.hypot(activeDraftAnn.x2 - activeDraftAnn.x1, activeDraftAnn.y2 - activeDraftAnn.y1) > 4;
-            } else if (activeDraftAnn.type === 'rect' || activeDraftAnn.type === 'ellipse') {
+            } else if (activeDraftAnn.type === 'rect' || activeDraftAnn.type === 'ellipse' || activeDraftAnn.type === 'cloud') {
               valid = activeDraftAnn.w > 6 && activeDraftAnn.h > 6;
-            } else if (activeDraftAnn.type === 'freehand') {
-              valid = activeDraftAnn.points.length > 1;
             }
             if (valid) {
               state.annotations.push(activeDraftAnn);
               state.lastCreatedAnnId = activeDraftAnn.id;
+              state.selectedAnnId = activeDraftAnn.id;
               pushHistory();
+              updateContextBars();
             }
             activeDraftAnn = null;
             renderMainCanvas();
@@ -2688,14 +3305,12 @@
 
       function updateModeBadge() {
         const toolNames = {
-          select: '選取編輯（可拖曳／縮放／旋轉）',
-          arrow: '繪製箭頭',
-          line: '繪製直線',
-          rect: '繪製矩形',
-          ellipse: '繪製圓形',
-          freehand: '手繪標記',
-          text: '點擊畫布新增文字',
-          eraser: '點擊或滑過移除標註'
+          arrow: '繪製箭頭（點選既有標註可直接編輯）',
+          text: '點擊畫布新增文字（點選既有標註可直接編輯）',
+          cloud: '繪製雲朵框（點選既有標註可直接編輯）',
+          line: '繪製直線（點選既有標註可直接編輯）',
+          rect: '繪製矩形（點選既有標註可直接編輯）',
+          ellipse: '繪製圓形（點選既有標註可直接編輯）'
         };
         if (state.mode === 'view') {
           el.modeBadge.textContent = '底圖檢視：拖曳平移、滾輪或雙指縮放';
@@ -2704,7 +3319,11 @@
             ? '圖層編輯：拖曳移動、拉角縮放、頂端旋轉'
             : '圖層編輯：點選照片圖層進行調整';
         } else if (state.mode === 'draw') {
-          el.modeBadge.textContent = `標註繪圖：${toolNames[state.draw.tool] || ''}`;
+          const tierLabel = state.draw.uiTier === 'pro' ? '專業版' : '精緻版';
+          const toolDesc = state.draw.tool
+            ? toolNames[state.draw.tool]
+            : '點選標註物件編輯（拖曳／縮放／旋轉）';
+          el.modeBadge.textContent = `標註繪圖（${tierLabel}）：${toolDesc}`;
         }
       }
 
@@ -2713,16 +3332,53 @@
         const showLayerBar = state.mode === 'layer' && Boolean(state.selectedLayerId);
         el.layerContextBar.classList.toggle('hidden', !showLayerBar);
 
-        // Annotation context bar
-        const selAnn = (state.mode === 'draw' && state.draw.tool === 'select')
+        // Annotation action buttons inside Draw UI toolbar
+        const selAnn = state.mode === 'draw'
           ? state.annotations.find(a => a.id === state.selectedAnnId)
           : null;
-        el.annContextBar.classList.toggle('hidden', !selAnn);
+        el.btnAnnDuplicate.disabled = !selAnn;
+        el.btnAnnDelete.disabled = !selAnn;
         el.btnAnnEditText.classList.toggle('hidden', !(selAnn && selAnn.type === 'text'));
 
         updateModeBadge();
         requestAnimationFrame(() => resizeMainCanvas());
       }
+
+      function applyDrawUiTier(tier) {
+        state.draw.uiTier = tier === 'pro' ? 'pro' : 'lite';
+        const isPro = state.draw.uiTier === 'pro';
+        el.btnDrawUiTier.classList.toggle('is-pro', isPro);
+        el.btnDrawUiTier.innerHTML = isPro
+          ? '<span class="lbl-full">專業版 ▾</span><span class="lbl-short">專業</span>'
+          : '<span class="lbl-full">精緻版 ▾</span><span class="lbl-short">精緻</span>';
+
+        el.toolRow.querySelectorAll('.pro-only').forEach(btn => {
+          btn.classList.toggle('hidden', !isPro);
+        });
+
+        // If switching to lite while rect/ellipse was selected, fall back to arrow
+        if (!isPro && (state.draw.tool === 'rect' || state.draw.tool === 'ellipse')) {
+          state.draw.tool = 'arrow';
+        }
+
+        el.toolRow.querySelectorAll('.tool-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tool === state.draw.tool);
+        });
+
+        try {
+          localStorage.setItem(STORAGE_DRAW_UI_TIER_KEY, state.draw.uiTier);
+        } catch (err) {
+          // Ignore storage errors
+        }
+        updateModeBadge();
+        requestAnimationFrame(() => resizeMainCanvas());
+      }
+
+      el.btnDrawUiTier.addEventListener('click', () => {
+        const nextTier = state.draw.uiTier === 'pro' ? 'lite' : 'pro';
+        applyDrawUiTier(nextTier);
+        showToast(nextTier === 'pro' ? '已切換為：專業版工具列' : '已切換為：精緻版工具列', 1000);
+      });
 
       el.modeTabs.addEventListener('click', (e) => {
         const btn = e.target.closest('.mode-tab');
@@ -2733,11 +3389,12 @@
       el.toolRow.addEventListener('click', (e) => {
         const btn = e.target.closest('.tool-btn');
         if (!btn) return;
-        state.draw.tool = btn.dataset.tool;
-        el.toolRow.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b === btn));
-        if (state.draw.tool !== 'select') {
-          state.selectedAnnId = null;
-        }
+        const clickedTool = btn.dataset.tool;
+        // Clicking active tool again deselects it into pure selection/edit state
+        state.draw.tool = state.draw.tool === clickedTool ? null : clickedTool;
+        el.toolRow.querySelectorAll('.tool-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tool === state.draw.tool);
+        });
         updateContextBars();
         renderMainCanvas();
       });
@@ -2770,15 +3427,15 @@
       function adjustSize(delta) {
         const targetAnn = getTargetAnnForStyle();
         let activeType = state.draw.tool;
-        if (activeType === 'select' || activeType === 'eraser') {
-          activeType = targetAnn ? targetAnn.type : 'arrow';
+        if (!activeType || (state.selectedAnnId && targetAnn)) {
+          activeType = targetAnn ? targetAnn.type : (state.draw.tool || 'arrow');
         }
 
         const isText = activeType === 'text';
         const step = isText ? 4 : 1;
         const minVal = isText ? 14 : 2;
         const maxVal = isText ? 96 : 24;
-        const current = state.draw.sizes[activeType] ?? (isText ? 28 : 5);
+        const current = state.draw.sizes[activeType] ?? (isText ? 40 : 12);
         const nextVal = clamp(current + delta * step, minVal, maxVal);
         state.draw.sizes[activeType] = nextVal;
 
@@ -2844,12 +3501,10 @@
         if (clone.type === 'line' || clone.type === 'arrow') {
           clone.x1 += shift; clone.y1 += shift;
           clone.x2 += shift; clone.y2 += shift;
-        } else if (clone.type === 'rect' || clone.type === 'ellipse') {
+        } else if (clone.type === 'rect' || clone.type === 'ellipse' || clone.type === 'cloud') {
           clone.cx += shift; clone.cy += shift;
         } else if (clone.type === 'text') {
           clone.x += shift; clone.y += shift;
-        } else if (clone.type === 'freehand') {
-          clone.points.forEach(p => { p.x += shift; p.y += shift; });
         }
         state.annotations.push(clone);
         state.selectedAnnId = clone.id;
@@ -2868,8 +3523,401 @@
         renderMainCanvas();
       });
 
-      /* ==================== M. CAD & Photo File Imports + Crop Modal ==================== */
-      el.btnImportCad.addEventListener('click', () => {
+      /* ==================== M. Shared Unified DB Bridge + Main Photo / CAD Imports + Crop Modal ==================== */
+      const sharedSyncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(DB_SYNC_CHANNEL) : null;
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function parseFloorTokens(floorStr) {
+        if (!floorStr) return [];
+        return Array.from(new Set(
+          String(floorStr).split(/[、,，/／+＋;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean)
+        ));
+      }
+
+      function parseTagList(str) {
+        if (!str) return [];
+        return Array.from(new Set(
+          String(str).split(/[、,，;\s]+/).map(s => s.replace(/^#/, '').trim()).filter(Boolean)
+        ));
+      }
+
+      function openSharedDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(UNIFIED_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(UNIFIED_STORE)) {
+              db.createObjectStore(UNIFIED_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function createDefaultMasterPayload() {
+        return {
+          version: '3.2',
+          projects: [],
+          currentProjectId: null,
+          selectedDate: todayISO(),
+          dateScope: 'all',
+          activeCategory: 'all',
+          floorFilter: 'ALL',
+          tagFilter: 'ALL',
+          calendarCollapsed: false,
+          recordModalOpen: false,
+          customTags: [...DEFAULT_CUSTOM_TAGS]
+        };
+      }
+
+      async function readSharedMasterDB() {
+        try {
+          const db = await openSharedDB();
+          const rec = await new Promise((resolve, reject) => {
+            const tx = db.transaction(UNIFIED_STORE, 'readonly');
+            const req = tx.objectStore(UNIFIED_STORE).get(UNIFIED_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          const payload = (rec && rec.payload && Array.isArray(rec.payload.projects))
+            ? rec.payload
+            : createDefaultMasterPayload();
+          if (!Array.isArray(payload.customTags) || payload.customTags.length === 0) {
+            payload.customTags = [...DEFAULT_CUSTOM_TAGS];
+          }
+          state.sharedDbCache = payload;
+          return payload;
+        } catch (err) {
+          console.warn('Read shared DB error:', err);
+          const fallback = createDefaultMasterPayload();
+          state.sharedDbCache = fallback;
+          return fallback;
+        }
+      }
+
+      // Atomic Read-Modify-Write to prevent multi-tab overwrite conflicts
+      async function mutateSharedMasterDB(mutatorFn) {
+        const db = await openSharedDB();
+        const latest = await new Promise((resolve, reject) => {
+          const tx = db.transaction(UNIFIED_STORE, 'readonly');
+          const req = tx.objectStore(UNIFIED_STORE).get(UNIFIED_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        const payload = (latest && latest.payload && Array.isArray(latest.payload.projects))
+          ? latest.payload
+          : createDefaultMasterPayload();
+        if (!Array.isArray(payload.customTags) || payload.customTags.length === 0) {
+          payload.customTags = [...DEFAULT_CUSTOM_TAGS];
+        }
+
+        const result = await mutatorFn(payload);
+        const nowStamp = Date.now();
+
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+          tx.objectStore(UNIFIED_STORE).put({
+            id: UNIFIED_KEY,
+            updatedAt: nowStamp,
+            payload
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        state.sharedDbCache = payload;
+
+        try {
+          localStorage.setItem(DB_PING_KEY, String(nowStamp));
+          if (sharedSyncChannel) sharedSyncChannel.postMessage({ type: 'db_updated', updatedAt: nowStamp, origin: 'canvas' });
+        } catch (_) {}
+        return { payload, result };
+      }
+
+      function persistLastSaveCtx() {
+        try {
+          localStorage.setItem(STORAGE_LAST_CTX_KEY, JSON.stringify({
+            projectId: state.sharedCtx.projectId,
+            recordType: state.sharedCtx.recordType,
+            trade: state.sharedCtx.trade,
+            floor: state.sharedCtx.floor,
+            tags: state.sharedCtx.tags
+          }));
+        } catch (_) {}
+      }
+
+      function loadLastSaveCtx() {
+        try {
+          const raw = localStorage.getItem(STORAGE_LAST_CTX_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.projectId) state.sharedCtx.projectId = parsed.projectId;
+            if (parsed.recordType) state.sharedCtx.recordType = parsed.recordType;
+            if (parsed.trade) state.sharedCtx.trade = parsed.trade;
+            if (parsed.floor) state.sharedCtx.floor = parsed.floor;
+            if (Array.isArray(parsed.tags)) state.sharedCtx.tags = parsed.tags;
+          }
+          const wm = localStorage.getItem(STORAGE_STAMP_WM_KEY);
+          if (el.chkStampMetaWatermark) el.chkStampMetaWatermark.checked = wm === '1';
+        } catch (_) {}
+        if (!state.sharedCtx.date) state.sharedCtx.date = todayISO();
+      }
+
+      function imageElementToCompressedDataUrl(img, maxDim = 1600, quality = 0.85) {
+        let w = img.naturalWidth || img.width || 1200;
+        let h = img.naturalHeight || img.height || 820;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        return { dataUrl: c.toDataURL('image/jpeg', quality), width: w, height: h };
+      }
+
+      function loadBaseImageSource(srcUrl, displayName, meta = {}) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            state.cad.source = img;
+            state.cad.width = img.naturalWidth || img.width;
+            state.cad.height = img.naturalHeight || img.height;
+            state.cad.name = displayName || '已載入底圖';
+            if (meta.baseKind) state.sharedCtx.baseKind = meta.baseKind;
+            if (meta.projectId !== undefined) state.sharedCtx.projectId = meta.projectId;
+            if (meta.floorplanId !== undefined) state.sharedCtx.floorplanId = meta.floorplanId;
+            if (meta.floorplanName !== undefined) state.sharedCtx.floorplanName = meta.floorplanName;
+            if (meta.floor !== undefined && meta.floor) state.sharedCtx.floor = String(meta.floor).toUpperCase();
+            if (Array.isArray(meta.tags)) state.sharedCtx.tags = [...meta.tags];
+            persistLastSaveCtx();
+            updateExifStatusUI();
+            fitCadToScreen();
+            resolve(img);
+          };
+          img.onerror = reject;
+          img.src = srcUrl;
+        });
+      }
+
+      // Top-Left Button 1: 匯入照片 (Load site photo directly as main canvas background)
+      el.btnImportMainPhoto.addEventListener('click', () => {
+        el.mainPhotoFileInput.value = '';
+        el.mainPhotoFileInput.click();
+      });
+
+      el.mainPhotoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        loadBaseImageSource(url, file.name, {
+          baseKind: 'photo',
+          floorplanId: '',
+          floorplanName: ''
+        }).then(() => {
+          URL.revokeObjectURL(url);
+          showToast('已匯入現場照片至畫布', 1200);
+        }).catch(() => URL.revokeObjectURL(url));
+      });
+
+      // Top-Left Button 2: 匯入 CAD 圖 (Open Shared CAD Floorplan Library Bottom Sheet + Local Upload)
+      async function openCadLibraryModal() {
+        const db = await readSharedMasterDB();
+        if (!state.cadLibFilter.projectId || !db.projects.some(p => p.id === state.cadLibFilter.projectId)) {
+          state.cadLibFilter.projectId = state.sharedCtx.projectId && db.projects.some(p => p.id === state.sharedCtx.projectId)
+            ? state.sharedCtx.projectId
+            : (db.currentProjectId || (db.projects[0]?.id || ''));
+        }
+        el.cadLibSearchInput.value = state.cadLibFilter.search || '';
+        if (state.sharedCtx.floor) el.cadLibUploadFloor.value = state.sharedCtx.floor;
+        renderCadLibrarySheet();
+        el.cadLibraryModal.classList.remove('hidden');
+      }
+
+      function renderCadLibrarySheet() {
+        const db = state.sharedDbCache || createDefaultMasterPayload();
+        const projects = db.projects || [];
+        el.cadLibProjectSelect.innerHTML = '';
+        if (projects.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '-- 尚無專案（請點右側 ＋新專案 或直接本機載入） --';
+          el.cadLibProjectSelect.appendChild(opt);
+        } else {
+          projects.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${(p.floorplans || []).length} 樓層CAD)`;
+            if (p.id === state.cadLibFilter.projectId) opt.selected = true;
+            el.cadLibProjectSelect.appendChild(opt);
+          });
+        }
+
+        const proj = projects.find(p => p.id === state.cadLibFilter.projectId) || projects[0] || null;
+        const fps = proj && Array.isArray(proj.floorplans) ? proj.floorplans : [];
+
+        // Flatten all CAD images in this project for fast Floor + Tag lookup
+        const flatItems = [];
+        const floorSet = new Set();
+        const tagSet = new Set(db.customTags || DEFAULT_CUSTOM_TAGS);
+
+        fps.forEach(fp => {
+          const fpFloors = parseFloorTokens(fp.floor);
+          fpFloors.forEach(f => floorSet.add(f));
+          const fpTags = Array.isArray(fp.tags) ? fp.tags : [];
+          fpTags.forEach(t => tagSet.add(t));
+          (fp.images || []).forEach((im, idx) => {
+            const imTags = Array.from(new Set([...(Array.isArray(im.tags) ? im.tags : []), ...fpTags]));
+            imTags.forEach(t => tagSet.add(t));
+            flatItems.push({
+              fpId: fp.id,
+              fpName: fp.name,
+              floor: im.floor || fp.floor || '1F',
+              imgId: im.id || `${fp.id}_${idx}`,
+              name: im.name || fp.name || `CAD圖 ${idx + 1}`,
+              tags: imTags,
+              dataUrl: im.dataUrl
+            });
+          });
+        });
+
+        // Floor chips
+        el.cadLibFloorChips.innerHTML = '';
+        const makeFlChip = (label, val) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `chip-pill ${state.cadLibFilter.floor === val ? 'active' : ''}`;
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            state.cadLibFilter.floor = val;
+            renderCadLibrarySheet();
+          });
+          el.cadLibFloorChips.appendChild(b);
+        };
+        makeFlChip('全部樓層', 'ALL');
+        Array.from(floorSet).sort().forEach(fl => makeFlChip(fl, fl));
+
+        // Tag chips
+        el.cadLibTagChips.innerHTML = '';
+        const makeTagChip = (label, val) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `chip-pill tag-pill ${state.cadLibFilter.tag === val ? 'active' : ''}`;
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            state.cadLibFilter.tag = val;
+            renderCadLibrarySheet();
+          });
+          el.cadLibTagChips.appendChild(b);
+        };
+        makeTagChip('全部標籤', 'ALL');
+        Array.from(tagSet).forEach(tg => makeTagChip(`#${tg}`, tg));
+
+        // Filter & Render CAD Grid
+        const kw = (state.cadLibFilter.search || '').trim().toLowerCase();
+        const matched = flatItems.filter(it => {
+          if (state.cadLibFilter.floor !== 'ALL' && !parseFloorTokens(it.floor).includes(state.cadLibFilter.floor)) return false;
+          if (state.cadLibFilter.tag !== 'ALL' && !it.tags.includes(state.cadLibFilter.tag)) return false;
+          if (kw) {
+            const hay = `${it.floor} ${it.name} ${it.fpName} ${it.tags.join(' ')}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        el.cadLibGrid.innerHTML = '';
+        if (matched.length === 0) {
+          el.cadLibGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:16px 8px;">此條件下尚無 CAD 底圖，可由下方「選擇本機 CAD 影像檔」直接載入並同步入庫。</div>`;
+          return;
+        }
+
+        matched.forEach(it => {
+          const card = document.createElement('div');
+          card.className = 'cad-lib-card';
+          card.innerHTML = `
+            <img class="cad-lib-thumb" src="${it.dataUrl}" alt="${it.name}" />
+            <div class="cad-lib-meta">
+              <div class="cad-lib-name" title="${it.name}">${it.name}</div>
+              <div class="cad-lib-badges">
+                <span class="cad-lib-badge">${it.floor}</span>
+                ${it.tags.slice(0, 2).map(t => `<span class="cad-lib-badge tag">#${t}</span>`).join('')}
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', async () => {
+            await loadBaseImageSource(it.dataUrl, `[${it.floor}] ${it.name}`, {
+              baseKind: 'cad',
+              projectId: proj ? proj.id : '',
+              floorplanId: it.fpId,
+              floorplanName: it.name,
+              floor: it.floor,
+              tags: it.tags
+            });
+            el.cadLibraryModal.classList.add('hidden');
+            showToast(`✔ 已載入 ${it.floor} CAD 底圖`, 1400);
+          });
+          el.cadLibGrid.appendChild(card);
+        });
+      }
+
+      async function quickCreateProjectInSharedDB() {
+        const name = prompt('請輸入新工程專案名稱：', '');
+        if (!name || !name.trim()) return null;
+        let createdProj = null;
+        await mutateSharedMasterDB((payload) => {
+          createdProj = {
+            id: genId('proj'),
+            name: name.trim(),
+            location: '',
+            startDate: todayISO(),
+            endDate: todayISO(),
+            status: '進行中',
+            createdAt: Date.now(),
+            floorplans: [],
+            records: []
+          };
+          payload.projects.unshift(createdProj);
+          payload.currentProjectId = createdProj.id;
+        });
+        return createdProj;
+      }
+
+      el.btnImportCadBase.addEventListener('click', openCadLibraryModal);
+      el.btnCadLibClose.addEventListener('click', () => el.cadLibraryModal.classList.add('hidden'));
+      el.cadLibraryModal.addEventListener('click', (e) => {
+        if (e.target === el.cadLibraryModal) el.cadLibraryModal.classList.add('hidden');
+      });
+      el.cadLibProjectSelect.addEventListener('change', (e) => {
+        state.cadLibFilter.projectId = e.target.value;
+        state.cadLibFilter.floor = 'ALL';
+        state.cadLibFilter.tag = 'ALL';
+        renderCadLibrarySheet();
+      });
+      el.cadLibSearchInput.addEventListener('input', (e) => {
+        state.cadLibFilter.search = e.target.value;
+        renderCadLibrarySheet();
+      });
+      el.btnCadLibNewProject.addEventListener('click', async () => {
+        const p = await quickCreateProjectInSharedDB();
+        if (p) {
+          state.cadLibFilter.projectId = p.id;
+          state.sharedCtx.projectId = p.id;
+          renderCadLibrarySheet();
+          showToast(`✔ 已建立專案「${p.name}」`, 1400);
+        }
+      });
+      el.btnCadLibUploadLocal.addEventListener('click', () => {
         el.cadFileInput.value = '';
         el.cadFileInput.click();
       });
@@ -2878,18 +3926,81 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
+        const floor = (el.cadLibUploadFloor.value || '').trim().toUpperCase() || '1F';
+        const tags = parseTagList(el.cadLibUploadTags.value);
+        const saveToShared = Boolean(el.chkCadLibSaveToShared && el.chkCadLibSaveToShared.checked);
+        const baseName = (file.name || 'CAD平面圖').replace(/\.[^/.]+$/, '').trim();
+
+        loadBaseImageSource(url, `[${floor}] ${baseName}`, {
+          baseKind: 'cad',
+          floor,
+          tags
+        }).then(async (img) => {
           URL.revokeObjectURL(url);
-          state.cad.source = img;
-          state.cad.width = img.naturalWidth;
-          state.cad.height = img.naturalHeight;
-          state.cad.name = file.name;
-          updateExifStatusUI();
-          fitCadToScreen();
-          showToast('已匯入 CAD 底圖', 1200);
-        };
-        img.src = url;
+          el.cadLibraryModal.classList.add('hidden');
+
+          if (saveToShared) {
+            const compressed = imageElementToCompressedDataUrl(img, 2400, 0.88);
+            const targetProjId = state.cadLibFilter.projectId || state.sharedCtx.projectId;
+            let savedFpInfo = null;
+            await mutateSharedMasterDB((payload) => {
+              tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
+              let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
+              if (!proj) {
+                proj = {
+                  id: genId('proj'),
+                  name: '預設工程專案',
+                  location: '',
+                  startDate: todayISO(),
+                  endDate: todayISO(),
+                  status: '進行中',
+                  createdAt: Date.now(),
+                  floorplans: [],
+                  records: []
+                };
+                payload.projects.unshift(proj);
+                payload.currentProjectId = proj.id;
+              }
+              if (!Array.isArray(proj.floorplans)) proj.floorplans = [];
+              let fp = proj.floorplans.find(f => (f.floor || '').toUpperCase() === floor);
+              const newImgObj = {
+                id: genId('fpimg'),
+                name: baseName,
+                floor,
+                tags,
+                dataUrl: compressed.dataUrl,
+                width: compressed.width,
+                height: compressed.height,
+                updatedAt: Date.now()
+              };
+              if (fp) {
+                if (!Array.isArray(fp.images)) fp.images = [];
+                fp.images.push(newImgObj);
+                fp.tags = Array.from(new Set([...(fp.tags || []), ...tags]));
+              } else {
+                fp = {
+                  id: genId('fp'),
+                  floor,
+                  name: `${floor} CAD 底圖`,
+                  tags,
+                  images: [newImgObj],
+                  createdAt: Date.now()
+                };
+                proj.floorplans.push(fp);
+              }
+              savedFpInfo = { projectId: proj.id, floorplanId: fp.id, floorplanName: baseName };
+            });
+            if (savedFpInfo) {
+              state.sharedCtx.projectId = savedFpInfo.projectId;
+              state.sharedCtx.floorplanId = savedFpInfo.floorplanId;
+              state.sharedCtx.floorplanName = savedFpInfo.floorplanName;
+              persistLastSaveCtx();
+            }
+            showToast(`✔ 已載入並存入「${floor}」專門 CAD 圖庫`, 1600);
+          } else {
+            showToast('已匯入 CAD 底圖', 1200);
+          }
+        }).catch(() => URL.revokeObjectURL(url));
       });
 
       // Crop Modal State
@@ -2945,7 +4056,7 @@
         cropState.box = { ...layer.cropRect };
         el.cropModalTitle.textContent = '重新裁切照片圖層';
         el.cropQueueInfo.textContent = '';
-        el.cropExifInfo.textContent = `拍攝日：${layer.dateStr} ｜ ${layer.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號'}`;
+        el.cropExifInfo.textContent = layer.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號';
         el.btnCropSkip.textContent = '取消';
         el.cropModal.classList.remove('hidden');
         requestAnimationFrame(() => layoutCropCanvas());
@@ -2961,7 +4072,7 @@
         cropState.box = { x: 0.08, y: 0.08, w: 0.84, h: 0.84 };
         el.cropModalTitle.textContent = '局部裁切照片';
         el.cropQueueInfo.textContent = cropState.queue.length > 0 ? `尚餘 ${cropState.queue.length} 張` : '';
-        el.cropExifInfo.textContent = `拍攝日：${item.dateStr} ｜ ${item.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號'}`;
+        el.cropExifInfo.textContent = item.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號';
         el.btnCropSkip.textContent = '跳過';
         el.cropModal.classList.remove('hidden');
         requestAnimationFrame(() => layoutCropCanvas());
@@ -3171,8 +4282,7 @@
         state.layers.push(layer);
         state.selectedLayerId = layer.id;
 
-        // Update EXIF status
-        state.exif.shootDate = layer.dateStr;
+        // Update GPS status (shooting date feature removed)
         if (!layer.hasGps) {
           state.exif.missingGps = true;
         }
@@ -3189,6 +4299,34 @@
 
       /* ==================== N. Text Annotation & Custom Quick-Phrase Combiner ==================== */
       let textDialogContext = null;
+      let dialogTextAlign = 'center';
+
+      function setDialogTextAlign(align, persist = true) {
+        dialogTextAlign = (align === 'left' || align === 'right' || align === 'center') ? align : 'center';
+        el.textAnnInput.style.textAlign = dialogTextAlign;
+        if (el.textAlignGroup) {
+          el.textAlignGroup.querySelectorAll('.align-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.align === dialogTextAlign);
+          });
+        }
+        state.draw.textAlign = dialogTextAlign;
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_TEXT_ALIGN_KEY, dialogTextAlign);
+          } catch (err) {
+            // Ignore storage errors
+          }
+        }
+      }
+
+      if (el.textAlignGroup) {
+        el.textAlignGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('.align-btn');
+          if (!btn) return;
+          setDialogTextAlign(btn.dataset.align, true);
+          el.textAnnInput.focus();
+        });
+      }
 
       function loadPhrases() {
         try {
@@ -3334,6 +4472,10 @@
 
         el.textModalTitle.textContent = context.mode === 'edit' ? '編輯文字註解' : '新增文字註解';
         el.textAnnInput.value = context.mode === 'edit' ? context.ann.text : '';
+        const initAlign = context.mode === 'edit'
+          ? (context.ann.align || state.draw.textAlign || 'center')
+          : (state.draw.textAlign || 'center');
+        setDialogTextAlign(initAlign, false);
         renderPhrasePanel();
         el.textModal.classList.remove('hidden');
         setTimeout(() => {
@@ -3446,13 +4588,14 @@
       el.btnTextCancel.addEventListener('click', closeTextModal);
 
       el.btnTextConfirm.addEventListener('click', () => {
-        const val = el.textAnnInput.value.trim();
+        const val = el.textAnnInput.value.replace(/^\s+|\s+$/g, '');
         if (!val || !textDialogContext) {
           closeTextModal();
           return;
         }
         if (textDialogContext.mode === 'edit') {
           textDialogContext.ann.text = val;
+          textDialogContext.ann.align = dialogTextAlign;
         } else {
           const ann = {
             id: genId('ann'),
@@ -3460,18 +4603,21 @@
             x: textDialogContext.worldX,
             y: textDialogContext.worldY,
             text: val,
+            align: dialogTextAlign,
             color: state.draw.color,
-            size: state.draw.sizes.text || 28
+            size: state.draw.sizes.text || 40
           };
           state.annotations.push(ann);
           state.lastCreatedAnnId = ann.id;
+          state.selectedAnnId = ann.id;
         }
         pushHistory();
         closeTextModal();
+        updateContextBars();
         renderMainCanvas();
       });
 
-      /* ==================== O. Full-Resolution Export with Watermark ==================== */
+      /* ==================== O. Full-Resolution Export & Save to Shared Project DB (1.A + 2.C + 3.C) ==================== */
       function isDesktopDevice() {
         const ua = navigator.userAgent || '';
         const isTouchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
@@ -3479,24 +4625,33 @@
         return !isMobileOrTablet;
       }
 
-      function buildExportCanvas() {
+      function buildOptionalWatermarkText() {
+        if (!el.chkStampMetaWatermark || !el.chkStampMetaWatermark.checked) return '';
+        const fl = (el.saveFloorInput?.value || state.sharedCtx.floor || '').trim().toUpperCase();
+        const tgs = Array.isArray(state.sharedCtx.tags) ? state.sharedCtx.tags : [];
+        const parts = [];
+        if (fl) parts.push(fl);
+        if (tgs.length > 0) parts.push(tgs.map(t => `#${t}`).join(' '));
+        return parts.join(' ｜ ');
+      }
+
+      function buildExportCanvas(watermarkText = '') {
         const out = document.createElement('canvas');
         out.width = state.cad.width;
         out.height = state.cad.height;
         const g = out.getContext('2d');
 
-        // 1. CAD Base
+        // 1. CAD / Photo Base
         if (state.cad.source) {
           g.drawImage(state.cad.source, 0, 0, out.width, out.height);
+        } else {
+          g.fillStyle = '#0f172a';
+          g.fillRect(0, 0, out.width, out.height);
         }
 
-        // 2. Photo Layers
+        // 2. Photo Layers (with soft outline shadow)
         for (const layer of state.layers) {
-          g.save();
-          g.translate(layer.x, layer.y);
-          g.rotate(layer.rotation || 0);
-          g.drawImage(layer.croppedCanvas, -layer.w / 2, -layer.h / 2, layer.w, layer.h);
-          g.restore();
+          drawPhotoLayerWithShadow(g, layer, 1);
         }
 
         // 3. Vector Annotations
@@ -3504,40 +4659,43 @@
           drawAnnotation(g, ann);
         }
 
-        // 4. Shooting Date Watermark (Bottom-Right)
-        const dateLabel = `拍攝日期：${state.exif.shootDate || formatToday()}`;
-        const fontSize = Math.max(18, Math.round(out.width * 0.018));
-        g.save();
-        g.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
-        const tw = g.measureText(dateLabel).width;
-        const padX = Math.round(fontSize * 0.7);
-        const padY = Math.round(fontSize * 0.45);
-        const margin = Math.round(fontSize * 0.8);
-        const bx = out.width - tw - padX * 2 - margin;
-        const by = out.height - fontSize - padY * 2 - margin;
+        // 4. Optional Floor / Tags Watermark (2.C — only when explicitly checked; shooting date watermark removed)
+        if (watermarkText && watermarkText.trim()) {
+          const label = watermarkText.trim();
+          const fontSize = Math.max(18, Math.round(out.width * 0.018));
+          g.save();
+          g.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
+          const tw = g.measureText(label).width;
+          const padX = Math.round(fontSize * 0.7);
+          const padY = Math.round(fontSize * 0.45);
+          const margin = Math.round(fontSize * 0.8);
+          const bx = out.width - tw - padX * 2 - margin;
+          const by = out.height - fontSize - padY * 2 - margin;
 
-        g.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        g.fillRect(bx, by, tw + padX * 2, fontSize + padY * 2);
-        g.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-        g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
-        g.strokeRect(bx, by, tw + padX * 2, fontSize + padY * 2);
+          g.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          g.fillRect(bx, by, tw + padX * 2, fontSize + padY * 2);
+          g.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
+          g.strokeRect(bx, by, tw + padX * 2, fontSize + padY * 2);
 
-        g.fillStyle = '#f8fafc';
-        g.textBaseline = 'middle';
-        g.textAlign = 'left';
-        g.fillText(dateLabel, bx + padX, by + (fontSize + padY * 2) / 2);
-        g.restore();
+          g.fillStyle = '#f8fafc';
+          g.textBaseline = 'middle';
+          g.textAlign = 'left';
+          g.fillText(label, bx + padX, by + (fontSize + padY * 2) / 2);
+          g.restore();
+        }
 
         return out;
       }
 
       function buildExportFilename() {
         const d = new Date();
-        const datePart = (state.exif.shootDate || formatToday()).replace(/\//g, '');
+        const datePart = todayISO().replace(/-/g, '');
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         const ss = String(d.getSeconds()).padStart(2, '0');
-        return `CAD紀錄_${datePart}_${hh}${mm}${ss}.png`;
+        const fl = (state.sharedCtx.floor || '').replace(/[\\/:*?"<>|\s]+/g, '');
+        return `工程紀錄_${fl ? `${fl}_` : ''}${datePart}_${hh}${mm}${ss}.png`;
       }
 
       function canvasToBlobAsync(canvas, mimeType, quality) {
@@ -3556,25 +4714,275 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       }
 
-      el.btnExport.addEventListener('click', async () => {
-        const out = buildExportCanvas();
-        const suggestedName = buildExportFilename();
+      function canvasToCompressedJpegDataUrl(srcCanvas, maxDim = 1600, quality = 0.85) {
+        let w = srcCanvas.width;
+        let h = srcCanvas.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const tmp = document.createElement('canvas');
+        tmp.width = w;
+        tmp.height = h;
+        const g = tmp.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(srcCanvas, 0, 0, w, h);
+        return tmp.toDataURL('image/jpeg', quality);
+      }
 
-        // Desktop: skip preview modal and open native Save As dialog directly
+      function renderSaveExportSheet() {
+        const db = state.sharedDbCache || createDefaultMasterPayload();
+        const projects = db.projects || [];
+
+        // Project dropdown
+        el.saveProjSelect.innerHTML = '';
+        if (projects.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '-- 尚無專案（將自動建立預設專案，或點 ＋新專案） --';
+          el.saveProjSelect.appendChild(opt);
+        } else {
+          if (!state.sharedCtx.projectId || !projects.some(p => p.id === state.sharedCtx.projectId)) {
+            state.sharedCtx.projectId = db.currentProjectId && projects.some(p => p.id === db.currentProjectId)
+              ? db.currentProjectId
+              : projects[0].id;
+          }
+          projects.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            if (p.id === state.sharedCtx.projectId) opt.selected = true;
+            el.saveProjSelect.appendChild(opt);
+          });
+        }
+
+        const isIssue = state.sharedCtx.recordType === 'issue';
+        el.btnSaveTypeProgress.className = `save-type-btn ${!isIssue ? 'active-prog' : ''}`;
+        el.btnSaveTypeIssue.className = `save-type-btn ${isIssue ? 'active-issue' : ''}`;
+        el.saveDateInput.value = state.sharedCtx.date || todayISO();
+        el.saveTradeSelect.value = state.sharedCtx.trade || '基礎燈具安裝';
+        el.saveFloorInput.value = state.sharedCtx.floor || '';
+
+        const proj = projects.find(p => p.id === state.sharedCtx.projectId) || projects[0] || null;
+
+        // Floor chips
+        const floorSet = new Set(['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1']);
+        if (proj) {
+          (proj.floorplans || []).forEach(fp => parseFloorTokens(fp.floor).forEach(f => floorSet.add(f)));
+          (proj.records || []).forEach(r => parseFloorTokens(r.floor).forEach(f => floorSet.add(f)));
+        }
+        if (state.sharedCtx.floor) floorSet.add(state.sharedCtx.floor.toUpperCase());
+
+        el.saveFloorChips.innerHTML = '';
+        const activeFl = (state.sharedCtx.floor || '').toUpperCase();
+        Array.from(floorSet).slice(0, 10).forEach(fl => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-pill ${activeFl === fl ? 'active' : ''}`;
+          btn.textContent = fl;
+          btn.addEventListener('click', () => {
+            state.sharedCtx.floor = activeFl === fl ? '' : fl;
+            el.saveFloorInput.value = state.sharedCtx.floor;
+            persistLastSaveCtx();
+            renderSaveExportSheet();
+          });
+          el.saveFloorChips.appendChild(btn);
+        });
+
+        // Custom Tags chips (Shared with Project/Calendar Management!)
+        const tagSet = new Set(db.customTags || DEFAULT_CUSTOM_TAGS);
+        if (proj) {
+          (proj.floorplans || []).forEach(fp => (fp.tags || []).forEach(t => tagSet.add(t)));
+        }
+        (state.sharedCtx.tags || []).forEach(t => tagSet.add(t));
+
+        el.saveTagChips.innerHTML = '';
+        Array.from(tagSet).forEach(tg => {
+          const isSel = (state.sharedCtx.tags || []).includes(tg);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-pill tag-pill ${isSel ? 'active' : ''}`;
+          btn.textContent = `#${tg}`;
+          btn.addEventListener('click', () => {
+            if (!Array.isArray(state.sharedCtx.tags)) state.sharedCtx.tags = [];
+            if (isSel) state.sharedCtx.tags = state.sharedCtx.tags.filter(x => x !== tg);
+            else state.sharedCtx.tags.push(tg);
+            persistLastSaveCtx();
+            renderSaveExportSheet();
+          });
+          el.saveTagChips.appendChild(btn);
+        });
+
+        // Target record selector (same date & same type records, plus New Record option)
+        const selDate = el.saveDateInput.value || todayISO();
+        const sameDayRecs = proj && Array.isArray(proj.records)
+          ? proj.records.filter(r => r.date === selDate && r.type === state.sharedCtx.recordType)
+          : [];
+        el.saveTargetRecordSelect.innerHTML = '';
+
+        sameDayRecs.forEach((r) => {
+          const cnt = (Array.isArray(r.beforePhotos) ? r.beforePhotos.length : 0);
+          const title = r.type === 'issue'
+            ? `${r.issueCode || '#缺失'} ${r.floor || ''} ${r.trade || ''}`
+            : `${r.summary || `${r.floor || ''} ${r.trade || ''}`}`;
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = `📎 加入今日既有紀錄：${title}（已有 ${cnt} 張）`;
+          el.saveTargetRecordSelect.appendChild(opt);
+        });
+
+        const newOpt = document.createElement('option');
+        newOpt.value = '__NEW__';
+        newOpt.textContent = `＋ 建立為新的${isIssue ? '問題／缺失紀錄' : '施工進度紀錄'}`;
+        el.saveTargetRecordSelect.appendChild(newOpt);
+
+        if (sameDayRecs.some(r => r.id === state.sharedCtx.targetRecordId)) {
+          el.saveTargetRecordSelect.value = state.sharedCtx.targetRecordId;
+        } else if (sameDayRecs.length > 0 && state.sharedCtx.targetRecordId !== '__NEW__') {
+          el.saveTargetRecordSelect.value = sameDayRecs[0].id;
+          state.sharedCtx.targetRecordId = sameDayRecs[0].id;
+        } else {
+          el.saveTargetRecordSelect.value = '__NEW__';
+        }
+      }
+
+      async function openSaveExportModal() {
+        if (!state.cad.source && state.layers.length === 0 && state.annotations.length === 0) {
+          showToast('請先匯入照片或 CAD 底圖再儲存', 1400);
+          return;
+        }
+        await readSharedMasterDB();
+        if (!state.sharedCtx.date) state.sharedCtx.date = todayISO();
+        renderSaveExportSheet();
+        el.saveExportModal.classList.remove('hidden');
+      }
+
+      async function saveCanvasToSharedProjectDB(goToCalendar = false) {
+        const watermarkText = buildOptionalWatermarkText();
+        const outCanvas = buildExportCanvas(watermarkText);
+        const compressedDataUrl = canvasToCompressedJpegDataUrl(outCanvas, 1600, 0.85);
+
+        const targetProjId = el.saveProjSelect.value || state.sharedCtx.projectId;
+        const type = state.sharedCtx.recordType || 'progress';
+        const date = el.saveDateInput.value || todayISO();
+        const trade = el.saveTradeSelect.value || '基礎燈具安裝';
+        const floor = (el.saveFloorInput.value || '').trim().toUpperCase() || '1F';
+        const tags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        const targetRecId = el.saveTargetRecordSelect.value || '__NEW__';
+        const noteText = (el.saveNoteInput.value || '').trim();
+
+        let savedMeta = null;
+
+        await mutateSharedMasterDB((payload) => {
+          tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
+
+          let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
+          if (!proj) {
+            proj = {
+              id: genId('proj'),
+              name: '預設工程專案',
+              location: '',
+              startDate: date,
+              endDate: date,
+              status: '進行中',
+              createdAt: Date.now(),
+              floorplans: [],
+              records: []
+            };
+            payload.projects.unshift(proj);
+          }
+          if (!Array.isArray(proj.records)) proj.records = [];
+          if (!Array.isArray(proj.floorplans)) proj.floorplans = [];
+
+          const photoObj = {
+            id: genId('cadph'),
+            url: compressedDataUrl,
+            floor,
+            tags,
+            source: 'cad'
+          };
+
+          let targetRec = targetRecId !== '__NEW__'
+            ? proj.records.find(r => r.id === targetRecId)
+            : null;
+
+          if (targetRec) {
+            if (!Array.isArray(targetRec.beforePhotos)) targetRec.beforePhotos = [];
+            targetRec.beforePhotos.push(photoObj);
+            const mergedFloors = Array.from(new Set([...parseFloorTokens(targetRec.floor), ...parseFloorTokens(floor)]));
+            if (mergedFloors.length > 0) targetRec.floor = mergedFloors.join('、');
+            if (noteText) {
+              targetRec.note = targetRec.note ? `${targetRec.note}\n${noteText}` : noteText;
+            }
+          } else {
+            let maxIssueNum = 0;
+            proj.records.filter(r => r.type === 'issue').forEach(r => {
+              const m = String(r.issueCode || '').match(/(\d+)/);
+              if (m) maxIssueNum = Math.max(maxIssueNum, parseInt(m[1], 10));
+            });
+            const nextCode = `#${String(maxIssueNum + 1).padStart(3, '0')}`;
+            targetRec = {
+              id: genId('rec'),
+              type,
+              date,
+              floor,
+              floorplanId: state.sharedCtx.baseKind === 'cad' ? (state.sharedCtx.floorplanId || '') : '',
+              floorplanName: state.sharedCtx.baseKind === 'cad' ? (state.sharedCtx.floorplanName || `${floor} CAD 底圖`) : '畫布標註現場相片',
+              trade,
+              summary: type === 'progress' ? (noteText || `${floor} ${trade}施作`) : '',
+              progressStatus: type === 'progress' ? '施作中' : '',
+              issueCode: type === 'issue' ? nextCode : '',
+              assignee: '',
+              severity: type === 'issue' ? '一般' : '',
+              issueStatus: type === 'issue' ? '待處理' : '',
+              resolvedDate: '',
+              note: noteText,
+              beforePhotos: [photoObj],
+              afterPhotos: [],
+              createdAt: Date.now()
+            };
+            proj.records.unshift(targetRec);
+          }
+
+          payload.currentProjectId = proj.id;
+          payload.selectedDate = date;
+          savedMeta = { projectId: proj.id, projectName: proj.name, recordId: targetRec.id };
+        });
+
+        if (savedMeta) {
+          state.sharedCtx.projectId = savedMeta.projectId;
+          state.sharedCtx.targetRecordId = savedMeta.recordId;
+          state.sharedCtx.floor = floor;
+          state.sharedCtx.date = date;
+          state.sharedCtx.trade = trade;
+          persistLastSaveCtx();
+        }
+        el.saveNoteInput.value = '';
+        el.saveExportModal.classList.add('hidden');
+
+        if (goToCalendar) {
+          window.location.href = '../專案／日曆管理 html/index.html';
+        } else {
+          showToast(`✔ 已存入「${savedMeta?.projectName || '專案'}」(${floor})，可繼續編輯`, 2000);
+        }
+      }
+
+      async function exportCanvasToLocalFile() {
+        const watermarkText = buildOptionalWatermarkText();
+        const out = buildExportCanvas(watermarkText);
+        const suggestedName = buildExportFilename();
+        el.saveExportModal.classList.add('hidden');
+
         if (isDesktopDevice()) {
           if (typeof window.showSaveFilePicker === 'function') {
             try {
               const fileHandle = await window.showSaveFilePicker({
                 suggestedName,
                 types: [
-                  {
-                    description: 'PNG 圖片',
-                    accept: { 'image/png': ['.png'] }
-                  },
-                  {
-                    description: 'JPEG 圖片',
-                    accept: { 'image/jpeg': ['.jpg', '.jpeg'] }
-                  }
+                  { description: 'PNG 圖片', accept: { 'image/png': ['.png'] } },
+                  { description: 'JPEG 圖片', accept: { 'image/jpeg': ['.jpg', '.jpeg'] } }
                 ]
               });
               const chosenName = (fileHandle.name || suggestedName).toLowerCase();
@@ -3585,24 +4993,19 @@
               const writable = await fileHandle.createWritable();
               await writable.write(blob);
               await writable.close();
-              showToast('已儲存截圖至本機', 1400);
+              showToast('已儲存圖片至本機', 1400);
               return;
             } catch (err) {
-              if (err && err.name === 'AbortError') {
-                return;
-              }
-              // Fall back to standard download if Save File Picker is unavailable in current context
+              if (err && err.name === 'AbortError') return;
             }
           }
-
           const blob = await canvasToBlobAsync(out, 'image/png');
           if (!blob) return;
           triggerDirectDownload(blob, suggestedName);
-          showToast('已開始下載截圖', 1400);
+          showToast('已開始下載圖片', 1400);
           return;
         }
 
-        // Mobile / Tablet: keep existing Export Preview Modal & Web Share flow unchanged
         const blob = await canvasToBlobAsync(out, 'image/png');
         if (!blob) return;
         state.exportBlob = blob;
@@ -3614,7 +5017,79 @@
         el.exportPreviewImg.src = url;
         el.exportPreviewImg.dataset.objUrl = url;
         el.exportModal.classList.remove('hidden');
+      }
+
+      // Unified Save / Export Button & Sheet Events
+      el.btnExport.addEventListener('click', openSaveExportModal);
+      el.btnSaveExportClose.addEventListener('click', () => el.saveExportModal.classList.add('hidden'));
+      el.saveExportModal.addEventListener('click', (e) => {
+        if (e.target === el.saveExportModal) el.saveExportModal.classList.add('hidden');
       });
+      el.saveProjSelect.addEventListener('change', (e) => {
+        state.sharedCtx.projectId = e.target.value;
+        state.sharedCtx.targetRecordId = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+      });
+      el.btnSaveNewProj.addEventListener('click', async () => {
+        const p = await quickCreateProjectInSharedDB();
+        if (p) {
+          state.sharedCtx.projectId = p.id;
+          state.sharedCtx.targetRecordId = '__NEW__';
+          persistLastSaveCtx();
+          renderSaveExportSheet();
+          showToast(`✔ 已建立專案「${p.name}」`, 1400);
+        }
+      });
+      el.btnSaveTypeProgress.addEventListener('click', () => {
+        state.sharedCtx.recordType = 'progress';
+        state.sharedCtx.targetRecordId = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+      });
+      el.btnSaveTypeIssue.addEventListener('click', () => {
+        state.sharedCtx.recordType = 'issue';
+        state.sharedCtx.targetRecordId = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+      });
+      el.saveDateInput.addEventListener('change', (e) => {
+        state.sharedCtx.date = e.target.value || todayISO();
+        state.sharedCtx.targetRecordId = '';
+        renderSaveExportSheet();
+      });
+      el.saveTradeSelect.addEventListener('change', (e) => {
+        state.sharedCtx.trade = e.target.value;
+        persistLastSaveCtx();
+      });
+      el.saveFloorInput.addEventListener('input', (e) => {
+        state.sharedCtx.floor = e.target.value.trim().toUpperCase();
+        persistLastSaveCtx();
+      });
+      el.saveTargetRecordSelect.addEventListener('change', (e) => {
+        state.sharedCtx.targetRecordId = e.target.value;
+      });
+      el.btnSaveAddTag.addEventListener('click', async () => {
+        const txt = (el.saveNewTagInput.value || '').replace(/^#/, '').trim();
+        if (!txt) return;
+        if (!Array.isArray(state.sharedCtx.tags)) state.sharedCtx.tags = [];
+        if (!state.sharedCtx.tags.includes(txt)) state.sharedCtx.tags.push(txt);
+        await mutateSharedMasterDB((payload) => {
+          if (!payload.customTags.includes(txt)) payload.customTags.push(txt);
+        });
+        el.saveNewTagInput.value = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+        showToast(`✔ 已新增共用標籤 #${txt}`, 1200);
+      });
+      el.chkStampMetaWatermark.addEventListener('change', () => {
+        try {
+          localStorage.setItem(STORAGE_STAMP_WM_KEY, el.chkStampMetaWatermark.checked ? '1' : '0');
+        } catch (_) {}
+      });
+      el.btnSaveStayCanvas.addEventListener('click', () => saveCanvasToSharedProjectDB(false));
+      el.btnSaveGoCalendar.addEventListener('click', () => saveCanvasToSharedProjectDB(true));
+      el.btnSaveExportLocal.addEventListener('click', exportCanvasToLocalFile);
 
       function closeExportModal() {
         el.exportModal.classList.add('hidden');
@@ -3735,7 +5210,46 @@
         window.visualViewport.addEventListener('resize', scheduleOrientationSync);
       }
 
-      /* ==================== S. Startup Initialization ==================== */
+      /* ==================== S. Startup Initialization & Bridge Auto-Load ==================== */
+      async function checkBridgeAndAutoLoadCad() {
+        loadLastSaveCtx();
+        const db = await readSharedMasterDB();
+        try {
+          const raw = localStorage.getItem(CANVAS_BRIDGE_KEY);
+          if (!raw) return;
+          const ctxObj = JSON.parse(raw);
+          if (!ctxObj || !ctxObj.timestamp || Date.now() - ctxObj.timestamp > 5 * 60 * 1000) return;
+          if (ctxObj.projectId) state.sharedCtx.projectId = ctxObj.projectId;
+          if (ctxObj.date) state.sharedCtx.date = ctxObj.date;
+          if (ctxObj.floor) state.sharedCtx.floor = String(ctxObj.floor).toUpperCase();
+          if (Array.isArray(ctxObj.tags)) state.sharedCtx.tags = [...ctxObj.tags];
+
+          if (ctxObj.autoLoadCad && ctxObj.projectId && ctxObj.floorplanId) {
+            const proj = (db.projects || []).find(p => p.id === ctxObj.projectId);
+            const fp = proj && Array.isArray(proj.floorplans)
+              ? proj.floorplans.find(f => f.id === ctxObj.floorplanId)
+              : null;
+            const targetImg = fp && Array.isArray(fp.images)
+              ? (fp.images.find(im => im.id === ctxObj.imageId) || fp.images[0])
+              : null;
+            if (targetImg && targetImg.dataUrl) {
+              await loadBaseImageSource(targetImg.dataUrl, `[${fp.floor}] ${targetImg.name || fp.name}`, {
+                baseKind: 'cad',
+                projectId: proj.id,
+                floorplanId: fp.id,
+                floorplanName: targetImg.name || fp.name,
+                floor: targetImg.floor || fp.floor,
+                tags: Array.isArray(targetImg.tags) ? targetImg.tags : (fp.tags || [])
+              });
+              showToast(`✔ 已自動載入「${proj.name} - ${fp.floor}」CAD 底圖`, 1800);
+            }
+          }
+          localStorage.removeItem(CANVAS_BRIDGE_KEY);
+        } catch (err) {
+          console.warn('Bridge auto-load error:', err);
+        }
+      }
+
       let initialized = false;
       function init() {
         if (initialized) {
@@ -3744,13 +5258,20 @@
         }
         initialized = true;
         loadPhrases();
-        state.cad.source = createDemoCadCanvas();
-        state.cad.width = state.cad.source.width;
-        state.cad.height = state.cad.source.height;
+        try {
+          const savedTier = localStorage.getItem(STORAGE_DRAW_UI_TIER_KEY);
+          applyDrawUiTier(savedTier === 'pro' ? 'pro' : 'lite');
+          const savedAlign = localStorage.getItem(STORAGE_TEXT_ALIGN_KEY);
+          setDialogTextAlign(savedAlign || 'center', false);
+        } catch (err) {
+          applyDrawUiTier('lite');
+          setDialogTextAlign('center', false);
+        }
         pushHistory();
         syncOrientationLayout();
         fitCadToScreen();
         updateExifStatusUI();
+        checkBridgeAndAutoLoadCad();
       }
 
       document.addEventListener('DOMContentLoaded', () => {
