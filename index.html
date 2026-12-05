@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v2.9</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.0</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -101,24 +101,114 @@
       background: var(--bg-dark);
     }
 
-    /* Top Bar */
+    /* Top Bar (Unified with Bottom 4-Button Style & Zero-Overflow Layout) */
     .top-bar {
       flex-shrink: 0;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: calc(7px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 7px calc(10px + env(safe-area-inset-left));
+      flex-direction: column;
+      gap: 4px;
+      padding: calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 4px calc(6px + env(safe-area-inset-left));
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       z-index: 30;
+      width: 100%;
+      overflow: hidden;
     }
 
-    .top-group {
+    .top-actions-primary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+
+    .top-meta-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
+      width: 100%;
       min-width: 0;
+    }
+
+    .top-history-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .top-tab {
+      flex-direction: row;
+      gap: 4px;
+      min-width: 0;
+      min-height: 26px;
+      padding: 4px 4px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      line-height: 1.2;
+    }
+
+    .top-tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-tab .icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .top-tab-photo {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #38bdf8;
+    }
+
+    .top-tab-photo:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .top-tab-cad {
+      background: rgba(129, 140, 248, 0.16);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #a5b4fc;
+    }
+
+    .top-tab-cad:hover:not(:disabled) {
+      background: rgba(129, 140, 248, 0.25);
+    }
+
+    .top-tab-util {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    .top-tab-util:hover:not(:disabled) {
+      background: #283548;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+
+    .top-tab-export {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+
+    .top-tab-export:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .top-tab-compact {
+      min-height: 24px;
+      padding: 3px 7px;
     }
 
     .version-badge {
@@ -126,12 +216,12 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.3px;
       line-height: 1.3;
@@ -182,23 +272,25 @@
     }
 
     .status-strip {
-      flex: 1;
+      flex: 1 1 0;
       min-width: 0;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 6px;
-      padding: 4px 10px;
+      min-height: 24px;
+      padding: 2px 8px;
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid #1e293b;
-      border-radius: 999px;
-      font-size: 12px;
+      border-radius: 7px;
+      font-size: 11px;
       color: var(--text-muted);
       overflow: hidden;
     }
 
     .cad-name {
-      max-width: 150px;
+      flex: 1 1 0;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -588,7 +680,7 @@
 
     .mode-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       padding: 4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
       background: var(--bg-panel);
@@ -597,6 +689,7 @@
     .mode-tab {
       flex-direction: row;
       gap: 4px;
+      min-width: 0;
       min-height: 26px;
       padding: 4px 4px;
       border-radius: 7px;
@@ -605,11 +698,13 @@
       font-weight: 600;
       border: 1px solid transparent;
       white-space: nowrap;
+      overflow: hidden;
     }
 
     .mode-tab .icon {
       width: 14px;
       height: 14px;
+      flex-shrink: 0;
     }
 
     .mode-tab.active {
@@ -621,8 +716,16 @@
     /* Small Portrait Tweaks */
     @media (max-width: 640px) {
       .top-bar {
-        padding: calc(6px + env(safe-area-inset-top)) 8px 6px 8px;
-        gap: 5px;
+        padding: calc(4px + env(safe-area-inset-top)) calc(5px + env(safe-area-inset-right)) 4px calc(5px + env(safe-area-inset-left));
+        gap: 4px;
+      }
+      .top-tab {
+        padding: 4px 2px;
+        gap: 3px;
+        font-size: 11px;
+      }
+      .top-tab-compact {
+        padding: 3px 6px;
       }
       .btn-primary, .btn-export {
         padding: 6px 9px;
@@ -631,7 +734,7 @@
       .hide-xs {
         display: none;
       }
-      .cad-name, .status-sep {
+      .status-sep {
         display: none;
       }
       .mode-tab {
@@ -652,50 +755,55 @@
       display: inline;
     }
 
-    /* Compact Top Bar (~38px) — Version Badge Remains Visible */
+    /* Compact Single-Row Top Bar (~36px) in Landscape — Zero Overflow */
     body.is-landscape .top-bar {
-      height: 38px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
       padding: 3px calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
       gap: 6px;
     }
-    body.is-landscape .top-group {
-      gap: 5px;
+    body.is-landscape .top-actions-primary {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: auto;
+      flex-shrink: 0;
+    }
+    body.is-landscape .top-meta-row {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      gap: 6px;
+    }
+    body.is-landscape .top-tab {
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    body.is-landscape .top-tab-compact {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px 6px;
+    }
+    body.is-landscape .top-tab .icon {
+      width: 14px;
+      height: 14px;
     }
     body.is-landscape .version-badge {
-      padding: 2px 6px;
+      padding: 1px 6px;
       font-size: 10px;
     }
-    body.is-landscape .top-bar .btn-primary,
-    body.is-landscape .top-bar .btn-export,
-    body.is-landscape .top-bar .btn-secondary {
-      padding: 4px 8px;
-      font-size: 12px;
-      min-height: 30px;
-      border-radius: 8px;
-    }
-    body.is-landscape .top-bar .btn-icon-only {
-      min-width: 32px;
-      min-height: 30px;
-      padding: 4px;
-    }
-    body.is-landscape .top-bar .icon {
-      width: 16px;
-      height: 16px;
-    }
     body.is-landscape .status-strip {
-      background: transparent;
-      border: none;
-      padding: 0;
-      justify-content: flex-start;
-    }
-    body.is-landscape .cad-name,
-    body.is-landscape .status-sep,
-    body.is-landscape .status-date {
-      display: none;
+      min-height: 26px;
+      padding: 2px 7px;
     }
     body.is-landscape .gps-warn-pill {
-      padding: 2px 7px;
-      font-size: 11px;
+      padding: 1px 6px;
+      font-size: 10px;
     }
 
     /* 3-Column Workspace Grid */
@@ -1434,45 +1542,50 @@
   <div class="app-shell">
     <!-- ==================== Top Bar ==================== -->
     <header class="top-bar">
-      <div class="top-group">
-        <button id="btnImportMainPhoto" class="btn-primary" title="匯入現場照片作為畫布主畫面">
+      <div class="top-actions-primary">
+        <button id="btnImportMainPhoto" class="top-tab top-tab-photo" title="匯入現場照片作為畫布主畫面">
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span>匯入照片</span>
         </button>
-        <button id="btnImportCadBase" class="btn-cad" title="從共用 CAD 圖庫依樓層/標籤選取，或本機匯入 CAD 底圖">
+        <button id="btnImportCadBase" class="top-tab top-tab-cad" title="從共用 CAD 圖庫依樓層/標籤選取，或本機匯入 CAD 底圖">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>匯入 CAD 圖</span>
+          <span>匯入 CAD</span>
         </button>
-        <span class="version-badge" title="程式版本">v2.9</span>
+        <button id="btnCollapseUi" class="top-tab top-tab-util" title="收合介面以全畫面檢視">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span class="lbl-full">收合介面</span>
+          <span class="lbl-short">收合</span>
+        </button>
+        <button id="btnExport" class="top-tab top-tab-export" title="存入共用專案資料庫或另存圖檔">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>儲存匯出</span>
+        </button>
         <input id="mainPhotoFileInput" type="file" accept="image/*" class="hidden" />
         <input id="cadFileInput" type="file" accept="image/*" class="hidden" />
         <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
       </div>
 
-      <div class="status-strip">
-        <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
-        <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
-          <span>⚠</span>
-          <span class="lbl-full">無 GPS 訊號</span>
-          <span class="lbl-short">無GPS</span>
-        </span>
-      </div>
+      <div class="top-meta-row">
+        <div class="status-strip">
+          <span class="version-badge" title="程式版本">v3.0</span>
+          <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
+          <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
+            <span>⚠</span>
+            <span class="lbl-full">無 GPS 訊號</span>
+            <span class="lbl-short">無GPS</span>
+          </span>
+        </div>
 
-      <div class="top-group">
-        <button id="btnUndo" class="btn-secondary btn-icon-only" title="復原 (Undo)" disabled>
-          <svg class="icon" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-        </button>
-        <button id="btnRedo" class="btn-secondary btn-icon-only" title="重做 (Redo)" disabled>
-          <svg class="icon" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
-        </button>
-        <button id="btnCollapseUi" class="btn-secondary" title="收合介面以全畫面檢視">
-          <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          <span class="hide-xs hide-land">收合介面</span>
-        </button>
-        <button id="btnExport" class="btn-export" title="存入共用專案資料庫或另存圖檔">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          <span class="hide-xs">儲存／匯出</span>
-        </button>
+        <div class="top-history-group">
+          <button id="btnUndo" class="top-tab top-tab-util top-tab-compact" title="復原 (Undo)" disabled>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span class="hide-land">復原</span>
+          </button>
+          <button id="btnRedo" class="top-tab top-tab-util top-tab-compact" title="重做 (Redo)" disabled>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+            <span class="hide-land">重做</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1827,7 +1940,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v2.9';
+      const APP_VERSION = 'v3.0';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
