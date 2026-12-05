@@ -1440,6 +1440,55 @@
       color: #ffffff;
     }
 
+    .tag-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1e293b;
+      border: 1px solid rgba(167, 139, 250, 0.55);
+    }
+
+    .tag-chip-wrap.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+    }
+
+    .tag-chip-wrap .tag-chip-main {
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: #c4b5fd;
+    }
+
+    .tag-chip-wrap.active .tag-chip-main {
+      color: #ffffff;
+    }
+
+    .tag-chip-act {
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      background: transparent;
+      border: none;
+      border-left: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 0;
+      color: #e2e8f0;
+    }
+
+    .tag-chip-act:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+    }
+
+    .tag-chip-act.del:hover {
+      background: rgba(225, 29, 72, 0.4);
+      color: #fda4af;
+    }
+
     .cad-lib-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
@@ -1866,15 +1915,22 @@
           </div>
 
           <div>
-            <div class="sheet-label" style="margin-bottom:4px;">樓層（單指點選或輸入，供日曆頁精準篩選此照片）</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+              <div class="sheet-label">樓層（單指點選或自訂新增，與專案日曆共用）</div>
+              <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;">⚙️ 管理樓層</button>
+            </div>
+            <div id="saveFloorChips" class="sheet-row" style="margin-bottom:6px;"></div>
             <div class="sheet-row">
-              <div id="saveFloorChips" class="sheet-row" style="flex:1;"></div>
-              <input type="text" id="saveFloorInput" class="sheet-input" style="width:86px;padding:5px 8px;" placeholder="如 4F" />
+              <input type="text" id="saveFloorInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
+              <button type="button" id="btnSaveAddFloor" class="btn-secondary" style="padding:5px 10px;">＋新增樓層</button>
             </div>
           </div>
 
           <div>
-            <div class="sheet-label" style="margin-bottom:4px;color:#c4b5fd;">自定義標籤（可多選，與專案日曆共用）</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+              <div class="sheet-label" style="color:#c4b5fd;">自定義標籤（可多選，與專案日曆共用）</div>
+              <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;">⚙️ 管理標籤</button>
+            </div>
             <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
             <div class="sheet-row">
               <input type="text" id="saveNewTagInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
@@ -1955,9 +2011,19 @@
       const DB_SYNC_CHANNEL = 'unified_eng_db_sync_v3';
       const DB_PING_KEY = 'unified_eng_db_ping_v3';
       const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
+      const PROJECT_CALENDAR_ONLINE_URL = 'https://lan-jason.github.io/Project-Management/';
+
+      function getProjectCalendarUrl() {
+        if (window.location.protocol === 'file:') {
+          return '../專案／日曆管理 html/index.html';
+        }
+        return PROJECT_CALENDAR_ONLINE_URL;
+      }
+
       const DEFAULT_CUSTOM_TAGS = [
         '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
       ];
+      const DEFAULT_CUSTOM_FLOORS = ['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'];
 
       const DEFAULT_PHRASES = [
         { id: 'p1', text: '1F', category: '樓層' },
@@ -2020,8 +2086,11 @@
         saveDateInput: document.getElementById('saveDateInput'),
         saveTradeSelect: document.getElementById('saveTradeSelect'),
         saveFloorChips: document.getElementById('saveFloorChips'),
+        btnToggleSaveFloorManage: document.getElementById('btnToggleSaveFloorManage'),
         saveFloorInput: document.getElementById('saveFloorInput'),
+        btnSaveAddFloor: document.getElementById('btnSaveAddFloor'),
         saveTagChips: document.getElementById('saveTagChips'),
+        btnToggleSaveTagManage: document.getElementById('btnToggleSaveTagManage'),
         saveNewTagInput: document.getElementById('saveNewTagInput'),
         btnSaveAddTag: document.getElementById('btnSaveAddTag'),
         saveTargetRecordSelect: document.getElementById('saveTargetRecordSelect'),
@@ -2129,7 +2198,9 @@
           trade: '基礎燈具安裝',
           floor: '',
           tags: [],
-          targetRecordId: '__NEW__'
+          targetRecordId: '__NEW__',
+          tagManageOpen: false,
+          floorManageOpen: false
         },
         viewport: {
           scale: 1,
@@ -3571,7 +3642,8 @@
           tagFilter: 'ALL',
           calendarCollapsed: false,
           recordModalOpen: false,
-          customTags: [...DEFAULT_CUSTOM_TAGS]
+          customTags: [...DEFAULT_CUSTOM_TAGS],
+          customFloors: [...DEFAULT_CUSTOM_FLOORS]
         };
       }
 
@@ -3588,7 +3660,7 @@
           const payload = (rec && rec.payload && Array.isArray(rec.payload.projects))
             ? rec.payload
             : createDefaultMasterPayload();
-          if (!Array.isArray(payload.customTags) || payload.customTags.length === 0) {
+          if (!Array.isArray(payload.customTags)) {
             payload.customTags = [...DEFAULT_CUSTOM_TAGS];
           }
           state.sharedDbCache = payload;
@@ -3613,7 +3685,7 @@
         const payload = (latest && latest.payload && Array.isArray(latest.payload.projects))
           ? latest.payload
           : createDefaultMasterPayload();
-        if (!Array.isArray(payload.customTags) || payload.customTags.length === 0) {
+        if (!Array.isArray(payload.customTags)) {
           payload.customTags = [...DEFAULT_CUSTOM_TAGS];
         }
 
@@ -4767,52 +4839,178 @@
 
         const proj = projects.find(p => p.id === state.sharedCtx.projectId) || projects[0] || null;
 
-        // Floor chips
-        const floorSet = new Set(['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1']);
-        if (proj) {
-          (proj.floorplans || []).forEach(fp => parseFloorTokens(fp.floor).forEach(f => floorSet.add(f)));
-          (proj.records || []).forEach(r => parseFloorTokens(r.floor).forEach(f => floorSet.add(f)));
+        // Floor chips (Synced with Shared customFloors pool + 3.A Manage Mode)
+        const poolFloors = Array.isArray(db.customFloors) ? db.customFloors : [...DEFAULT_CUSTOM_FLOORS];
+        const isFloorManage = Boolean(state.sharedCtx.floorManageOpen);
+        if (el.btnToggleSaveFloorManage) {
+          el.btnToggleSaveFloorManage.className = isFloorManage ? 'btn-primary' : 'btn-secondary';
+          el.btnToggleSaveFloorManage.style.padding = '3px 8px';
+          el.btnToggleSaveFloorManage.style.fontSize = '11px';
+          el.btnToggleSaveFloorManage.textContent = isFloorManage ? '✔ 完成管理' : '⚙️ 管理樓層';
         }
-        if (state.sharedCtx.floor) floorSet.add(state.sharedCtx.floor.toUpperCase());
 
         el.saveFloorChips.innerHTML = '';
         const activeFl = (state.sharedCtx.floor || '').toUpperCase();
-        Array.from(floorSet).slice(0, 10).forEach(fl => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `chip-pill ${activeFl === fl ? 'active' : ''}`;
-          btn.textContent = fl;
-          btn.addEventListener('click', () => {
-            state.sharedCtx.floor = activeFl === fl ? '' : fl;
+        poolFloors.forEach(fl => {
+          const isSel = activeFl === fl;
+          const onToggleFl = () => {
+            state.sharedCtx.floor = isSel ? '' : fl;
             el.saveFloorInput.value = state.sharedCtx.floor;
             persistLastSaveCtx();
             renderSaveExportSheet();
-          });
-          el.saveFloorChips.appendChild(btn);
+          };
+          if (!isFloorManage) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `chip-pill ${isSel ? 'active' : ''}`;
+            btn.textContent = fl;
+            btn.addEventListener('click', onToggleFl);
+            el.saveFloorChips.appendChild(btn);
+          } else {
+            const wrap = document.createElement('span');
+            wrap.className = `tag-chip-wrap ${isSel ? 'active' : ''}`;
+            wrap.style.borderColor = isSel ? '#38bdf8' : '#475569';
+            if (isSel) wrap.style.background = '#0284c7';
+
+            const mainBtn = document.createElement('button');
+            mainBtn.type = 'button';
+            mainBtn.className = 'tag-chip-main';
+            mainBtn.style.color = isSel ? '#ffffff' : '#e2e8f0';
+            mainBtn.textContent = fl;
+            mainBtn.addEventListener('click', onToggleFl);
+            wrap.appendChild(mainBtn);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'tag-chip-act';
+            editBtn.textContent = '✏️';
+            editBtn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              const rawNew = prompt('編輯樓層名稱（不影響舊照片既有樓層）：', fl);
+              if (!rawNew) return;
+              const newFl = rawNew.trim().toUpperCase();
+              if (!newFl || newFl === fl) return;
+              await mutateSharedMasterDB((payload) => {
+                if (!Array.isArray(payload.customFloors)) payload.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+                const idx = payload.customFloors.indexOf(fl);
+                if (idx >= 0) {
+                  if (payload.customFloors.includes(newFl)) payload.customFloors.splice(idx, 1);
+                  else payload.customFloors[idx] = newFl;
+                }
+              });
+              if (state.sharedCtx.floor === fl) state.sharedCtx.floor = newFl;
+              persistLastSaveCtx();
+              renderSaveExportSheet();
+              showToast(`✔ 已更新樓層標籤為 ${newFl}`, 1200);
+            });
+            wrap.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'tag-chip-act del';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              if (!confirm(`確定要從共用樓層區刪除「${fl}」嗎？（已貼在舊照片上的樓層不受影響）`)) return;
+              await mutateSharedMasterDB((payload) => {
+                if (!Array.isArray(payload.customFloors)) payload.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+                payload.customFloors = payload.customFloors.filter(x => x !== fl);
+              });
+              if (state.sharedCtx.floor === fl) state.sharedCtx.floor = '';
+              persistLastSaveCtx();
+              renderSaveExportSheet();
+              showToast(`已刪除樓層標籤 ${fl}`, 1200);
+            });
+            wrap.appendChild(delBtn);
+
+            el.saveFloorChips.appendChild(wrap);
+          }
         });
 
-        // Custom Tags chips (Shared with Project/Calendar Management!)
-        const tagSet = new Set(db.customTags || DEFAULT_CUSTOM_TAGS);
-        if (proj) {
-          (proj.floorplans || []).forEach(fp => (fp.tags || []).forEach(t => tagSet.add(t)));
+        // Custom Tags chips (Shared with Project/Calendar Management! Option 3.A Manage Mode + Option 2.B Pool-Only Edit/Delete)
+        const poolTags = Array.isArray(db.customTags) ? db.customTags : [...DEFAULT_CUSTOM_TAGS];
+        const isTagManage = Boolean(state.sharedCtx.tagManageOpen);
+        if (el.btnToggleSaveTagManage) {
+          el.btnToggleSaveTagManage.className = isTagManage ? 'btn-primary' : 'btn-secondary';
+          el.btnToggleSaveTagManage.style.padding = '3px 8px';
+          el.btnToggleSaveTagManage.style.fontSize = '11px';
+          el.btnToggleSaveTagManage.textContent = isTagManage ? '✔ 完成管理' : '⚙️ 管理標籤';
         }
-        (state.sharedCtx.tags || []).forEach(t => tagSet.add(t));
 
         el.saveTagChips.innerHTML = '';
-        Array.from(tagSet).forEach(tg => {
+        poolTags.forEach(tg => {
           const isSel = (state.sharedCtx.tags || []).includes(tg);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `chip-pill tag-pill ${isSel ? 'active' : ''}`;
-          btn.textContent = `#${tg}`;
-          btn.addEventListener('click', () => {
+          const onToggleSel = () => {
             if (!Array.isArray(state.sharedCtx.tags)) state.sharedCtx.tags = [];
             if (isSel) state.sharedCtx.tags = state.sharedCtx.tags.filter(x => x !== tg);
             else state.sharedCtx.tags.push(tg);
             persistLastSaveCtx();
             renderSaveExportSheet();
-          });
-          el.saveTagChips.appendChild(btn);
+          };
+
+          if (!isTagManage) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `chip-pill tag-pill ${isSel ? 'active' : ''}`;
+            btn.textContent = `#${tg}`;
+            btn.addEventListener('click', onToggleSel);
+            el.saveTagChips.appendChild(btn);
+          } else {
+            const wrap = document.createElement('span');
+            wrap.className = `tag-chip-wrap ${isSel ? 'active' : ''}`;
+
+            const mainBtn = document.createElement('button');
+            mainBtn.type = 'button';
+            mainBtn.className = 'tag-chip-main';
+            mainBtn.textContent = `#${tg}`;
+            mainBtn.addEventListener('click', onToggleSel);
+            wrap.appendChild(mainBtn);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'tag-chip-act';
+            editBtn.textContent = '✏️';
+            editBtn.title = `編輯標籤「#${tg}」`;
+            editBtn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              const rawNew = prompt('編輯標籤名稱（不影響舊照片既有標籤）：', tg);
+              if (!rawNew) return;
+              const newName = rawNew.replace(/^#/, '').trim();
+              if (!newName || newName === tg) return;
+              await mutateSharedMasterDB((payload) => {
+                const idx = payload.customTags.indexOf(tg);
+                if (idx >= 0) {
+                  if (payload.customTags.includes(newName)) payload.customTags.splice(idx, 1);
+                  else payload.customTags[idx] = newName;
+                }
+              });
+              state.sharedCtx.tags = Array.from(new Set((state.sharedCtx.tags || []).map(x => (x === tg ? newName : x))));
+              persistLastSaveCtx();
+              renderSaveExportSheet();
+              showToast(`✔ 已更新標籤為 #${newName}`, 1200);
+            });
+            wrap.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'tag-chip-act del';
+            delBtn.textContent = '✕';
+            delBtn.title = `刪除標籤「#${tg}」`;
+            delBtn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              if (!confirm(`確定要從共用標籤區刪除「#${tg}」嗎？（已貼在舊照片上的文字不受影響）`)) return;
+              await mutateSharedMasterDB((payload) => {
+                payload.customTags = payload.customTags.filter(x => x !== tg);
+              });
+              state.sharedCtx.tags = (state.sharedCtx.tags || []).filter(x => x !== tg);
+              persistLastSaveCtx();
+              renderSaveExportSheet();
+              showToast(`已刪除標籤 #${tg}`, 1200);
+            });
+            wrap.appendChild(delBtn);
+
+            el.saveTagChips.appendChild(wrap);
+          }
         });
 
         // Target record selector (same date & same type records, plus New Record option)
@@ -4963,7 +5161,7 @@
         el.saveExportModal.classList.add('hidden');
 
         if (goToCalendar) {
-          window.location.href = '../專案／日曆管理 html/index.html';
+          window.location.href = getProjectCalendarUrl();
         } else {
           showToast(`✔ 已存入「${savedMeta?.projectName || '專案'}」(${floor})，可繼續編輯`, 2000);
         }
@@ -5068,6 +5266,26 @@
       });
       el.saveTargetRecordSelect.addEventListener('change', (e) => {
         state.sharedCtx.targetRecordId = e.target.value;
+      });
+      el.btnToggleSaveFloorManage.addEventListener('click', () => {
+        state.sharedCtx.floorManageOpen = !state.sharedCtx.floorManageOpen;
+        renderSaveExportSheet();
+      });
+      el.btnSaveAddFloor.addEventListener('click', async () => {
+        const fl = (el.saveFloorInput.value || '').trim().toUpperCase();
+        if (!fl) return;
+        await mutateSharedMasterDB((payload) => {
+          if (!Array.isArray(payload.customFloors)) payload.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+          if (!payload.customFloors.includes(fl)) payload.customFloors.push(fl);
+        });
+        state.sharedCtx.floor = fl;
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+        showToast(`✔ 已新增共用樓層標籤 ${fl}`, 1200);
+      });
+      el.btnToggleSaveTagManage.addEventListener('click', () => {
+        state.sharedCtx.tagManageOpen = !state.sharedCtx.tagManageOpen;
+        renderSaveExportSheet();
       });
       el.btnSaveAddTag.addEventListener('click', async () => {
         const txt = (el.saveNewTagInput.value || '').replace(/^#/, '').trim();
