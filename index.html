@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v2.8</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v2.9</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -1218,6 +1218,216 @@
       border-radius: 6px;
       object-fit: contain;
     }
+
+    /* Mobile-First Bottom Sheets for Shared CAD Library & Save-to-Project */
+    .btn-cad {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.32);
+    }
+
+    @media (max-width: 640px) {
+      .btn-cad {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+    }
+
+    body.is-landscape .top-bar .btn-cad {
+      padding: 4px 8px;
+      font-size: 12px;
+      min-height: 30px;
+      border-radius: 8px;
+    }
+
+    .sheet-backdrop {
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 767px) {
+      .sheet-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .sheet-backdrop .modal-card {
+        max-width: 100%;
+        width: 100%;
+        max-height: 88dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+      }
+    }
+
+    .sheet-section {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sheet-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .sheet-input, .sheet-select {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .chip-pill.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .chip-pill.tag-pill {
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #c4b5fd;
+    }
+
+    .chip-pill.tag-pill.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #ffffff;
+    }
+
+    .cad-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 8px;
+      max-height: 36dvh;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .cad-lib-card {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .cad-lib-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .cad-lib-thumb {
+      width: 100%;
+      height: 86px;
+      object-fit: contain;
+      background: #020617;
+      display: block;
+    }
+
+    .cad-lib-meta {
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cad-lib-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cad-lib-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .cad-lib-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .cad-lib-badge.tag {
+      background: rgba(124, 58, 237, 0.22);
+      color: #c4b5fd;
+    }
+
+    .save-type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .save-type-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      color: #cbd5e1;
+    }
+
+    .save-type-btn.active-prog {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .save-type-btn.active-issue {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -1225,19 +1435,22 @@
     <!-- ==================== Top Bar ==================== -->
     <header class="top-bar">
       <div class="top-group">
-        <button id="btnImportCad" class="btn-primary" title="匯入 CAD 平面圖影像">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>匯入 CAD</span>
+        <button id="btnImportMainPhoto" class="btn-primary" title="匯入現場照片作為畫布主畫面">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>匯入照片</span>
         </button>
-        <span class="version-badge" title="程式版本">v2.8</span>
+        <button id="btnImportCadBase" class="btn-cad" title="從共用 CAD 圖庫依樓層/標籤選取，或本機匯入 CAD 底圖">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>匯入 CAD 圖</span>
+        </button>
+        <span class="version-badge" title="程式版本">v2.9</span>
+        <input id="mainPhotoFileInput" type="file" accept="image/*" class="hidden" />
         <input id="cadFileInput" type="file" accept="image/*" class="hidden" />
         <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
       </div>
 
       <div class="status-strip">
         <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
-        <span class="status-sep">|</span>
-        <span id="shootDateText" class="status-date">拍攝日: —</span>
         <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
           <span>⚠</span>
           <span class="lbl-full">無 GPS 訊號</span>
@@ -1256,9 +1469,9 @@
           <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           <span class="hide-xs hide-land">收合介面</span>
         </button>
-        <button id="btnExport" class="btn-export" title="匯出合成圖檔">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hide-xs">匯出截圖</span>
+        <button id="btnExport" class="btn-export" title="存入共用專案資料庫或另存圖檔">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="hide-xs">儲存／匯出</span>
         </button>
       </div>
     </header>
@@ -1351,7 +1564,7 @@
           </button>
           <button class="mode-tab" data-mode="importPhoto">
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>匯入照片</span>
+            <span>疊加照片</span>
           </button>
           <button class="mode-tab" data-mode="layer">
             <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -1451,11 +1664,147 @@
     </div>
   </div>
 
-  <!-- ==================== Export Preview Modal ==================== -->
+  <!-- ==================== Shared CAD Library Bottom Sheet (4.A + Pure CAD Library) ==================== -->
+  <div id="cadLibraryModal" class="modal-backdrop sheet-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 class="modal-title">🗺️ 匯入 CAD 底圖（共用樓層 CAD 圖庫 ／ 本機載入）</h3>
+        <button id="btnCadLibClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <div class="sheet-section">
+          <div class="sheet-row">
+            <select id="cadLibProjectSelect" class="sheet-select" style="flex:1;"></select>
+            <button type="button" id="btnCadLibNewProject" class="btn-secondary" style="padding:6px 10px;font-size:12px;">＋新專案</button>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">樓層：</span>
+            <div id="cadLibFloorChips" class="sheet-row" style="flex:1;"></div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label" style="color:#c4b5fd;">標籤：</span>
+            <div id="cadLibTagChips" class="sheet-row" style="flex:1;"></div>
+          </div>
+          <input type="text" id="cadLibSearchInput" class="sheet-input" placeholder="搜尋 CAD 圖名、樓層或標籤..." />
+          <div id="cadLibGrid" class="cad-lib-grid"></div>
+        </div>
+
+        <div class="sheet-section">
+          <div class="sheet-label" style="color:#7dd3fc;">📁 或從手機／電腦匯入新 CAD 圖檔作為底圖</div>
+          <div class="sheet-row">
+            <input type="text" id="cadLibUploadFloor" class="sheet-input" style="width:92px;" placeholder="樓層 1F" value="1F" />
+            <input type="text" id="cadLibUploadTags" class="sheet-input" style="flex:1;min-width:120px;" placeholder="貼上標籤（逗號或空白分隔，例如：燈具配置, 新版）" />
+          </div>
+          <label class="sheet-row" style="font-size:12px;color:#e2e8f0;cursor:pointer;">
+            <input type="checkbox" id="chkCadLibSaveToShared" checked />
+            <span>同步存入所選專案的「專門樓層 CAD 圖庫」（2400px 高清，專案日曆亦可調用）</span>
+          </label>
+          <button type="button" id="btnCadLibUploadLocal" class="btn-cad" style="width:100%;justify-content:center;padding:9px;">
+            📂 選擇本機 CAD 影像檔載入為底圖
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Unified Save / Export Bottom Sheet (1.A + 2.C + 3.C) ==================== -->
+  <div id="saveExportModal" class="modal-backdrop sheet-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 class="modal-title">💾 儲存至共用專案資料庫 ／ 匯出圖檔</h3>
+        <button id="btnSaveExportClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body" style="gap:9px;">
+        <div class="sheet-section">
+          <div class="sheet-row">
+            <div style="flex:1;min-width:160px;">
+              <div class="sheet-label" style="margin-bottom:4px;">目標工程專案（共用資料庫）</div>
+              <select id="saveProjSelect" class="sheet-select"></select>
+            </div>
+            <button type="button" id="btnSaveNewProj" class="btn-secondary" style="margin-top:16px;padding:7px 10px;">＋新專案</button>
+          </div>
+
+          <div class="save-type-toggle">
+            <button type="button" id="btnSaveTypeProgress" class="save-type-btn active-prog">🔵 施工進度紀錄</button>
+            <button type="button" id="btnSaveTypeIssue" class="save-type-btn">🔴 問題／缺失紀錄</button>
+          </div>
+
+          <div class="sheet-grid-2">
+            <div>
+              <div class="sheet-label" style="margin-bottom:3px;">紀錄日期</div>
+              <input type="date" id="saveDateInput" class="sheet-input" />
+            </div>
+            <div>
+              <div class="sheet-label" style="margin-bottom:3px;">工種分類</div>
+              <select id="saveTradeSelect" class="sheet-select">
+                <option value="基礎燈具安裝">基礎燈具安裝</option>
+                <option value="進口燈具安裝">進口燈具安裝</option>
+                <option value="水電工程">水電工程</option>
+                <option value="木作工程">木作工程</option>
+                <option value="泥作工程">泥作工程</option>
+                <option value="油漆工程">油漆工程</option>
+                <option value="空調工程">空調工程</option>
+                <option value="輕隔間/天花">輕隔間/天花</option>
+                <option value="門窗鐵件">門窗鐵件</option>
+                <option value="弱電消防">弱電消防</option>
+                <option value="其他工種">其他工種</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">樓層（單指點選或輸入，供日曆頁精準篩選此照片）</div>
+            <div class="sheet-row">
+              <div id="saveFloorChips" class="sheet-row" style="flex:1;"></div>
+              <input type="text" id="saveFloorInput" class="sheet-input" style="width:86px;padding:5px 8px;" placeholder="如 4F" />
+            </div>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;color:#c4b5fd;">自定義標籤（可多選，與專案日曆共用）</div>
+            <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
+            <div class="sheet-row">
+              <input type="text" id="saveNewTagInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
+              <button type="button" id="btnSaveAddTag" class="btn-secondary" style="padding:5px 10px;">＋新增標籤</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">寫入目標（可合併至當日既有進度，或建立新紀錄）</div>
+            <select id="saveTargetRecordSelect" class="sheet-select"></select>
+          </div>
+
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">工項摘要 / 現場備註（新建紀錄時帶入，既有紀錄則可留空）</div>
+            <input type="text" id="saveNoteInput" class="sheet-input" placeholder="例如：4F 基礎燈具定位確認..." />
+          </div>
+
+          <label class="sheet-row" style="font-size:12.5px;color:#e0f2fe;cursor:pointer;padding-top:2px;">
+            <input type="checkbox" id="chkStampMetaWatermark" />
+            <span>同時壓印「樓層／標籤」浮水印於照片右下角（預設不壓印，維持畫面乾淨）</span>
+          </label>
+        </div>
+
+        <div class="sheet-grid-2">
+          <button type="button" id="btnSaveStayCanvas" class="btn-primary" style="justify-content:center;padding:10px 8px;">
+            💾 存入並繼續畫
+          </button>
+          <button type="button" id="btnSaveGoCalendar" class="btn-export" style="justify-content:center;padding:10px 8px;">
+            📅 存入並看日曆
+          </button>
+        </div>
+        <button type="button" id="btnSaveExportLocal" class="btn-secondary" style="width:100%;justify-content:center;padding:8px;">
+          📤 僅另存圖片至手機相簿 ／ 電腦本機
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Export Preview Modal (Mobile Fallback) ==================== -->
   <div id="exportModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">匯出預覽（已含拍攝日期浮水印）</h3>
+        <h3 class="modal-title">圖片匯出預覽</h3>
         <button id="btnExportCloseTop" class="btn-secondary" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-body">
@@ -1478,11 +1827,24 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v2.8';
+      const APP_VERSION = 'v2.9';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
       const STORAGE_TEXT_ALIGN_KEY = 'cad_overlay_text_align_v2';
+      const STORAGE_LAST_CTX_KEY = 'cad_canvas_last_save_ctx_v29';
+      const STORAGE_STAMP_WM_KEY = 'cad_canvas_stamp_watermark_v29';
+
+      // Shared Unified Database Contract (Identical to Project/Calendar Management App)
+      const UNIFIED_DB_NAME = 'UnifiedEngineeringDB_v3';
+      const UNIFIED_STORE = 'unified_store';
+      const UNIFIED_KEY = 'MASTER_DATABASE';
+      const DB_SYNC_CHANNEL = 'unified_eng_db_sync_v3';
+      const DB_PING_KEY = 'unified_eng_db_ping_v3';
+      const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
+      const DEFAULT_CUSTOM_TAGS = [
+        '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
+      ];
 
       const DEFAULT_PHRASES = [
         { id: 'p1', text: '1F', category: '樓層' },
@@ -1515,12 +1877,46 @@
         canvasStage: document.getElementById('canvasStage'),
         mainCanvas: document.getElementById('mainCanvas'),
         bottomBar: document.querySelector('.bottom-bar'),
-        btnImportCad: document.getElementById('btnImportCad'),
+        btnImportMainPhoto: document.getElementById('btnImportMainPhoto'),
+        btnImportCadBase: document.getElementById('btnImportCadBase'),
+        mainPhotoFileInput: document.getElementById('mainPhotoFileInput'),
         cadFileInput: document.getElementById('cadFileInput'),
         photoFileInput: document.getElementById('photoFileInput'),
         cadFileName: document.getElementById('cadFileName'),
-        shootDateText: document.getElementById('shootDateText'),
         gpsWarnPill: document.getElementById('gpsWarnPill'),
+        // Shared CAD Library Modal
+        cadLibraryModal: document.getElementById('cadLibraryModal'),
+        btnCadLibClose: document.getElementById('btnCadLibClose'),
+        cadLibProjectSelect: document.getElementById('cadLibProjectSelect'),
+        btnCadLibNewProject: document.getElementById('btnCadLibNewProject'),
+        cadLibFloorChips: document.getElementById('cadLibFloorChips'),
+        cadLibTagChips: document.getElementById('cadLibTagChips'),
+        cadLibSearchInput: document.getElementById('cadLibSearchInput'),
+        cadLibGrid: document.getElementById('cadLibGrid'),
+        cadLibUploadFloor: document.getElementById('cadLibUploadFloor'),
+        cadLibUploadTags: document.getElementById('cadLibUploadTags'),
+        chkCadLibSaveToShared: document.getElementById('chkCadLibSaveToShared'),
+        btnCadLibUploadLocal: document.getElementById('btnCadLibUploadLocal'),
+        // Save / Export Modal
+        saveExportModal: document.getElementById('saveExportModal'),
+        btnSaveExportClose: document.getElementById('btnSaveExportClose'),
+        saveProjSelect: document.getElementById('saveProjSelect'),
+        btnSaveNewProj: document.getElementById('btnSaveNewProj'),
+        btnSaveTypeProgress: document.getElementById('btnSaveTypeProgress'),
+        btnSaveTypeIssue: document.getElementById('btnSaveTypeIssue'),
+        saveDateInput: document.getElementById('saveDateInput'),
+        saveTradeSelect: document.getElementById('saveTradeSelect'),
+        saveFloorChips: document.getElementById('saveFloorChips'),
+        saveFloorInput: document.getElementById('saveFloorInput'),
+        saveTagChips: document.getElementById('saveTagChips'),
+        saveNewTagInput: document.getElementById('saveNewTagInput'),
+        btnSaveAddTag: document.getElementById('btnSaveAddTag'),
+        saveTargetRecordSelect: document.getElementById('saveTargetRecordSelect'),
+        saveNoteInput: document.getElementById('saveNoteInput'),
+        chkStampMetaWatermark: document.getElementById('chkStampMetaWatermark'),
+        btnSaveStayCanvas: document.getElementById('btnSaveStayCanvas'),
+        btnSaveGoCalendar: document.getElementById('btnSaveGoCalendar'),
+        btnSaveExportLocal: document.getElementById('btnSaveExportLocal'),
         btnUndo: document.getElementById('btnUndo'),
         btnRedo: document.getElementById('btnRedo'),
         btnCollapseUi: document.getElementById('btnCollapseUi'),
@@ -1601,8 +1997,26 @@
           name: '尚未匯入底圖'
         },
         exif: {
-          shootDate: '',
           missingGps: false
+        },
+        sharedDbCache: null,
+        cadLibFilter: {
+          projectId: '',
+          floor: 'ALL',
+          tag: 'ALL',
+          search: ''
+        },
+        sharedCtx: {
+          baseKind: 'photo', // 'photo' | 'cad'
+          projectId: '',
+          floorplanId: '',
+          floorplanName: '',
+          recordType: 'progress',
+          date: '',
+          trade: '基礎燈具安裝',
+          floor: '',
+          tags: [],
+          targetRecordId: '__NEW__'
         },
         viewport: {
           scale: 1,
@@ -1806,11 +2220,8 @@
       }
 
       function updateExifStatusUI() {
-        el.cadFileName.textContent = state.cad.name;
-        el.shootDateText.textContent = state.exif.shootDate
-          ? `拍攝日: ${state.exif.shootDate}`
-          : '拍攝日: —';
-        el.gpsWarnPill.classList.toggle('hidden', !state.exif.missingGps);
+        if (el.cadFileName) el.cadFileName.textContent = state.cad.name;
+        if (el.gpsWarnPill) el.gpsWarnPill.classList.toggle('hidden', !state.exif.missingGps);
       }
 
       /* ==================== G. Undo / Redo History ==================== */
@@ -2999,8 +3410,401 @@
         renderMainCanvas();
       });
 
-      /* ==================== M. CAD & Photo File Imports + Crop Modal ==================== */
-      el.btnImportCad.addEventListener('click', () => {
+      /* ==================== M. Shared Unified DB Bridge + Main Photo / CAD Imports + Crop Modal ==================== */
+      const sharedSyncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(DB_SYNC_CHANNEL) : null;
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function parseFloorTokens(floorStr) {
+        if (!floorStr) return [];
+        return Array.from(new Set(
+          String(floorStr).split(/[、,，/／+＋;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean)
+        ));
+      }
+
+      function parseTagList(str) {
+        if (!str) return [];
+        return Array.from(new Set(
+          String(str).split(/[、,，;\s]+/).map(s => s.replace(/^#/, '').trim()).filter(Boolean)
+        ));
+      }
+
+      function openSharedDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(UNIFIED_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(UNIFIED_STORE)) {
+              db.createObjectStore(UNIFIED_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function createDefaultMasterPayload() {
+        return {
+          version: '3.2',
+          projects: [],
+          currentProjectId: null,
+          selectedDate: todayISO(),
+          dateScope: 'all',
+          activeCategory: 'all',
+          floorFilter: 'ALL',
+          tagFilter: 'ALL',
+          calendarCollapsed: false,
+          recordModalOpen: false,
+          customTags: [...DEFAULT_CUSTOM_TAGS]
+        };
+      }
+
+      async function readSharedMasterDB() {
+        try {
+          const db = await openSharedDB();
+          const rec = await new Promise((resolve, reject) => {
+            const tx = db.transaction(UNIFIED_STORE, 'readonly');
+            const req = tx.objectStore(UNIFIED_STORE).get(UNIFIED_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          const payload = (rec && rec.payload && Array.isArray(rec.payload.projects))
+            ? rec.payload
+            : createDefaultMasterPayload();
+          if (!Array.isArray(payload.customTags) || payload.customTags.length === 0) {
+            payload.customTags = [...DEFAULT_CUSTOM_TAGS];
+          }
+          state.sharedDbCache = payload;
+          return payload;
+        } catch (err) {
+          console.warn('Read shared DB error:', err);
+          const fallback = createDefaultMasterPayload();
+          state.sharedDbCache = fallback;
+          return fallback;
+        }
+      }
+
+      // Atomic Read-Modify-Write to prevent multi-tab overwrite conflicts
+      async function mutateSharedMasterDB(mutatorFn) {
+        const db = await openSharedDB();
+        const latest = await new Promise((resolve, reject) => {
+          const tx = db.transaction(UNIFIED_STORE, 'readonly');
+          const req = tx.objectStore(UNIFIED_STORE).get(UNIFIED_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        const payload = (latest && latest.payload && Array.isArray(latest.payload.projects))
+          ? latest.payload
+          : createDefaultMasterPayload();
+        if (!Array.isArray(payload.customTags) || payload.customTags.length === 0) {
+          payload.customTags = [...DEFAULT_CUSTOM_TAGS];
+        }
+
+        const result = await mutatorFn(payload);
+        const nowStamp = Date.now();
+
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+          tx.objectStore(UNIFIED_STORE).put({
+            id: UNIFIED_KEY,
+            updatedAt: nowStamp,
+            payload
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        state.sharedDbCache = payload;
+
+        try {
+          localStorage.setItem(DB_PING_KEY, String(nowStamp));
+          if (sharedSyncChannel) sharedSyncChannel.postMessage({ type: 'db_updated', updatedAt: nowStamp, origin: 'canvas' });
+        } catch (_) {}
+        return { payload, result };
+      }
+
+      function persistLastSaveCtx() {
+        try {
+          localStorage.setItem(STORAGE_LAST_CTX_KEY, JSON.stringify({
+            projectId: state.sharedCtx.projectId,
+            recordType: state.sharedCtx.recordType,
+            trade: state.sharedCtx.trade,
+            floor: state.sharedCtx.floor,
+            tags: state.sharedCtx.tags
+          }));
+        } catch (_) {}
+      }
+
+      function loadLastSaveCtx() {
+        try {
+          const raw = localStorage.getItem(STORAGE_LAST_CTX_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.projectId) state.sharedCtx.projectId = parsed.projectId;
+            if (parsed.recordType) state.sharedCtx.recordType = parsed.recordType;
+            if (parsed.trade) state.sharedCtx.trade = parsed.trade;
+            if (parsed.floor) state.sharedCtx.floor = parsed.floor;
+            if (Array.isArray(parsed.tags)) state.sharedCtx.tags = parsed.tags;
+          }
+          const wm = localStorage.getItem(STORAGE_STAMP_WM_KEY);
+          if (el.chkStampMetaWatermark) el.chkStampMetaWatermark.checked = wm === '1';
+        } catch (_) {}
+        if (!state.sharedCtx.date) state.sharedCtx.date = todayISO();
+      }
+
+      function imageElementToCompressedDataUrl(img, maxDim = 1600, quality = 0.85) {
+        let w = img.naturalWidth || img.width || 1200;
+        let h = img.naturalHeight || img.height || 820;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        return { dataUrl: c.toDataURL('image/jpeg', quality), width: w, height: h };
+      }
+
+      function loadBaseImageSource(srcUrl, displayName, meta = {}) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            state.cad.source = img;
+            state.cad.width = img.naturalWidth || img.width;
+            state.cad.height = img.naturalHeight || img.height;
+            state.cad.name = displayName || '已載入底圖';
+            if (meta.baseKind) state.sharedCtx.baseKind = meta.baseKind;
+            if (meta.projectId !== undefined) state.sharedCtx.projectId = meta.projectId;
+            if (meta.floorplanId !== undefined) state.sharedCtx.floorplanId = meta.floorplanId;
+            if (meta.floorplanName !== undefined) state.sharedCtx.floorplanName = meta.floorplanName;
+            if (meta.floor !== undefined && meta.floor) state.sharedCtx.floor = String(meta.floor).toUpperCase();
+            if (Array.isArray(meta.tags)) state.sharedCtx.tags = [...meta.tags];
+            persistLastSaveCtx();
+            updateExifStatusUI();
+            fitCadToScreen();
+            resolve(img);
+          };
+          img.onerror = reject;
+          img.src = srcUrl;
+        });
+      }
+
+      // Top-Left Button 1: 匯入照片 (Load site photo directly as main canvas background)
+      el.btnImportMainPhoto.addEventListener('click', () => {
+        el.mainPhotoFileInput.value = '';
+        el.mainPhotoFileInput.click();
+      });
+
+      el.mainPhotoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        loadBaseImageSource(url, file.name, {
+          baseKind: 'photo',
+          floorplanId: '',
+          floorplanName: ''
+        }).then(() => {
+          URL.revokeObjectURL(url);
+          showToast('已匯入現場照片至畫布', 1200);
+        }).catch(() => URL.revokeObjectURL(url));
+      });
+
+      // Top-Left Button 2: 匯入 CAD 圖 (Open Shared CAD Floorplan Library Bottom Sheet + Local Upload)
+      async function openCadLibraryModal() {
+        const db = await readSharedMasterDB();
+        if (!state.cadLibFilter.projectId || !db.projects.some(p => p.id === state.cadLibFilter.projectId)) {
+          state.cadLibFilter.projectId = state.sharedCtx.projectId && db.projects.some(p => p.id === state.sharedCtx.projectId)
+            ? state.sharedCtx.projectId
+            : (db.currentProjectId || (db.projects[0]?.id || ''));
+        }
+        el.cadLibSearchInput.value = state.cadLibFilter.search || '';
+        if (state.sharedCtx.floor) el.cadLibUploadFloor.value = state.sharedCtx.floor;
+        renderCadLibrarySheet();
+        el.cadLibraryModal.classList.remove('hidden');
+      }
+
+      function renderCadLibrarySheet() {
+        const db = state.sharedDbCache || createDefaultMasterPayload();
+        const projects = db.projects || [];
+        el.cadLibProjectSelect.innerHTML = '';
+        if (projects.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '-- 尚無專案（請點右側 ＋新專案 或直接本機載入） --';
+          el.cadLibProjectSelect.appendChild(opt);
+        } else {
+          projects.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${(p.floorplans || []).length} 樓層CAD)`;
+            if (p.id === state.cadLibFilter.projectId) opt.selected = true;
+            el.cadLibProjectSelect.appendChild(opt);
+          });
+        }
+
+        const proj = projects.find(p => p.id === state.cadLibFilter.projectId) || projects[0] || null;
+        const fps = proj && Array.isArray(proj.floorplans) ? proj.floorplans : [];
+
+        // Flatten all CAD images in this project for fast Floor + Tag lookup
+        const flatItems = [];
+        const floorSet = new Set();
+        const tagSet = new Set(db.customTags || DEFAULT_CUSTOM_TAGS);
+
+        fps.forEach(fp => {
+          const fpFloors = parseFloorTokens(fp.floor);
+          fpFloors.forEach(f => floorSet.add(f));
+          const fpTags = Array.isArray(fp.tags) ? fp.tags : [];
+          fpTags.forEach(t => tagSet.add(t));
+          (fp.images || []).forEach((im, idx) => {
+            const imTags = Array.from(new Set([...(Array.isArray(im.tags) ? im.tags : []), ...fpTags]));
+            imTags.forEach(t => tagSet.add(t));
+            flatItems.push({
+              fpId: fp.id,
+              fpName: fp.name,
+              floor: im.floor || fp.floor || '1F',
+              imgId: im.id || `${fp.id}_${idx}`,
+              name: im.name || fp.name || `CAD圖 ${idx + 1}`,
+              tags: imTags,
+              dataUrl: im.dataUrl
+            });
+          });
+        });
+
+        // Floor chips
+        el.cadLibFloorChips.innerHTML = '';
+        const makeFlChip = (label, val) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `chip-pill ${state.cadLibFilter.floor === val ? 'active' : ''}`;
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            state.cadLibFilter.floor = val;
+            renderCadLibrarySheet();
+          });
+          el.cadLibFloorChips.appendChild(b);
+        };
+        makeFlChip('全部樓層', 'ALL');
+        Array.from(floorSet).sort().forEach(fl => makeFlChip(fl, fl));
+
+        // Tag chips
+        el.cadLibTagChips.innerHTML = '';
+        const makeTagChip = (label, val) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `chip-pill tag-pill ${state.cadLibFilter.tag === val ? 'active' : ''}`;
+          b.textContent = label;
+          b.addEventListener('click', () => {
+            state.cadLibFilter.tag = val;
+            renderCadLibrarySheet();
+          });
+          el.cadLibTagChips.appendChild(b);
+        };
+        makeTagChip('全部標籤', 'ALL');
+        Array.from(tagSet).forEach(tg => makeTagChip(`#${tg}`, tg));
+
+        // Filter & Render CAD Grid
+        const kw = (state.cadLibFilter.search || '').trim().toLowerCase();
+        const matched = flatItems.filter(it => {
+          if (state.cadLibFilter.floor !== 'ALL' && !parseFloorTokens(it.floor).includes(state.cadLibFilter.floor)) return false;
+          if (state.cadLibFilter.tag !== 'ALL' && !it.tags.includes(state.cadLibFilter.tag)) return false;
+          if (kw) {
+            const hay = `${it.floor} ${it.name} ${it.fpName} ${it.tags.join(' ')}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        el.cadLibGrid.innerHTML = '';
+        if (matched.length === 0) {
+          el.cadLibGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:16px 8px;">此條件下尚無 CAD 底圖，可由下方「選擇本機 CAD 影像檔」直接載入並同步入庫。</div>`;
+          return;
+        }
+
+        matched.forEach(it => {
+          const card = document.createElement('div');
+          card.className = 'cad-lib-card';
+          card.innerHTML = `
+            <img class="cad-lib-thumb" src="${it.dataUrl}" alt="${it.name}" />
+            <div class="cad-lib-meta">
+              <div class="cad-lib-name" title="${it.name}">${it.name}</div>
+              <div class="cad-lib-badges">
+                <span class="cad-lib-badge">${it.floor}</span>
+                ${it.tags.slice(0, 2).map(t => `<span class="cad-lib-badge tag">#${t}</span>`).join('')}
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', async () => {
+            await loadBaseImageSource(it.dataUrl, `[${it.floor}] ${it.name}`, {
+              baseKind: 'cad',
+              projectId: proj ? proj.id : '',
+              floorplanId: it.fpId,
+              floorplanName: it.name,
+              floor: it.floor,
+              tags: it.tags
+            });
+            el.cadLibraryModal.classList.add('hidden');
+            showToast(`✔ 已載入 ${it.floor} CAD 底圖`, 1400);
+          });
+          el.cadLibGrid.appendChild(card);
+        });
+      }
+
+      async function quickCreateProjectInSharedDB() {
+        const name = prompt('請輸入新工程專案名稱：', '');
+        if (!name || !name.trim()) return null;
+        let createdProj = null;
+        await mutateSharedMasterDB((payload) => {
+          createdProj = {
+            id: genId('proj'),
+            name: name.trim(),
+            location: '',
+            startDate: todayISO(),
+            endDate: todayISO(),
+            status: '進行中',
+            createdAt: Date.now(),
+            floorplans: [],
+            records: []
+          };
+          payload.projects.unshift(createdProj);
+          payload.currentProjectId = createdProj.id;
+        });
+        return createdProj;
+      }
+
+      el.btnImportCadBase.addEventListener('click', openCadLibraryModal);
+      el.btnCadLibClose.addEventListener('click', () => el.cadLibraryModal.classList.add('hidden'));
+      el.cadLibraryModal.addEventListener('click', (e) => {
+        if (e.target === el.cadLibraryModal) el.cadLibraryModal.classList.add('hidden');
+      });
+      el.cadLibProjectSelect.addEventListener('change', (e) => {
+        state.cadLibFilter.projectId = e.target.value;
+        state.cadLibFilter.floor = 'ALL';
+        state.cadLibFilter.tag = 'ALL';
+        renderCadLibrarySheet();
+      });
+      el.cadLibSearchInput.addEventListener('input', (e) => {
+        state.cadLibFilter.search = e.target.value;
+        renderCadLibrarySheet();
+      });
+      el.btnCadLibNewProject.addEventListener('click', async () => {
+        const p = await quickCreateProjectInSharedDB();
+        if (p) {
+          state.cadLibFilter.projectId = p.id;
+          state.sharedCtx.projectId = p.id;
+          renderCadLibrarySheet();
+          showToast(`✔ 已建立專案「${p.name}」`, 1400);
+        }
+      });
+      el.btnCadLibUploadLocal.addEventListener('click', () => {
         el.cadFileInput.value = '';
         el.cadFileInput.click();
       });
@@ -3009,18 +3813,81 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
+        const floor = (el.cadLibUploadFloor.value || '').trim().toUpperCase() || '1F';
+        const tags = parseTagList(el.cadLibUploadTags.value);
+        const saveToShared = Boolean(el.chkCadLibSaveToShared && el.chkCadLibSaveToShared.checked);
+        const baseName = (file.name || 'CAD平面圖').replace(/\.[^/.]+$/, '').trim();
+
+        loadBaseImageSource(url, `[${floor}] ${baseName}`, {
+          baseKind: 'cad',
+          floor,
+          tags
+        }).then(async (img) => {
           URL.revokeObjectURL(url);
-          state.cad.source = img;
-          state.cad.width = img.naturalWidth;
-          state.cad.height = img.naturalHeight;
-          state.cad.name = file.name;
-          updateExifStatusUI();
-          fitCadToScreen();
-          showToast('已匯入 CAD 底圖', 1200);
-        };
-        img.src = url;
+          el.cadLibraryModal.classList.add('hidden');
+
+          if (saveToShared) {
+            const compressed = imageElementToCompressedDataUrl(img, 2400, 0.88);
+            const targetProjId = state.cadLibFilter.projectId || state.sharedCtx.projectId;
+            let savedFpInfo = null;
+            await mutateSharedMasterDB((payload) => {
+              tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
+              let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
+              if (!proj) {
+                proj = {
+                  id: genId('proj'),
+                  name: '預設工程專案',
+                  location: '',
+                  startDate: todayISO(),
+                  endDate: todayISO(),
+                  status: '進行中',
+                  createdAt: Date.now(),
+                  floorplans: [],
+                  records: []
+                };
+                payload.projects.unshift(proj);
+                payload.currentProjectId = proj.id;
+              }
+              if (!Array.isArray(proj.floorplans)) proj.floorplans = [];
+              let fp = proj.floorplans.find(f => (f.floor || '').toUpperCase() === floor);
+              const newImgObj = {
+                id: genId('fpimg'),
+                name: baseName,
+                floor,
+                tags,
+                dataUrl: compressed.dataUrl,
+                width: compressed.width,
+                height: compressed.height,
+                updatedAt: Date.now()
+              };
+              if (fp) {
+                if (!Array.isArray(fp.images)) fp.images = [];
+                fp.images.push(newImgObj);
+                fp.tags = Array.from(new Set([...(fp.tags || []), ...tags]));
+              } else {
+                fp = {
+                  id: genId('fp'),
+                  floor,
+                  name: `${floor} CAD 底圖`,
+                  tags,
+                  images: [newImgObj],
+                  createdAt: Date.now()
+                };
+                proj.floorplans.push(fp);
+              }
+              savedFpInfo = { projectId: proj.id, floorplanId: fp.id, floorplanName: baseName };
+            });
+            if (savedFpInfo) {
+              state.sharedCtx.projectId = savedFpInfo.projectId;
+              state.sharedCtx.floorplanId = savedFpInfo.floorplanId;
+              state.sharedCtx.floorplanName = savedFpInfo.floorplanName;
+              persistLastSaveCtx();
+            }
+            showToast(`✔ 已載入並存入「${floor}」專門 CAD 圖庫`, 1600);
+          } else {
+            showToast('已匯入 CAD 底圖', 1200);
+          }
+        }).catch(() => URL.revokeObjectURL(url));
       });
 
       // Crop Modal State
@@ -3076,7 +3943,7 @@
         cropState.box = { ...layer.cropRect };
         el.cropModalTitle.textContent = '重新裁切照片圖層';
         el.cropQueueInfo.textContent = '';
-        el.cropExifInfo.textContent = `拍攝日：${layer.dateStr} ｜ ${layer.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號'}`;
+        el.cropExifInfo.textContent = layer.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號';
         el.btnCropSkip.textContent = '取消';
         el.cropModal.classList.remove('hidden');
         requestAnimationFrame(() => layoutCropCanvas());
@@ -3092,7 +3959,7 @@
         cropState.box = { x: 0.08, y: 0.08, w: 0.84, h: 0.84 };
         el.cropModalTitle.textContent = '局部裁切照片';
         el.cropQueueInfo.textContent = cropState.queue.length > 0 ? `尚餘 ${cropState.queue.length} 張` : '';
-        el.cropExifInfo.textContent = `拍攝日：${item.dateStr} ｜ ${item.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號'}`;
+        el.cropExifInfo.textContent = item.hasGps ? '含 GPS 資訊' : '⚠ 無 GPS 訊號';
         el.btnCropSkip.textContent = '跳過';
         el.cropModal.classList.remove('hidden');
         requestAnimationFrame(() => layoutCropCanvas());
@@ -3302,8 +4169,7 @@
         state.layers.push(layer);
         state.selectedLayerId = layer.id;
 
-        // Update EXIF status
-        state.exif.shootDate = layer.dateStr;
+        // Update GPS status (shooting date feature removed)
         if (!layer.hasGps) {
           state.exif.missingGps = true;
         }
@@ -3638,7 +4504,7 @@
         renderMainCanvas();
       });
 
-      /* ==================== O. Full-Resolution Export with Watermark ==================== */
+      /* ==================== O. Full-Resolution Export & Save to Shared Project DB (1.A + 2.C + 3.C) ==================== */
       function isDesktopDevice() {
         const ua = navigator.userAgent || '';
         const isTouchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
@@ -3646,15 +4512,28 @@
         return !isMobileOrTablet;
       }
 
-      function buildExportCanvas() {
+      function buildOptionalWatermarkText() {
+        if (!el.chkStampMetaWatermark || !el.chkStampMetaWatermark.checked) return '';
+        const fl = (el.saveFloorInput?.value || state.sharedCtx.floor || '').trim().toUpperCase();
+        const tgs = Array.isArray(state.sharedCtx.tags) ? state.sharedCtx.tags : [];
+        const parts = [];
+        if (fl) parts.push(fl);
+        if (tgs.length > 0) parts.push(tgs.map(t => `#${t}`).join(' '));
+        return parts.join(' ｜ ');
+      }
+
+      function buildExportCanvas(watermarkText = '') {
         const out = document.createElement('canvas');
         out.width = state.cad.width;
         out.height = state.cad.height;
         const g = out.getContext('2d');
 
-        // 1. CAD Base
+        // 1. CAD / Photo Base
         if (state.cad.source) {
           g.drawImage(state.cad.source, 0, 0, out.width, out.height);
+        } else {
+          g.fillStyle = '#0f172a';
+          g.fillRect(0, 0, out.width, out.height);
         }
 
         // 2. Photo Layers (with soft outline shadow)
@@ -3667,40 +4546,43 @@
           drawAnnotation(g, ann);
         }
 
-        // 4. Shooting Date Watermark (Bottom-Right)
-        const dateLabel = `拍攝日期：${state.exif.shootDate || formatToday()}`;
-        const fontSize = Math.max(18, Math.round(out.width * 0.018));
-        g.save();
-        g.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
-        const tw = g.measureText(dateLabel).width;
-        const padX = Math.round(fontSize * 0.7);
-        const padY = Math.round(fontSize * 0.45);
-        const margin = Math.round(fontSize * 0.8);
-        const bx = out.width - tw - padX * 2 - margin;
-        const by = out.height - fontSize - padY * 2 - margin;
+        // 4. Optional Floor / Tags Watermark (2.C — only when explicitly checked; shooting date watermark removed)
+        if (watermarkText && watermarkText.trim()) {
+          const label = watermarkText.trim();
+          const fontSize = Math.max(18, Math.round(out.width * 0.018));
+          g.save();
+          g.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
+          const tw = g.measureText(label).width;
+          const padX = Math.round(fontSize * 0.7);
+          const padY = Math.round(fontSize * 0.45);
+          const margin = Math.round(fontSize * 0.8);
+          const bx = out.width - tw - padX * 2 - margin;
+          const by = out.height - fontSize - padY * 2 - margin;
 
-        g.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        g.fillRect(bx, by, tw + padX * 2, fontSize + padY * 2);
-        g.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-        g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
-        g.strokeRect(bx, by, tw + padX * 2, fontSize + padY * 2);
+          g.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          g.fillRect(bx, by, tw + padX * 2, fontSize + padY * 2);
+          g.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
+          g.strokeRect(bx, by, tw + padX * 2, fontSize + padY * 2);
 
-        g.fillStyle = '#f8fafc';
-        g.textBaseline = 'middle';
-        g.textAlign = 'left';
-        g.fillText(dateLabel, bx + padX, by + (fontSize + padY * 2) / 2);
-        g.restore();
+          g.fillStyle = '#f8fafc';
+          g.textBaseline = 'middle';
+          g.textAlign = 'left';
+          g.fillText(label, bx + padX, by + (fontSize + padY * 2) / 2);
+          g.restore();
+        }
 
         return out;
       }
 
       function buildExportFilename() {
         const d = new Date();
-        const datePart = (state.exif.shootDate || formatToday()).replace(/\//g, '');
+        const datePart = todayISO().replace(/-/g, '');
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         const ss = String(d.getSeconds()).padStart(2, '0');
-        return `CAD紀錄_${datePart}_${hh}${mm}${ss}.png`;
+        const fl = (state.sharedCtx.floor || '').replace(/[\\/:*?"<>|\s]+/g, '');
+        return `工程紀錄_${fl ? `${fl}_` : ''}${datePart}_${hh}${mm}${ss}.png`;
       }
 
       function canvasToBlobAsync(canvas, mimeType, quality) {
@@ -3719,25 +4601,275 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       }
 
-      el.btnExport.addEventListener('click', async () => {
-        const out = buildExportCanvas();
-        const suggestedName = buildExportFilename();
+      function canvasToCompressedJpegDataUrl(srcCanvas, maxDim = 1600, quality = 0.85) {
+        let w = srcCanvas.width;
+        let h = srcCanvas.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const tmp = document.createElement('canvas');
+        tmp.width = w;
+        tmp.height = h;
+        const g = tmp.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(srcCanvas, 0, 0, w, h);
+        return tmp.toDataURL('image/jpeg', quality);
+      }
 
-        // Desktop: skip preview modal and open native Save As dialog directly
+      function renderSaveExportSheet() {
+        const db = state.sharedDbCache || createDefaultMasterPayload();
+        const projects = db.projects || [];
+
+        // Project dropdown
+        el.saveProjSelect.innerHTML = '';
+        if (projects.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '-- 尚無專案（將自動建立預設專案，或點 ＋新專案） --';
+          el.saveProjSelect.appendChild(opt);
+        } else {
+          if (!state.sharedCtx.projectId || !projects.some(p => p.id === state.sharedCtx.projectId)) {
+            state.sharedCtx.projectId = db.currentProjectId && projects.some(p => p.id === db.currentProjectId)
+              ? db.currentProjectId
+              : projects[0].id;
+          }
+          projects.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            if (p.id === state.sharedCtx.projectId) opt.selected = true;
+            el.saveProjSelect.appendChild(opt);
+          });
+        }
+
+        const isIssue = state.sharedCtx.recordType === 'issue';
+        el.btnSaveTypeProgress.className = `save-type-btn ${!isIssue ? 'active-prog' : ''}`;
+        el.btnSaveTypeIssue.className = `save-type-btn ${isIssue ? 'active-issue' : ''}`;
+        el.saveDateInput.value = state.sharedCtx.date || todayISO();
+        el.saveTradeSelect.value = state.sharedCtx.trade || '基礎燈具安裝';
+        el.saveFloorInput.value = state.sharedCtx.floor || '';
+
+        const proj = projects.find(p => p.id === state.sharedCtx.projectId) || projects[0] || null;
+
+        // Floor chips
+        const floorSet = new Set(['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1']);
+        if (proj) {
+          (proj.floorplans || []).forEach(fp => parseFloorTokens(fp.floor).forEach(f => floorSet.add(f)));
+          (proj.records || []).forEach(r => parseFloorTokens(r.floor).forEach(f => floorSet.add(f)));
+        }
+        if (state.sharedCtx.floor) floorSet.add(state.sharedCtx.floor.toUpperCase());
+
+        el.saveFloorChips.innerHTML = '';
+        const activeFl = (state.sharedCtx.floor || '').toUpperCase();
+        Array.from(floorSet).slice(0, 10).forEach(fl => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-pill ${activeFl === fl ? 'active' : ''}`;
+          btn.textContent = fl;
+          btn.addEventListener('click', () => {
+            state.sharedCtx.floor = activeFl === fl ? '' : fl;
+            el.saveFloorInput.value = state.sharedCtx.floor;
+            persistLastSaveCtx();
+            renderSaveExportSheet();
+          });
+          el.saveFloorChips.appendChild(btn);
+        });
+
+        // Custom Tags chips (Shared with Project/Calendar Management!)
+        const tagSet = new Set(db.customTags || DEFAULT_CUSTOM_TAGS);
+        if (proj) {
+          (proj.floorplans || []).forEach(fp => (fp.tags || []).forEach(t => tagSet.add(t)));
+        }
+        (state.sharedCtx.tags || []).forEach(t => tagSet.add(t));
+
+        el.saveTagChips.innerHTML = '';
+        Array.from(tagSet).forEach(tg => {
+          const isSel = (state.sharedCtx.tags || []).includes(tg);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-pill tag-pill ${isSel ? 'active' : ''}`;
+          btn.textContent = `#${tg}`;
+          btn.addEventListener('click', () => {
+            if (!Array.isArray(state.sharedCtx.tags)) state.sharedCtx.tags = [];
+            if (isSel) state.sharedCtx.tags = state.sharedCtx.tags.filter(x => x !== tg);
+            else state.sharedCtx.tags.push(tg);
+            persistLastSaveCtx();
+            renderSaveExportSheet();
+          });
+          el.saveTagChips.appendChild(btn);
+        });
+
+        // Target record selector (same date & same type records, plus New Record option)
+        const selDate = el.saveDateInput.value || todayISO();
+        const sameDayRecs = proj && Array.isArray(proj.records)
+          ? proj.records.filter(r => r.date === selDate && r.type === state.sharedCtx.recordType)
+          : [];
+        el.saveTargetRecordSelect.innerHTML = '';
+
+        sameDayRecs.forEach((r) => {
+          const cnt = (Array.isArray(r.beforePhotos) ? r.beforePhotos.length : 0);
+          const title = r.type === 'issue'
+            ? `${r.issueCode || '#缺失'} ${r.floor || ''} ${r.trade || ''}`
+            : `${r.summary || `${r.floor || ''} ${r.trade || ''}`}`;
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = `📎 加入今日既有紀錄：${title}（已有 ${cnt} 張）`;
+          el.saveTargetRecordSelect.appendChild(opt);
+        });
+
+        const newOpt = document.createElement('option');
+        newOpt.value = '__NEW__';
+        newOpt.textContent = `＋ 建立為新的${isIssue ? '問題／缺失紀錄' : '施工進度紀錄'}`;
+        el.saveTargetRecordSelect.appendChild(newOpt);
+
+        if (sameDayRecs.some(r => r.id === state.sharedCtx.targetRecordId)) {
+          el.saveTargetRecordSelect.value = state.sharedCtx.targetRecordId;
+        } else if (sameDayRecs.length > 0 && state.sharedCtx.targetRecordId !== '__NEW__') {
+          el.saveTargetRecordSelect.value = sameDayRecs[0].id;
+          state.sharedCtx.targetRecordId = sameDayRecs[0].id;
+        } else {
+          el.saveTargetRecordSelect.value = '__NEW__';
+        }
+      }
+
+      async function openSaveExportModal() {
+        if (!state.cad.source && state.layers.length === 0 && state.annotations.length === 0) {
+          showToast('請先匯入照片或 CAD 底圖再儲存', 1400);
+          return;
+        }
+        await readSharedMasterDB();
+        if (!state.sharedCtx.date) state.sharedCtx.date = todayISO();
+        renderSaveExportSheet();
+        el.saveExportModal.classList.remove('hidden');
+      }
+
+      async function saveCanvasToSharedProjectDB(goToCalendar = false) {
+        const watermarkText = buildOptionalWatermarkText();
+        const outCanvas = buildExportCanvas(watermarkText);
+        const compressedDataUrl = canvasToCompressedJpegDataUrl(outCanvas, 1600, 0.85);
+
+        const targetProjId = el.saveProjSelect.value || state.sharedCtx.projectId;
+        const type = state.sharedCtx.recordType || 'progress';
+        const date = el.saveDateInput.value || todayISO();
+        const trade = el.saveTradeSelect.value || '基礎燈具安裝';
+        const floor = (el.saveFloorInput.value || '').trim().toUpperCase() || '1F';
+        const tags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        const targetRecId = el.saveTargetRecordSelect.value || '__NEW__';
+        const noteText = (el.saveNoteInput.value || '').trim();
+
+        let savedMeta = null;
+
+        await mutateSharedMasterDB((payload) => {
+          tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
+
+          let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
+          if (!proj) {
+            proj = {
+              id: genId('proj'),
+              name: '預設工程專案',
+              location: '',
+              startDate: date,
+              endDate: date,
+              status: '進行中',
+              createdAt: Date.now(),
+              floorplans: [],
+              records: []
+            };
+            payload.projects.unshift(proj);
+          }
+          if (!Array.isArray(proj.records)) proj.records = [];
+          if (!Array.isArray(proj.floorplans)) proj.floorplans = [];
+
+          const photoObj = {
+            id: genId('cadph'),
+            url: compressedDataUrl,
+            floor,
+            tags,
+            source: 'cad'
+          };
+
+          let targetRec = targetRecId !== '__NEW__'
+            ? proj.records.find(r => r.id === targetRecId)
+            : null;
+
+          if (targetRec) {
+            if (!Array.isArray(targetRec.beforePhotos)) targetRec.beforePhotos = [];
+            targetRec.beforePhotos.push(photoObj);
+            const mergedFloors = Array.from(new Set([...parseFloorTokens(targetRec.floor), ...parseFloorTokens(floor)]));
+            if (mergedFloors.length > 0) targetRec.floor = mergedFloors.join('、');
+            if (noteText) {
+              targetRec.note = targetRec.note ? `${targetRec.note}\n${noteText}` : noteText;
+            }
+          } else {
+            let maxIssueNum = 0;
+            proj.records.filter(r => r.type === 'issue').forEach(r => {
+              const m = String(r.issueCode || '').match(/(\d+)/);
+              if (m) maxIssueNum = Math.max(maxIssueNum, parseInt(m[1], 10));
+            });
+            const nextCode = `#${String(maxIssueNum + 1).padStart(3, '0')}`;
+            targetRec = {
+              id: genId('rec'),
+              type,
+              date,
+              floor,
+              floorplanId: state.sharedCtx.baseKind === 'cad' ? (state.sharedCtx.floorplanId || '') : '',
+              floorplanName: state.sharedCtx.baseKind === 'cad' ? (state.sharedCtx.floorplanName || `${floor} CAD 底圖`) : '畫布標註現場相片',
+              trade,
+              summary: type === 'progress' ? (noteText || `${floor} ${trade}施作`) : '',
+              progressStatus: type === 'progress' ? '施作中' : '',
+              issueCode: type === 'issue' ? nextCode : '',
+              assignee: '',
+              severity: type === 'issue' ? '一般' : '',
+              issueStatus: type === 'issue' ? '待處理' : '',
+              resolvedDate: '',
+              note: noteText,
+              beforePhotos: [photoObj],
+              afterPhotos: [],
+              createdAt: Date.now()
+            };
+            proj.records.unshift(targetRec);
+          }
+
+          payload.currentProjectId = proj.id;
+          payload.selectedDate = date;
+          savedMeta = { projectId: proj.id, projectName: proj.name, recordId: targetRec.id };
+        });
+
+        if (savedMeta) {
+          state.sharedCtx.projectId = savedMeta.projectId;
+          state.sharedCtx.targetRecordId = savedMeta.recordId;
+          state.sharedCtx.floor = floor;
+          state.sharedCtx.date = date;
+          state.sharedCtx.trade = trade;
+          persistLastSaveCtx();
+        }
+        el.saveNoteInput.value = '';
+        el.saveExportModal.classList.add('hidden');
+
+        if (goToCalendar) {
+          window.location.href = '../專案／日曆管理 html/index.html';
+        } else {
+          showToast(`✔ 已存入「${savedMeta?.projectName || '專案'}」(${floor})，可繼續編輯`, 2000);
+        }
+      }
+
+      async function exportCanvasToLocalFile() {
+        const watermarkText = buildOptionalWatermarkText();
+        const out = buildExportCanvas(watermarkText);
+        const suggestedName = buildExportFilename();
+        el.saveExportModal.classList.add('hidden');
+
         if (isDesktopDevice()) {
           if (typeof window.showSaveFilePicker === 'function') {
             try {
               const fileHandle = await window.showSaveFilePicker({
                 suggestedName,
                 types: [
-                  {
-                    description: 'PNG 圖片',
-                    accept: { 'image/png': ['.png'] }
-                  },
-                  {
-                    description: 'JPEG 圖片',
-                    accept: { 'image/jpeg': ['.jpg', '.jpeg'] }
-                  }
+                  { description: 'PNG 圖片', accept: { 'image/png': ['.png'] } },
+                  { description: 'JPEG 圖片', accept: { 'image/jpeg': ['.jpg', '.jpeg'] } }
                 ]
               });
               const chosenName = (fileHandle.name || suggestedName).toLowerCase();
@@ -3748,24 +4880,19 @@
               const writable = await fileHandle.createWritable();
               await writable.write(blob);
               await writable.close();
-              showToast('已儲存截圖至本機', 1400);
+              showToast('已儲存圖片至本機', 1400);
               return;
             } catch (err) {
-              if (err && err.name === 'AbortError') {
-                return;
-              }
-              // Fall back to standard download if Save File Picker is unavailable in current context
+              if (err && err.name === 'AbortError') return;
             }
           }
-
           const blob = await canvasToBlobAsync(out, 'image/png');
           if (!blob) return;
           triggerDirectDownload(blob, suggestedName);
-          showToast('已開始下載截圖', 1400);
+          showToast('已開始下載圖片', 1400);
           return;
         }
 
-        // Mobile / Tablet: keep existing Export Preview Modal & Web Share flow unchanged
         const blob = await canvasToBlobAsync(out, 'image/png');
         if (!blob) return;
         state.exportBlob = blob;
@@ -3777,7 +4904,79 @@
         el.exportPreviewImg.src = url;
         el.exportPreviewImg.dataset.objUrl = url;
         el.exportModal.classList.remove('hidden');
+      }
+
+      // Unified Save / Export Button & Sheet Events
+      el.btnExport.addEventListener('click', openSaveExportModal);
+      el.btnSaveExportClose.addEventListener('click', () => el.saveExportModal.classList.add('hidden'));
+      el.saveExportModal.addEventListener('click', (e) => {
+        if (e.target === el.saveExportModal) el.saveExportModal.classList.add('hidden');
       });
+      el.saveProjSelect.addEventListener('change', (e) => {
+        state.sharedCtx.projectId = e.target.value;
+        state.sharedCtx.targetRecordId = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+      });
+      el.btnSaveNewProj.addEventListener('click', async () => {
+        const p = await quickCreateProjectInSharedDB();
+        if (p) {
+          state.sharedCtx.projectId = p.id;
+          state.sharedCtx.targetRecordId = '__NEW__';
+          persistLastSaveCtx();
+          renderSaveExportSheet();
+          showToast(`✔ 已建立專案「${p.name}」`, 1400);
+        }
+      });
+      el.btnSaveTypeProgress.addEventListener('click', () => {
+        state.sharedCtx.recordType = 'progress';
+        state.sharedCtx.targetRecordId = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+      });
+      el.btnSaveTypeIssue.addEventListener('click', () => {
+        state.sharedCtx.recordType = 'issue';
+        state.sharedCtx.targetRecordId = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+      });
+      el.saveDateInput.addEventListener('change', (e) => {
+        state.sharedCtx.date = e.target.value || todayISO();
+        state.sharedCtx.targetRecordId = '';
+        renderSaveExportSheet();
+      });
+      el.saveTradeSelect.addEventListener('change', (e) => {
+        state.sharedCtx.trade = e.target.value;
+        persistLastSaveCtx();
+      });
+      el.saveFloorInput.addEventListener('input', (e) => {
+        state.sharedCtx.floor = e.target.value.trim().toUpperCase();
+        persistLastSaveCtx();
+      });
+      el.saveTargetRecordSelect.addEventListener('change', (e) => {
+        state.sharedCtx.targetRecordId = e.target.value;
+      });
+      el.btnSaveAddTag.addEventListener('click', async () => {
+        const txt = (el.saveNewTagInput.value || '').replace(/^#/, '').trim();
+        if (!txt) return;
+        if (!Array.isArray(state.sharedCtx.tags)) state.sharedCtx.tags = [];
+        if (!state.sharedCtx.tags.includes(txt)) state.sharedCtx.tags.push(txt);
+        await mutateSharedMasterDB((payload) => {
+          if (!payload.customTags.includes(txt)) payload.customTags.push(txt);
+        });
+        el.saveNewTagInput.value = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+        showToast(`✔ 已新增共用標籤 #${txt}`, 1200);
+      });
+      el.chkStampMetaWatermark.addEventListener('change', () => {
+        try {
+          localStorage.setItem(STORAGE_STAMP_WM_KEY, el.chkStampMetaWatermark.checked ? '1' : '0');
+        } catch (_) {}
+      });
+      el.btnSaveStayCanvas.addEventListener('click', () => saveCanvasToSharedProjectDB(false));
+      el.btnSaveGoCalendar.addEventListener('click', () => saveCanvasToSharedProjectDB(true));
+      el.btnSaveExportLocal.addEventListener('click', exportCanvasToLocalFile);
 
       function closeExportModal() {
         el.exportModal.classList.add('hidden');
@@ -3898,7 +5097,46 @@
         window.visualViewport.addEventListener('resize', scheduleOrientationSync);
       }
 
-      /* ==================== S. Startup Initialization ==================== */
+      /* ==================== S. Startup Initialization & Bridge Auto-Load ==================== */
+      async function checkBridgeAndAutoLoadCad() {
+        loadLastSaveCtx();
+        const db = await readSharedMasterDB();
+        try {
+          const raw = localStorage.getItem(CANVAS_BRIDGE_KEY);
+          if (!raw) return;
+          const ctxObj = JSON.parse(raw);
+          if (!ctxObj || !ctxObj.timestamp || Date.now() - ctxObj.timestamp > 5 * 60 * 1000) return;
+          if (ctxObj.projectId) state.sharedCtx.projectId = ctxObj.projectId;
+          if (ctxObj.date) state.sharedCtx.date = ctxObj.date;
+          if (ctxObj.floor) state.sharedCtx.floor = String(ctxObj.floor).toUpperCase();
+          if (Array.isArray(ctxObj.tags)) state.sharedCtx.tags = [...ctxObj.tags];
+
+          if (ctxObj.autoLoadCad && ctxObj.projectId && ctxObj.floorplanId) {
+            const proj = (db.projects || []).find(p => p.id === ctxObj.projectId);
+            const fp = proj && Array.isArray(proj.floorplans)
+              ? proj.floorplans.find(f => f.id === ctxObj.floorplanId)
+              : null;
+            const targetImg = fp && Array.isArray(fp.images)
+              ? (fp.images.find(im => im.id === ctxObj.imageId) || fp.images[0])
+              : null;
+            if (targetImg && targetImg.dataUrl) {
+              await loadBaseImageSource(targetImg.dataUrl, `[${fp.floor}] ${targetImg.name || fp.name}`, {
+                baseKind: 'cad',
+                projectId: proj.id,
+                floorplanId: fp.id,
+                floorplanName: targetImg.name || fp.name,
+                floor: targetImg.floor || fp.floor,
+                tags: Array.isArray(targetImg.tags) ? targetImg.tags : (fp.tags || [])
+              });
+              showToast(`✔ 已自動載入「${proj.name} - ${fp.floor}」CAD 底圖`, 1800);
+            }
+          }
+          localStorage.removeItem(CANVAS_BRIDGE_KEY);
+        } catch (err) {
+          console.warn('Bridge auto-load error:', err);
+        }
+      }
+
       let initialized = false;
       function init() {
         if (initialized) {
@@ -3920,6 +5158,7 @@
         syncOrientationLayout();
         fitCadToScreen();
         updateExifStatusUI();
+        checkBridgeAndAutoLoadCad();
       }
 
       document.addEventListener('DOMContentLoaded', () => {
