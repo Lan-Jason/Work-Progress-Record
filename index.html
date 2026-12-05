@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.2</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.3</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -452,8 +452,8 @@
       flex-shrink: 0;
       z-index: 26;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
       padding: 5px calc(6px + env(safe-area-inset-right)) 5px calc(6px + env(safe-area-inset-left));
       border-radius: 0;
       border: none;
@@ -1647,7 +1647,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.2</span>
+          <span class="version-badge" title="程式版本">v3.3</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -1695,14 +1695,12 @@
         <div id="floatingToast" class="floating-toast"></div>
       </section>
 
-      <!-- Layer Context Bar (Floating in Portrait, Right Sidebar in Landscape) -->
+      <!-- Layer Context Bar (Docked above bottom bar in Portrait, Right Sidebar in Landscape) -->
       <div id="layerContextBar" class="context-bar hidden">
         <button id="btnLayerRecrop" class="ctx-btn">
           <span class="lbl-full">重新裁切</span>
           <span class="lbl-short">重裁</span>
         </button>
-        <button id="btnLayerUp" class="ctx-btn">上移</button>
-        <button id="btnLayerDown" class="ctx-btn">下移</button>
         <button id="btnLayerDelete" class="ctx-btn danger">刪除</button>
       </div>
 
@@ -1908,6 +1906,18 @@
         <button id="btnSaveExportClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-body" style="gap:9px;">
+        <!-- Active when editing an existing photo launched from Project/Calendar Photo Preview (Option 1.A) -->
+        <div id="saveEditReturnBox" class="sheet-section hidden" style="border-color:#38bdf8;background:rgba(2,132,199,0.16);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;">✏️ 正在編輯預覽中的既有照片</span>
+            <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;">改為一般儲存</button>
+          </div>
+          <div class="save-type-toggle">
+            <button type="button" id="btnEditModeOverwrite" class="save-type-btn active-prog">✅ 覆蓋更新原照片（預設）</button>
+            <button type="button" id="btnEditModeAppend" class="save-type-btn">➕ 保留原圖，另存新照片</button>
+          </div>
+        </div>
+
         <div class="sheet-section">
           <div class="sheet-row">
             <div style="flex:1;min-width:160px;">
@@ -2027,7 +2037,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.2';
+      const APP_VERSION = 'v3.3';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
@@ -2041,6 +2051,7 @@
       const UNIFIED_KEY = 'MASTER_DATABASE';
       const DB_SYNC_CHANNEL = 'unified_eng_db_sync_v3';
       const DB_PING_KEY = 'unified_eng_db_ping_v3';
+      const LOCAL_DRAFT_KEY = 'unified_eng_live_draft_v3';
       const CANVAS_BRIDGE_KEY = 'cad_canvas_bridge_context_v2';
       const PROJECT_CALENDAR_ONLINE_URL = 'https://lan-jason.github.io/Project-Management/';
 
@@ -2109,6 +2120,11 @@
         btnCadLibUploadLocal: document.getElementById('btnCadLibUploadLocal'),
         // Save / Export Modal
         saveExportModal: document.getElementById('saveExportModal'),
+        saveEditReturnBox: document.getElementById('saveEditReturnBox'),
+        saveEditReturnLabel: document.getElementById('saveEditReturnLabel'),
+        btnCancelEditReturn: document.getElementById('btnCancelEditReturn'),
+        btnEditModeOverwrite: document.getElementById('btnEditModeOverwrite'),
+        btnEditModeAppend: document.getElementById('btnEditModeAppend'),
         btnSaveExportClose: document.getElementById('btnSaveExportClose'),
         saveProjSelect: document.getElementById('saveProjSelect'),
         btnSaveNewProj: document.getElementById('btnSaveNewProj'),
@@ -2154,8 +2170,6 @@
         btnAnnDelete: document.getElementById('btnAnnDelete'),
         layerContextBar: document.getElementById('layerContextBar'),
         btnLayerRecrop: document.getElementById('btnLayerRecrop'),
-        btnLayerUp: document.getElementById('btnLayerUp'),
-        btnLayerDown: document.getElementById('btnLayerDown'),
         btnLayerDelete: document.getElementById('btnLayerDelete'),
         // Crop modal
         cropModal: document.getElementById('cropModal'),
@@ -2233,6 +2247,7 @@
           tagManageOpen: false,
           floorManageOpen: false
         },
+        editReturn: null, // { mode: 'edit_record_photo'|'edit_draft_photo', projectId, recId, stage, photoIndex, summary, saveMode: 'overwrite'|'append' }
         viewport: {
           scale: 1,
           offsetX: 0,
@@ -3554,24 +3569,6 @@
       el.btnSizePlus.addEventListener('click', () => adjustSize(1));
 
       /* ==================== L. Layer & Annotation Context Actions ==================== */
-      el.btnLayerUp.addEventListener('click', () => {
-        const idx = state.layers.findIndex(l => l.id === state.selectedLayerId);
-        if (idx >= 0 && idx < state.layers.length - 1) {
-          [state.layers[idx], state.layers[idx + 1]] = [state.layers[idx + 1], state.layers[idx]];
-          pushHistory();
-          renderMainCanvas();
-        }
-      });
-
-      el.btnLayerDown.addEventListener('click', () => {
-        const idx = state.layers.findIndex(l => l.id === state.selectedLayerId);
-        if (idx > 0) {
-          [state.layers[idx], state.layers[idx - 1]] = [state.layers[idx - 1], state.layers[idx]];
-          pushHistory();
-          renderMainCanvas();
-        }
-      });
-
       el.btnLayerDelete.addEventListener('click', () => {
         if (!state.selectedLayerId) return;
         state.layers = state.layers.filter(l => l.id !== state.selectedLayerId);
@@ -3823,6 +3820,7 @@
       el.mainPhotoFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        state.editReturn = null;
         const url = URL.createObjectURL(file);
         loadBaseImageSource(url, file.name, {
           baseKind: 'photo',
@@ -3959,6 +3957,7 @@
             </div>
           `;
           card.addEventListener('click', async () => {
+            state.editReturn = null;
             await loadBaseImageSource(it.dataUrl, `[${it.floor}] ${it.name}`, {
               baseKind: 'cad',
               projectId: proj ? proj.id : '',
@@ -4028,6 +4027,7 @@
       el.cadFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        state.editReturn = null;
         const url = URL.createObjectURL(file);
         const floor = (el.cadLibUploadFloor.value || '').trim().toUpperCase() || '1F';
         const tags = parseTagList(el.cadLibUploadTags.value);
@@ -4839,6 +4839,28 @@
         const db = state.sharedDbCache || createDefaultMasterPayload();
         const projects = db.projects || [];
 
+        // Option 1.A: Edit-Return Banner (Overwrite Original vs Keep Original & Append New)
+        if (el.saveEditReturnBox) {
+          const er = state.editReturn;
+          el.saveEditReturnBox.classList.toggle('hidden', !er);
+          if (er) {
+            const isOverwrite = er.saveMode !== 'append';
+            const stageTxt = er.stage === 'after' ? '改善後' : '原照片';
+            if (el.saveEditReturnLabel) {
+              el.saveEditReturnLabel.textContent = er.mode === 'edit_draft_photo'
+                ? `✏️ 正在編輯草稿中的第 ${er.photoIndex + 1} 張${stageTxt}`
+                : `✏️ 正在編輯「${er.summary || '既有紀錄'}」第 ${er.photoIndex + 1} 張${stageTxt}`;
+            }
+            if (el.btnEditModeOverwrite) el.btnEditModeOverwrite.className = `save-type-btn ${isOverwrite ? 'active-prog' : ''}`;
+            if (el.btnEditModeAppend) el.btnEditModeAppend.className = `save-type-btn ${!isOverwrite ? 'active-prog' : ''}`;
+            if (el.btnSaveStayCanvas) el.btnSaveStayCanvas.textContent = isOverwrite ? '💾 覆蓋存回並繼續畫' : '💾 另存新照並繼續畫';
+            if (el.btnSaveGoCalendar) el.btnSaveGoCalendar.textContent = isOverwrite ? '✅ 覆蓋存回並看日曆' : '📅 另存新照並看日曆';
+          } else {
+            if (el.btnSaveStayCanvas) el.btnSaveStayCanvas.textContent = '💾 存入並繼續畫';
+            if (el.btnSaveGoCalendar) el.btnSaveGoCalendar.textContent = '📅 存入並看日曆';
+          }
+        }
+
         // Project dropdown
         el.saveProjSelect.innerHTML = '';
         if (projects.length === 0) {
@@ -5133,6 +5155,68 @@
             source: 'cad'
           };
 
+          const er = state.editReturn;
+
+          // Case 1: Editing a photo from Project/Calendar Draft Modal (Option 1.A: Overwrite or Append)
+          if (er && er.mode === 'edit_draft_photo' && payload.draft) {
+            const arrKey = er.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
+            if (!Array.isArray(payload.draft[arrKey])) payload.draft[arrKey] = [];
+            if (er.saveMode !== 'append' && payload.draft[arrKey][er.photoIndex] !== undefined) {
+              const prev = payload.draft[arrKey][er.photoIndex];
+              if (prev && typeof prev === 'object' && prev.id) photoObj.id = prev.id;
+              payload.draft[arrKey][er.photoIndex] = photoObj;
+            } else {
+              payload.draft[arrKey].push(photoObj);
+            }
+            payload.recordModalOpen = true;
+            payload.currentProjectId = proj.id;
+            payload.selectedDate = date;
+            try {
+              localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({
+                currentProjectId: payload.currentProjectId,
+                selectedDate: payload.selectedDate,
+                dateScope: payload.dateScope,
+                activeCategory: payload.activeCategory,
+                floorFilter: payload.floorFilter,
+                tagFilter: payload.tagFilter,
+                calendarCollapsed: Boolean(payload.calendarCollapsed),
+                recordModalOpen: true,
+                phraseGroups: payload.phraseGroups,
+                activePhraseGroupId: payload.activePhraseGroupId,
+                customTags: payload.customTags,
+                customFloors: payload.customFloors,
+                draft: payload.draft
+              }));
+            } catch (_) {}
+            savedMeta = { projectId: proj.id, projectName: proj.name, recordId: payload.draft.editingRecordId || '__NEW__', actionLabel: er.saveMode !== 'append' ? '覆蓋存回草稿原圖' : '追加存入草稿新照' };
+            return;
+          }
+
+          // Case 2: Editing a photo from an existing Record Card (Option 1.A: Overwrite or Append)
+          if (er && er.mode === 'edit_record_photo') {
+            const editRec = proj.records.find(r => r.id === er.recId);
+            if (editRec) {
+              const arrKey = er.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
+              if (!Array.isArray(editRec[arrKey])) editRec[arrKey] = [];
+              if (er.saveMode !== 'append' && editRec[arrKey][er.photoIndex] !== undefined) {
+                const prev = editRec[arrKey][er.photoIndex];
+                if (prev && typeof prev === 'object' && prev.id) photoObj.id = prev.id;
+                editRec[arrKey][er.photoIndex] = photoObj;
+              } else {
+                editRec[arrKey].push(photoObj);
+              }
+              const mergedFloors = Array.from(new Set([...parseFloorTokens(editRec.floor), ...parseFloorTokens(floor)]));
+              if (mergedFloors.length > 0) editRec.floor = mergedFloors.join('、');
+              if (noteText) {
+                editRec.note = editRec.note ? `${editRec.note}\n${noteText}` : noteText;
+              }
+              payload.currentProjectId = proj.id;
+              payload.selectedDate = editRec.date || date;
+              savedMeta = { projectId: proj.id, projectName: proj.name, recordId: editRec.id, actionLabel: er.saveMode !== 'append' ? '覆蓋更新原照片' : '保留原圖並新增照片' };
+              return;
+            }
+          }
+
           let targetRec = targetRecId !== '__NEW__'
             ? proj.records.find(r => r.id === targetRecId)
             : null;
@@ -5194,7 +5278,8 @@
         if (goToCalendar) {
           window.location.href = getProjectCalendarUrl();
         } else {
-          showToast(`✔ 已存入「${savedMeta?.projectName || '專案'}」(${floor})，可繼續編輯`, 2000);
+          const actMsg = savedMeta?.actionLabel ? `（${savedMeta.actionLabel}）` : '';
+          showToast(`✔ 已存回「${savedMeta?.projectName || '專案'}」${floor}${actMsg}`, 2000);
         }
       }
 
@@ -5250,6 +5335,22 @@
 
       // Unified Save / Export Button & Sheet Events
       el.btnExport.addEventListener('click', openSaveExportModal);
+      el.btnEditModeOverwrite.addEventListener('click', () => {
+        if (state.editReturn) {
+          state.editReturn.saveMode = 'overwrite';
+          renderSaveExportSheet();
+        }
+      });
+      el.btnEditModeAppend.addEventListener('click', () => {
+        if (state.editReturn) {
+          state.editReturn.saveMode = 'append';
+          renderSaveExportSheet();
+        }
+      });
+      el.btnCancelEditReturn.addEventListener('click', () => {
+        state.editReturn = null;
+        renderSaveExportSheet();
+      });
       el.btnSaveExportClose.addEventListener('click', () => el.saveExportModal.classList.add('hidden'));
       el.saveExportModal.addEventListener('click', (e) => {
         if (e.target === el.saveExportModal) el.saveExportModal.classList.add('hidden');
@@ -5460,6 +5561,22 @@
       }
 
       /* ==================== S. Startup Initialization & Bridge Auto-Load ==================== */
+      async function readBridgeTempImage() {
+        try {
+          const db = await openSharedDB();
+          const rec = await new Promise((resolve, reject) => {
+            const tx = db.transaction(UNIFIED_STORE, 'readonly');
+            const req = tx.objectStore(UNIFIED_STORE).get('BRIDGE_TEMP_IMAGE');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return rec ? rec.payload : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
       async function checkBridgeAndAutoLoadCad() {
         loadLastSaveCtx();
         const db = await readSharedMasterDB();
@@ -5470,9 +5587,92 @@
           if (!ctxObj || !ctxObj.timestamp || Date.now() - ctxObj.timestamp > 5 * 60 * 1000) return;
           if (ctxObj.projectId) state.sharedCtx.projectId = ctxObj.projectId;
           if (ctxObj.date) state.sharedCtx.date = ctxObj.date;
+          if (ctxObj.recordType) state.sharedCtx.recordType = ctxObj.recordType;
+          if (ctxObj.trade) state.sharedCtx.trade = ctxObj.trade;
           if (ctxObj.floor) state.sharedCtx.floor = String(ctxObj.floor).toUpperCase();
           if (Array.isArray(ctxObj.tags)) state.sharedCtx.tags = [...ctxObj.tags];
 
+          // 1. Edit existing record photo from Photo Preview Lightbox (Option 1.A)
+          if (ctxObj.mode === 'edit_record_photo' && ctxObj.projectId && ctxObj.recId) {
+            const proj = (db.projects || []).find(p => p.id === ctxObj.projectId);
+            const rec = proj && Array.isArray(proj.records) ? proj.records.find(r => r.id === ctxObj.recId) : null;
+            const arrKey = ctxObj.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
+            const rawPhoto = rec && Array.isArray(rec[arrKey]) ? rec[arrKey][ctxObj.photoIndex] : null;
+            const photoUrl = typeof rawPhoto === 'string' ? rawPhoto : (rawPhoto && (rawPhoto.url || rawPhoto.dataUrl));
+            if (photoUrl) {
+              state.sharedCtx.targetRecordId = rec.id;
+              state.editReturn = {
+                mode: 'edit_record_photo',
+                projectId: proj.id,
+                recId: rec.id,
+                stage: ctxObj.stage || 'before',
+                photoIndex: ctxObj.photoIndex || 0,
+                summary: ctxObj.summary || rec.summary || rec.issueCode || '既有紀錄',
+                saveMode: 'overwrite'
+              };
+              await loadBaseImageSource(photoUrl, `編輯：${ctxObj.summary || '預覽照片'} (#${(ctxObj.photoIndex || 0) + 1})`, {
+                baseKind: 'photo',
+                projectId: proj.id,
+                floorplanId: '',
+                floorplanName: '',
+                floor: ctxObj.floor || '',
+                tags: Array.isArray(ctxObj.tags) ? ctxObj.tags : []
+              });
+              showToast('🎨 已載入預覽照片，編輯完點「儲存／匯出」即可覆蓋存回或另存新照！', 2600);
+            }
+            localStorage.removeItem(CANVAS_BRIDGE_KEY);
+            return;
+          }
+
+          // 2. Edit draft photo from Record Dialog Photo Preview (Option 1.A)
+          if (ctxObj.mode === 'edit_draft_photo' && db.draft) {
+            const arrKey = ctxObj.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
+            const rawPhoto = Array.isArray(db.draft[arrKey]) ? db.draft[arrKey][ctxObj.photoIndex] : null;
+            const photoUrl = typeof rawPhoto === 'string' ? rawPhoto : (rawPhoto && (rawPhoto.url || rawPhoto.dataUrl));
+            if (photoUrl) {
+              state.editReturn = {
+                mode: 'edit_draft_photo',
+                projectId: ctxObj.projectId || db.currentProjectId || '',
+                recId: '',
+                stage: ctxObj.stage || 'before',
+                photoIndex: ctxObj.photoIndex || 0,
+                summary: ctxObj.summary || '草稿相片',
+                saveMode: 'overwrite'
+              };
+              await loadBaseImageSource(photoUrl, `編輯草稿相片 (#${(ctxObj.photoIndex || 0) + 1})`, {
+                baseKind: 'photo',
+                projectId: ctxObj.projectId || db.currentProjectId || '',
+                floorplanId: '',
+                floorplanName: '',
+                floor: ctxObj.floor || '',
+                tags: Array.isArray(ctxObj.tags) ? ctxObj.tags : []
+              });
+              showToast('🎨 已載入草稿相片，編輯完點「儲存／匯出」即可存回原草稿！', 2600);
+            }
+            localStorage.removeItem(CANVAS_BRIDGE_KEY);
+            return;
+          }
+
+          // 3. Load unsaved temp CAD floorplan preview as CAD base (Option 2.A: keeps CAD library clean)
+          if (ctxObj.mode === 'use_temp_cad_base') {
+            const tempCad = await readBridgeTempImage();
+            if (tempCad && tempCad.dataUrl) {
+              state.editReturn = null;
+              await loadBaseImageSource(tempCad.dataUrl, `[${tempCad.floor || '1F'}] ${tempCad.name || 'CAD 底圖'}`, {
+                baseKind: 'cad',
+                projectId: ctxObj.projectId || '',
+                floorplanId: '',
+                floorplanName: tempCad.name || 'CAD 底圖',
+                floor: tempCad.floor || '1F',
+                tags: Array.isArray(tempCad.tags) ? tempCad.tags : []
+              });
+              showToast(`✔ 已載入「${tempCad.floor || '1F'}」CAD 底圖供疊圖標註`, 1800);
+            }
+            localStorage.removeItem(CANVAS_BRIDGE_KEY);
+            return;
+          }
+
+          // 4. Load saved CAD Floorplan as CAD base (Option 2.A: saves annotated result to progress/issue record)
           if (ctxObj.autoLoadCad && ctxObj.projectId && ctxObj.floorplanId) {
             const proj = (db.projects || []).find(p => p.id === ctxObj.projectId);
             const fp = proj && Array.isArray(proj.floorplans)
@@ -5482,6 +5682,7 @@
               ? (fp.images.find(im => im.id === ctxObj.imageId) || fp.images[0])
               : null;
             if (targetImg && targetImg.dataUrl) {
+              state.editReturn = null;
               await loadBaseImageSource(targetImg.dataUrl, `[${fp.floor}] ${targetImg.name || fp.name}`, {
                 baseKind: 'cad',
                 projectId: proj.id,
