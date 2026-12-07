@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.3</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.4</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -117,7 +117,7 @@
 
     .top-actions-primary {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
     }
@@ -378,6 +378,9 @@
       align-items: center;
       gap: 4px;
       padding: 5px;
+      max-height: calc(100% - 20px);
+      overflow-y: auto;
+      scrollbar-width: none;
       border-radius: 14px;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
@@ -385,10 +388,12 @@
       border: 1px solid rgba(51, 65, 85, 0.85);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
     }
+    .zoom-controls::-webkit-scrollbar { display: none; }
 
     .zoom-btn {
       width: 44px;
       height: 40px;
+      flex-shrink: 0;
       border-radius: 10px;
       background: #1e293b;
       border: 1px solid #475569;
@@ -413,12 +418,42 @@
       border-color: rgba(56, 189, 248, 0.4);
     }
 
+    .zoom-view-btn {
+      flex-direction: column;
+      gap: 1px;
+      height: 36px;
+      padding: 2px;
+      font-size: 10px;
+      line-height: 1.05;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+
+    .zoom-view-btn .zv-ico {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .zoom-view-btn .zv-lbl {
+      font-size: 9.5px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .zoom-view-btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
     .zoom-percent {
       font-size: 11px;
       font-weight: 700;
       color: #e2e8f0;
       padding: 2px 4px;
       min-width: 44px;
+      flex-shrink: 0;
       text-align: center;
     }
 
@@ -504,12 +539,15 @@
       transform: translate(-50%, -50%);
       z-index: 40;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.88);
+      max-width: calc(100% - 24px);
+      text-align: center;
+      line-height: 1.4;
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.65);
       color: #f8fafc;
       padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 14px;
+      border-radius: 16px;
+      font-size: 13px;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       opacity: 0;
@@ -566,7 +604,7 @@
       align-items: center;
       gap: 4px;
       overflow-x: auto;
-      padding-bottom: 1px;
+      padding: 2px 1px;
       scrollbar-width: none;
     }
 
@@ -661,10 +699,13 @@
     }
 
     .swatch-group {
+      flex: 1 1 auto;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      padding: 2px 1px;
     }
 
     .swatch {
@@ -731,6 +772,11 @@
       overflow: hidden;
     }
 
+    .mode-tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .mode-tab .icon {
       width: 14px;
       height: 14px;
@@ -790,8 +836,9 @@
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      height: 36px;
-      padding: 3px calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
+      min-height: 36px;
+      height: auto;
+      padding: calc(3px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 3px calc(8px + env(safe-area-inset-left));
       gap: 6px;
     }
     body.is-landscape .top-actions-primary {
@@ -859,7 +906,7 @@
       flex-direction: column;
       justify-content: flex-start;
       gap: 5px;
-      width: calc(58px + env(safe-area-inset-left));
+      width: calc(66px + env(safe-area-inset-left));
       padding: 6px 5px 6px calc(5px + env(safe-area-inset-left));
       background: var(--bg-dark);
       border-right: 1px solid var(--border);
@@ -898,8 +945,9 @@
     body.is-landscape .draw-subbar::-webkit-scrollbar { display: none; }
     body.is-landscape .tool-row {
       flex-direction: column;
+      flex-shrink: 0;
       overflow: visible;
-      padding-bottom: 0;
+      padding: 0;
       gap: 5px;
     }
     body.is-landscape .tool-btn {
@@ -941,6 +989,7 @@
     }
     body.is-landscape .style-row {
       flex-direction: column;
+      flex-shrink: 0;
       align-items: stretch;
       gap: 8px;
       padding-top: 7px;
@@ -993,6 +1042,7 @@
     }
     body.is-landscape #layerContextBar .ctx-btn {
       width: 100%;
+      flex-shrink: 0;
       padding: 9px 4px;
       font-size: 11px;
       border-radius: 8px;
@@ -1008,18 +1058,22 @@
     body.is-landscape .zoom-controls {
       top: 6px;
       right: 6px;
-      gap: 4px;
+      gap: 3px;
       padding: 4px;
+      max-height: calc(100% - 12px);
     }
     body.is-landscape .zoom-btn {
       width: 40px;
-      height: 36px;
-      font-size: 20px;
+      height: 34px;
+      font-size: 19px;
       border-radius: 9px;
     }
     body.is-landscape .zoom-fit-btn {
-      height: 30px;
+      height: 28px;
       font-size: 11px;
+    }
+    body.is-landscape .zoom-view-btn {
+      height: 34px;
     }
     body.is-landscape .zoom-percent {
       font-size: 10px;
@@ -1085,6 +1139,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-panel-2);
@@ -1095,6 +1151,11 @@
       font-weight: 700;
       color: #f8fafc;
       margin: 0;
+      min-width: 0;
+    }
+
+    .modal-header button {
+      flex-shrink: 0;
     }
 
     .modal-body {
@@ -1108,11 +1169,13 @@
     }
 
     .modal-footer {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 8px;
-      padding: 11px 16px;
+      padding: 11px 16px calc(11px + env(safe-area-inset-bottom)) 16px;
       border-top: 1px solid var(--border);
       background: var(--bg-panel-2);
     }
@@ -1175,6 +1238,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 6px 10px;
       background: #0f172a;
@@ -1401,6 +1465,9 @@
         border-radius: 18px 18px 0 0;
         border-bottom: none;
       }
+      .sheet-backdrop .modal-body {
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      }
     }
 
     .sheet-section {
@@ -1411,16 +1478,19 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+      min-width: 0;
     }
 
     .sheet-label {
       font-size: 11.5px;
       font-weight: 700;
       color: #94a3b8;
+      min-width: 0;
     }
 
     .sheet-input, .sheet-select {
       width: 100%;
+      min-width: 0;
       background: #020617;
       border: 1px solid #334155;
       color: #f8fafc;
@@ -1435,12 +1505,119 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .sheet-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .sheet-inline-row .sheet-input,
+    .sheet-inline-row .sheet-select {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+
+    .sheet-inline-row button {
+      flex-shrink: 0;
+    }
+
+    .sheet-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: nowrap;
+      font-size: 12.5px;
+      color: #e0f2fe;
+      cursor: pointer;
+      padding-top: 2px;
+      line-height: 1.4;
+    }
+
+    .sheet-check-row input[type="checkbox"] {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .sheet-check-row span {
+      flex: 1 1 0;
+      min-width: 0;
     }
 
     .sheet-grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .sheet-grid-2 > * {
+      min-width: 0;
+    }
+
+    .sheet-grid-2 .sheet-input,
+    .sheet-grid-2 .sheet-select {
+      min-width: 0;
+      width: 100%;
+    }
+
+    @media (max-width: 400px) {
+      .sheet-grid-2.stack-xs {
+        grid-template-columns: 1fr;
+      }
+      .sheet-grid-2 button {
+        white-space: normal;
+        line-height: 1.25;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-height: 500px) {
+      .modal-backdrop,
+      .sheet-backdrop {
+        align-items: center;
+        padding: 6px;
+      }
+      .modal-card,
+      .modal-card.wide,
+      .sheet-backdrop .modal-card {
+        max-height: 96dvh;
+        height: auto;
+        border-radius: var(--radius-md);
+        border-bottom: 1px solid var(--border);
+      }
+      #cropModal .modal-card.wide {
+        height: 94dvh;
+      }
+      .crop-stage {
+        min-height: 120px;
+      }
+      .export-preview-wrap {
+        min-height: 100px;
+      }
+      .text-input {
+        min-height: 52px;
+      }
+      .phrase-panel {
+        max-height: 130px;
+      }
+      .modal-header {
+        padding: 7px 12px;
+      }
+      .modal-body {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .modal-footer {
+        padding: 6px 12px calc(6px + env(safe-area-inset-bottom)) 12px;
+      }
+      .cad-lib-grid {
+        max-height: 44dvh;
+      }
     }
 
     .chip-pill {
@@ -1524,7 +1701,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
       gap: 8px;
-      max-height: 36dvh;
+      max-height: 56dvh;
       overflow-y: auto;
       padding: 2px;
     }
@@ -1591,15 +1768,19 @@
 
     .save-type-toggle {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
     }
 
     .save-type-btn {
-      padding: 7px 10px;
+      padding: 7px 8px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
+      line-height: 1.25;
+      white-space: normal;
+      text-align: center;
+      min-width: 0;
       background: #1e293b;
       border: 1.5px solid #475569;
       color: #cbd5e1;
@@ -1623,11 +1804,7 @@
     <!-- ==================== Top Bar ==================== -->
     <header class="top-bar">
       <div class="top-actions-primary">
-        <button id="btnImportMainPhoto" class="top-tab top-tab-photo" title="匯入現場照片作為畫布主畫面">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          <span>匯入照片</span>
-        </button>
-        <button id="btnImportCadBase" class="top-tab top-tab-cad" title="從共用 CAD 圖庫依樓層/標籤選取，或本機匯入 CAD 底圖">
+        <button id="btnImportCadBase" class="top-tab top-tab-cad" title="從「樓層 CAD 底圖區」依樓層／標籤快速載入平面圖">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>匯入 CAD</span>
         </button>
@@ -1641,13 +1818,12 @@
           <span>儲存匯出</span>
         </button>
         <input id="mainPhotoFileInput" type="file" accept="image/*" class="hidden" />
-        <input id="cadFileInput" type="file" accept="image/*" class="hidden" />
         <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
       </div>
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.3</span>
+          <span class="version-badge" title="程式版本">v3.4</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -1681,14 +1857,18 @@
         </button>
 
         <!-- Mode Indicator Badge -->
-        <div id="modeBadge" class="mode-badge">底圖檢視：拖曳平移、滾輪或雙指縮放</div>
+        <div id="modeBadge" class="mode-badge">平移檢視：拖曳平移、滾輪或雙指縮放</div>
 
-        <!-- Zoom Controls -->
+        <!-- Zoom & Pan Controls -->
         <div class="zoom-controls">
           <button id="btnZoomIn" class="zoom-btn" title="放大">+</button>
           <div id="zoomPercent" class="zoom-percent">100%</div>
           <button id="btnZoomOut" class="zoom-btn" title="縮小">−</button>
           <button id="btnZoomFit" class="zoom-btn zoom-fit-btn" title="適合畫面">適合</button>
+          <button id="btnViewMode" class="zoom-btn zoom-fit-btn zoom-view-btn active" title="平移／檢視模式（拖曳平移、雙指縮放）">
+            <span class="zv-ico">✋</span>
+            <span class="zv-lbl">平移</span>
+          </button>
         </div>
 
         <!-- Floating Numeric / Angle Toast -->
@@ -1749,12 +1929,12 @@
 
         <!-- 4 Main Mode Tabs -->
         <nav class="mode-tabs" id="modeTabs">
-          <button class="mode-tab active" data-mode="view">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
-            <span>底圖檢視</span>
-          </button>
-          <button class="mode-tab" data-mode="importPhoto">
+          <button class="mode-tab" data-mode="loadPhoto" title="從照片圖庫載入照片作為畫布主畫面">
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>載入照片</span>
+          </button>
+          <button class="mode-tab" data-mode="importPhoto" title="選取照片裁切後疊加於目前底圖上">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/><circle cx="8" cy="8.5" r="1.2"/><polyline points="16 12 12.5 9 6 15"/></svg>
             <span>疊加照片</span>
           </button>
           <button class="mode-tab" data-mode="layer">
@@ -1855,18 +2035,18 @@
     </div>
   </div>
 
-  <!-- ==================== Shared CAD Library Bottom Sheet (4.A + Pure CAD Library) ==================== -->
+  <!-- ==================== Shared CAD Library Bottom Sheet (Option 2.B: Pure Floorplan Library) ==================== -->
   <div id="cadLibraryModal" class="modal-backdrop sheet-backdrop hidden">
     <div class="modal-card wide">
       <div class="modal-header">
-        <h3 class="modal-title">🗺️ 匯入 CAD 底圖（共用樓層 CAD 圖庫 ／ 本機載入）</h3>
+        <h3 class="modal-title">🗺️ 匯入 CAD 平面圖（樓層 CAD 底圖區）</h3>
         <button id="btnCadLibClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-body" style="gap:10px;">
         <div class="sheet-section">
-          <div class="sheet-row">
-            <select id="cadLibProjectSelect" class="sheet-select" style="flex:1;"></select>
-            <button type="button" id="btnCadLibNewProject" class="btn-secondary" style="padding:6px 10px;font-size:12px;">＋新專案</button>
+          <div class="sheet-inline-row">
+            <select id="cadLibProjectSelect" class="sheet-select"></select>
+            <button type="button" id="btnCadLibGoManager" class="btn-secondary" style="padding:6px 10px;font-size:12px;" title="前往專案／日曆系統的「樓層 CAD 底圖區」管理平面圖">🗺️ 管理底圖區</button>
           </div>
           <div class="sheet-row">
             <span class="sheet-label">樓層：</span>
@@ -1876,23 +2056,8 @@
             <span class="sheet-label" style="color:#c4b5fd;">標籤：</span>
             <div id="cadLibTagChips" class="sheet-row" style="flex:1;"></div>
           </div>
-          <input type="text" id="cadLibSearchInput" class="sheet-input" placeholder="搜尋 CAD 圖名、樓層或標籤..." />
+          <input type="text" id="cadLibSearchInput" class="sheet-input" placeholder="搜尋平面圖名稱、樓層或標籤..." />
           <div id="cadLibGrid" class="cad-lib-grid"></div>
-        </div>
-
-        <div class="sheet-section">
-          <div class="sheet-label" style="color:#7dd3fc;">📁 或從手機／電腦匯入新 CAD 圖檔作為底圖</div>
-          <div class="sheet-row">
-            <input type="text" id="cadLibUploadFloor" class="sheet-input" style="width:92px;" placeholder="樓層 1F" value="1F" />
-            <input type="text" id="cadLibUploadTags" class="sheet-input" style="flex:1;min-width:120px;" placeholder="貼上標籤（逗號或空白分隔，例如：燈具配置, 新版）" />
-          </div>
-          <label class="sheet-row" style="font-size:12px;color:#e2e8f0;cursor:pointer;">
-            <input type="checkbox" id="chkCadLibSaveToShared" checked />
-            <span>同步存入所選專案的「專門樓層 CAD 圖庫」（2400px 高清，專案日曆亦可調用）</span>
-          </label>
-          <button type="button" id="btnCadLibUploadLocal" class="btn-cad" style="width:100%;justify-content:center;padding:9px;">
-            📂 選擇本機 CAD 影像檔載入為底圖
-          </button>
         </div>
       </div>
     </div>
@@ -1909,8 +2074,8 @@
         <!-- Active when editing an existing photo launched from Project/Calendar Photo Preview (Option 1.A) -->
         <div id="saveEditReturnBox" class="sheet-section hidden" style="border-color:#38bdf8;background:rgba(2,132,199,0.16);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;">✏️ 正在編輯預覽中的既有照片</span>
-            <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;">改為一般儲存</button>
+            <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;min-width:0;flex:1;">✏️ 正在編輯預覽中的既有照片</span>
+            <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;flex-shrink:0;">改為一般儲存</button>
           </div>
           <div class="save-type-toggle">
             <button type="button" id="btnEditModeOverwrite" class="save-type-btn active-prog">✅ 覆蓋更新原照片（預設）</button>
@@ -1919,12 +2084,12 @@
         </div>
 
         <div class="sheet-section">
-          <div class="sheet-row">
-            <div style="flex:1;min-width:160px;">
-              <div class="sheet-label" style="margin-bottom:4px;">目標工程專案（共用資料庫）</div>
-              <select id="saveProjSelect" class="sheet-select"></select>
+          <div>
+            <div class="sheet-label" style="margin-bottom:4px;">目標工程專案（共用資料庫）</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select id="saveProjSelect" class="sheet-select" style="flex:1;min-width:0;"></select>
+              <button type="button" id="btnSaveNewProj" class="btn-secondary" style="padding:7px 10px;flex-shrink:0;">＋新專案</button>
             </div>
-            <button type="button" id="btnSaveNewProj" class="btn-secondary" style="margin-top:16px;padding:7px 10px;">＋新專案</button>
           </div>
 
           <div class="save-type-toggle">
@@ -1932,7 +2097,7 @@
             <button type="button" id="btnSaveTypeIssue" class="save-type-btn">🔴 問題／缺失紀錄</button>
           </div>
 
-          <div class="sheet-grid-2">
+          <div class="sheet-grid-2 stack-xs">
             <div>
               <div class="sheet-label" style="margin-bottom:3px;">紀錄日期</div>
               <input type="date" id="saveDateInput" class="sheet-input" />
@@ -1957,24 +2122,24 @@
 
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-              <div class="sheet-label">樓層（單指點選或自訂新增，與專案日曆共用）</div>
-              <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;">⚙️ 管理樓層</button>
+              <div class="sheet-label" style="flex:1;min-width:0;">樓層（單指點選或自訂新增，與專案日曆共用）</div>
+              <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理樓層</button>
             </div>
             <div id="saveFloorChips" class="sheet-row" style="margin-bottom:6px;"></div>
-            <div class="sheet-row">
-              <input type="text" id="saveFloorInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
+            <div class="sheet-inline-row">
+              <input type="text" id="saveFloorInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
               <button type="button" id="btnSaveAddFloor" class="btn-secondary" style="padding:5px 10px;">＋新增樓層</button>
             </div>
           </div>
 
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-              <div class="sheet-label" style="color:#c4b5fd;">自定義標籤（可多選，與專案日曆共用）</div>
-              <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;">⚙️ 管理標籤</button>
+              <div class="sheet-label" style="color:#c4b5fd;flex:1;min-width:0;">自定義標籤（可多選，與專案日曆共用）</div>
+              <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理標籤</button>
             </div>
             <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
-            <div class="sheet-row">
-              <input type="text" id="saveNewTagInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
+            <div class="sheet-inline-row">
+              <input type="text" id="saveNewTagInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
               <button type="button" id="btnSaveAddTag" class="btn-secondary" style="padding:5px 10px;">＋新增標籤</button>
             </div>
           </div>
@@ -1989,7 +2154,7 @@
             <input type="text" id="saveNoteInput" class="sheet-input" placeholder="例如：4F 基礎燈具定位確認..." />
           </div>
 
-          <label class="sheet-row" style="font-size:12.5px;color:#e0f2fe;cursor:pointer;padding-top:2px;">
+          <label class="sheet-check-row">
             <input type="checkbox" id="chkStampMetaWatermark" />
             <span>同時壓印「樓層／標籤」浮水印於照片右下角（預設不壓印，維持畫面乾淨）</span>
           </label>
@@ -2037,7 +2202,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.3';
+      const APP_VERSION = 'v3.4';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
@@ -2098,10 +2263,8 @@
         canvasStage: document.getElementById('canvasStage'),
         mainCanvas: document.getElementById('mainCanvas'),
         bottomBar: document.querySelector('.bottom-bar'),
-        btnImportMainPhoto: document.getElementById('btnImportMainPhoto'),
         btnImportCadBase: document.getElementById('btnImportCadBase'),
         mainPhotoFileInput: document.getElementById('mainPhotoFileInput'),
-        cadFileInput: document.getElementById('cadFileInput'),
         photoFileInput: document.getElementById('photoFileInput'),
         cadFileName: document.getElementById('cadFileName'),
         gpsWarnPill: document.getElementById('gpsWarnPill'),
@@ -2109,15 +2272,11 @@
         cadLibraryModal: document.getElementById('cadLibraryModal'),
         btnCadLibClose: document.getElementById('btnCadLibClose'),
         cadLibProjectSelect: document.getElementById('cadLibProjectSelect'),
-        btnCadLibNewProject: document.getElementById('btnCadLibNewProject'),
+        btnCadLibGoManager: document.getElementById('btnCadLibGoManager'),
         cadLibFloorChips: document.getElementById('cadLibFloorChips'),
         cadLibTagChips: document.getElementById('cadLibTagChips'),
         cadLibSearchInput: document.getElementById('cadLibSearchInput'),
         cadLibGrid: document.getElementById('cadLibGrid'),
-        cadLibUploadFloor: document.getElementById('cadLibUploadFloor'),
-        cadLibUploadTags: document.getElementById('cadLibUploadTags'),
-        chkCadLibSaveToShared: document.getElementById('chkCadLibSaveToShared'),
-        btnCadLibUploadLocal: document.getElementById('btnCadLibUploadLocal'),
         // Save / Export Modal
         saveExportModal: document.getElementById('saveExportModal'),
         saveEditReturnBox: document.getElementById('saveEditReturnBox'),
@@ -2155,6 +2314,7 @@
         btnZoomIn: document.getElementById('btnZoomIn'),
         btnZoomOut: document.getElementById('btnZoomOut'),
         btnZoomFit: document.getElementById('btnZoomFit'),
+        btnViewMode: document.getElementById('btnViewMode'),
         zoomPercent: document.getElementById('zoomPercent'),
         floatingToast: document.getElementById('floatingToast'),
         drawSubbar: document.getElementById('drawSubbar'),
@@ -3401,6 +3561,11 @@
 
       /* ==================== K. Mode & Tool Switching ==================== */
       function setMode(mode) {
+        if (mode === 'loadPhoto') {
+          el.mainPhotoFileInput.value = '';
+          el.mainPhotoFileInput.click();
+          return;
+        }
         if (mode === 'importPhoto') {
           el.photoFileInput.value = '';
           el.photoFileInput.click();
@@ -3410,6 +3575,9 @@
         el.modeTabs.querySelectorAll('.mode-tab').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.mode === mode);
         });
+        if (el.btnViewMode) {
+          el.btnViewMode.classList.toggle('active', mode === 'view');
+        }
         el.drawSubbar.classList.toggle('hidden', mode !== 'draw');
 
         if (mode !== 'layer') state.selectedLayerId = null;
@@ -3430,7 +3598,7 @@
           ellipse: '繪製圓形（點選既有標註可直接編輯）'
         };
         if (state.mode === 'view') {
-          el.modeBadge.textContent = '底圖檢視：拖曳平移、滾輪或雙指縮放';
+          el.modeBadge.textContent = '平移檢視：拖曳平移、滾輪或雙指縮放';
         } else if (state.mode === 'layer') {
           el.modeBadge.textContent = state.selectedLayerId
             ? '圖層編輯：拖曳移動、拉角縮放、頂端旋轉'
@@ -3811,12 +3979,7 @@
         });
       }
 
-      // Top-Left Button 1: 匯入照片 (Load site photo directly as main canvas background)
-      el.btnImportMainPhoto.addEventListener('click', () => {
-        el.mainPhotoFileInput.value = '';
-        el.mainPhotoFileInput.click();
-      });
-
+      // Bottom Tab 1: 載入照片 (Open local photo gallery / file picker as main canvas image)
       el.mainPhotoFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -3828,11 +3991,12 @@
           floorplanName: ''
         }).then(() => {
           URL.revokeObjectURL(url);
-          showToast('已匯入現場照片至畫布', 1200);
+          setMode('view');
+          showToast('已從照片圖庫載入照片至畫布', 1200);
         }).catch(() => URL.revokeObjectURL(url));
       });
 
-      // Top-Left Button 2: 匯入 CAD 圖 (Open Shared CAD Floorplan Library Bottom Sheet + Local Upload)
+      // Top-Left Button: 匯入 CAD (Pure Shared CAD Floorplan Library from 樓層 CAD 底圖區)
       async function openCadLibraryModal() {
         const db = await readSharedMasterDB();
         if (!state.cadLibFilter.projectId || !db.projects.some(p => p.id === state.cadLibFilter.projectId)) {
@@ -3841,7 +4005,6 @@
             : (db.currentProjectId || (db.projects[0]?.id || ''));
         }
         el.cadLibSearchInput.value = state.cadLibFilter.search || '';
-        if (state.sharedCtx.floor) el.cadLibUploadFloor.value = state.sharedCtx.floor;
         renderCadLibrarySheet();
         el.cadLibraryModal.classList.remove('hidden');
       }
@@ -3853,7 +4016,7 @@
         if (projects.length === 0) {
           const opt = document.createElement('option');
           opt.value = '';
-          opt.textContent = '-- 尚無專案（請點右側 ＋新專案 或直接本機載入） --';
+          opt.textContent = '-- 尚無專案（請先至專案／日曆系統建立） --';
           el.cadLibProjectSelect.appendChild(opt);
         } else {
           projects.forEach(p => {
@@ -3939,7 +4102,7 @@
 
         el.cadLibGrid.innerHTML = '';
         if (matched.length === 0) {
-          el.cadLibGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:16px 8px;">此條件下尚無 CAD 底圖，可由下方「選擇本機 CAD 影像檔」直接載入並同步入庫。</div>`;
+          el.cadLibGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;font-size:12px;padding:22px 10px;line-height:1.6;">此條件下尚無平面圖。<br/>請先至「專案／日曆系統 → 樓層 CAD 底圖區」儲存各樓層平面圖，即可在此快速載入。</div>`;
           return;
         }
 
@@ -4010,100 +4173,8 @@
         state.cadLibFilter.search = e.target.value;
         renderCadLibrarySheet();
       });
-      el.btnCadLibNewProject.addEventListener('click', async () => {
-        const p = await quickCreateProjectInSharedDB();
-        if (p) {
-          state.cadLibFilter.projectId = p.id;
-          state.sharedCtx.projectId = p.id;
-          renderCadLibrarySheet();
-          showToast(`✔ 已建立專案「${p.name}」`, 1400);
-        }
-      });
-      el.btnCadLibUploadLocal.addEventListener('click', () => {
-        el.cadFileInput.value = '';
-        el.cadFileInput.click();
-      });
-
-      el.cadFileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        state.editReturn = null;
-        const url = URL.createObjectURL(file);
-        const floor = (el.cadLibUploadFloor.value || '').trim().toUpperCase() || '1F';
-        const tags = parseTagList(el.cadLibUploadTags.value);
-        const saveToShared = Boolean(el.chkCadLibSaveToShared && el.chkCadLibSaveToShared.checked);
-        const baseName = (file.name || 'CAD平面圖').replace(/\.[^/.]+$/, '').trim();
-
-        loadBaseImageSource(url, `[${floor}] ${baseName}`, {
-          baseKind: 'cad',
-          floor,
-          tags
-        }).then(async (img) => {
-          URL.revokeObjectURL(url);
-          el.cadLibraryModal.classList.add('hidden');
-
-          if (saveToShared) {
-            const compressed = imageElementToCompressedDataUrl(img, 2400, 0.88);
-            const targetProjId = state.cadLibFilter.projectId || state.sharedCtx.projectId;
-            let savedFpInfo = null;
-            await mutateSharedMasterDB((payload) => {
-              tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
-              let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
-              if (!proj) {
-                proj = {
-                  id: genId('proj'),
-                  name: '預設工程專案',
-                  location: '',
-                  startDate: todayISO(),
-                  endDate: todayISO(),
-                  status: '進行中',
-                  createdAt: Date.now(),
-                  floorplans: [],
-                  records: []
-                };
-                payload.projects.unshift(proj);
-                payload.currentProjectId = proj.id;
-              }
-              if (!Array.isArray(proj.floorplans)) proj.floorplans = [];
-              let fp = proj.floorplans.find(f => (f.floor || '').toUpperCase() === floor);
-              const newImgObj = {
-                id: genId('fpimg'),
-                name: baseName,
-                floor,
-                tags,
-                dataUrl: compressed.dataUrl,
-                width: compressed.width,
-                height: compressed.height,
-                updatedAt: Date.now()
-              };
-              if (fp) {
-                if (!Array.isArray(fp.images)) fp.images = [];
-                fp.images.push(newImgObj);
-                fp.tags = Array.from(new Set([...(fp.tags || []), ...tags]));
-              } else {
-                fp = {
-                  id: genId('fp'),
-                  floor,
-                  name: `${floor} CAD 底圖`,
-                  tags,
-                  images: [newImgObj],
-                  createdAt: Date.now()
-                };
-                proj.floorplans.push(fp);
-              }
-              savedFpInfo = { projectId: proj.id, floorplanId: fp.id, floorplanName: baseName };
-            });
-            if (savedFpInfo) {
-              state.sharedCtx.projectId = savedFpInfo.projectId;
-              state.sharedCtx.floorplanId = savedFpInfo.floorplanId;
-              state.sharedCtx.floorplanName = savedFpInfo.floorplanName;
-              persistLastSaveCtx();
-            }
-            showToast(`✔ 已載入並存入「${floor}」專門 CAD 圖庫`, 1600);
-          } else {
-            showToast('已匯入 CAD 底圖', 1200);
-          }
-        }).catch(() => URL.revokeObjectURL(url));
+      el.btnCadLibGoManager.addEventListener('click', () => {
+        window.location.href = getProjectManagerUrl();
       });
 
       // Crop Modal State
@@ -5473,6 +5544,10 @@
       el.btnZoomIn.addEventListener('click', () => zoomAtCenter(1.25));
       el.btnZoomOut.addEventListener('click', () => zoomAtCenter(1 / 1.25));
       el.btnZoomFit.addEventListener('click', fitCadToScreen);
+      el.btnViewMode.addEventListener('click', () => {
+        setMode('view');
+        showToast('平移／檢視模式', 900);
+      });
 
       function setUiCollapsed(collapsed) {
         document.body.classList.toggle('ui-collapsed', collapsed);
