@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.3</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.7</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -117,7 +117,7 @@
 
     .top-actions-primary {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
     }
@@ -204,6 +204,18 @@
 
     .top-tab-export:hover:not(:disabled) {
       background: rgba(16, 185, 129, 0.25);
+    }
+
+    .top-tab-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .top-tab-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
     }
 
     .top-tab-compact {
@@ -393,6 +405,7 @@
     .zoom-btn {
       width: 44px;
       height: 40px;
+      flex-shrink: 0;
       border-radius: 10px;
       background: #1e293b;
       border: 1px solid #475569;
@@ -452,6 +465,7 @@
       color: #e2e8f0;
       padding: 2px 4px;
       min-width: 44px;
+      flex-shrink: 0;
       text-align: center;
     }
 
@@ -537,12 +551,15 @@
       transform: translate(-50%, -50%);
       z-index: 40;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.88);
+      max-width: calc(100% - 24px);
+      text-align: center;
+      line-height: 1.4;
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.65);
       color: #f8fafc;
       padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 14px;
+      border-radius: 16px;
+      font-size: 13px;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       opacity: 0;
@@ -599,7 +616,7 @@
       align-items: center;
       gap: 4px;
       overflow-x: auto;
-      padding-bottom: 1px;
+      padding: 2px 1px;
       scrollbar-width: none;
     }
 
@@ -694,10 +711,13 @@
     }
 
     .swatch-group {
+      flex: 1 1 auto;
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      padding: 2px 1px;
     }
 
     .swatch {
@@ -762,6 +782,11 @@
       border: 1px solid transparent;
       white-space: nowrap;
       overflow: hidden;
+    }
+
+    .mode-tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .mode-tab .icon {
@@ -893,7 +918,7 @@
       flex-direction: column;
       justify-content: flex-start;
       gap: 5px;
-      width: calc(58px + env(safe-area-inset-left));
+      width: calc(66px + env(safe-area-inset-left));
       padding: 6px 5px 6px calc(5px + env(safe-area-inset-left));
       background: var(--bg-dark);
       border-right: 1px solid var(--border);
@@ -932,8 +957,9 @@
     body.is-landscape .draw-subbar::-webkit-scrollbar { display: none; }
     body.is-landscape .tool-row {
       flex-direction: column;
+      flex-shrink: 0;
       overflow: visible;
-      padding-bottom: 0;
+      padding: 0;
       gap: 5px;
     }
     body.is-landscape .tool-btn {
@@ -975,6 +1001,7 @@
     }
     body.is-landscape .style-row {
       flex-direction: column;
+      flex-shrink: 0;
       align-items: stretch;
       gap: 8px;
       padding-top: 7px;
@@ -1027,6 +1054,7 @@
     }
     body.is-landscape #layerContextBar .ctx-btn {
       width: 100%;
+      flex-shrink: 0;
       padding: 9px 4px;
       font-size: 11px;
       border-radius: 8px;
@@ -1138,6 +1166,10 @@
       min-width: 0;
     }
 
+    .modal-header button {
+      flex-shrink: 0;
+    }
+
     .modal-body {
       flex: 1;
       min-height: 0;
@@ -1149,11 +1181,13 @@
     }
 
     .modal-footer {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 8px;
-      padding: 11px 16px;
+      padding: 11px 16px calc(11px + env(safe-area-inset-bottom)) 16px;
       border-top: 1px solid var(--border);
       background: var(--bg-panel-2);
     }
@@ -1216,6 +1250,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 6px 10px;
       background: #0f172a;
@@ -1442,6 +1477,9 @@
         border-radius: 18px 18px 0 0;
         border-bottom: none;
       }
+      .sheet-backdrop .modal-body {
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      }
     }
 
     .sheet-section {
@@ -1452,16 +1490,19 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+      min-width: 0;
     }
 
     .sheet-label {
       font-size: 11.5px;
       font-weight: 700;
       color: #94a3b8;
+      min-width: 0;
     }
 
     .sheet-input, .sheet-select {
       width: 100%;
+      min-width: 0;
       background: #020617;
       border: 1px solid #334155;
       color: #f8fafc;
@@ -1476,6 +1517,48 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .sheet-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .sheet-inline-row .sheet-input,
+    .sheet-inline-row .sheet-select {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+
+    .sheet-inline-row button {
+      flex-shrink: 0;
+    }
+
+    .sheet-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: nowrap;
+      font-size: 12.5px;
+      color: #e0f2fe;
+      cursor: pointer;
+      padding-top: 2px;
+      line-height: 1.4;
+    }
+
+    .sheet-check-row input[type="checkbox"] {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .sheet-check-row span {
+      flex: 1 1 0;
+      min-width: 0;
     }
 
     .sheet-grid-2 {
@@ -1506,13 +1589,33 @@
     }
 
     @media (max-height: 500px) {
-      .modal-backdrop {
+      .modal-backdrop,
+      .sheet-backdrop {
+        align-items: center;
         padding: 6px;
       }
       .modal-card,
-      .modal-card.wide {
+      .modal-card.wide,
+      .sheet-backdrop .modal-card {
         max-height: 96dvh;
         height: auto;
+        border-radius: var(--radius-md);
+        border-bottom: 1px solid var(--border);
+      }
+      #cropModal .modal-card.wide {
+        height: 94dvh;
+      }
+      .crop-stage {
+        min-height: 120px;
+      }
+      .export-preview-wrap {
+        min-height: 100px;
+      }
+      .text-input {
+        min-height: 52px;
+      }
+      .phrase-panel {
+        max-height: 130px;
       }
       .modal-header {
         padding: 7px 12px;
@@ -1522,7 +1625,7 @@
         gap: 6px;
       }
       .modal-footer {
-        padding: 6px 12px;
+        padding: 6px 12px calc(6px + env(safe-area-inset-bottom)) 12px;
       }
       .cad-lib-grid {
         max-height: 44dvh;
@@ -1717,6 +1820,10 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>匯入 CAD</span>
         </button>
+        <button id="btnResetCanvas" class="top-tab top-tab-danger" title="重設並清空畫布（含底圖、疊加照片與所有標註）">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>重設</span>
+        </button>
         <button id="btnCollapseUi" class="top-tab top-tab-util" title="收合介面以全畫面檢視">
           <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           <span class="lbl-full">收合介面</span>
@@ -1732,7 +1839,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.3</span>
+          <span class="version-badge" title="程式版本">v3.7</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -1953,8 +2060,8 @@
       </div>
       <div class="modal-body" style="gap:10px;">
         <div class="sheet-section">
-          <div class="sheet-row">
-            <select id="cadLibProjectSelect" class="sheet-select" style="flex:1;"></select>
+          <div class="sheet-inline-row">
+            <select id="cadLibProjectSelect" class="sheet-select"></select>
             <button type="button" id="btnCadLibGoManager" class="btn-secondary" style="padding:6px 10px;font-size:12px;" title="前往專案／日曆系統的「樓層 CAD 底圖區」管理平面圖">🗺️ 管理底圖區</button>
           </div>
           <div class="sheet-row">
@@ -1983,8 +2090,8 @@
         <!-- Active when editing an existing photo launched from Project/Calendar Photo Preview (Option 1.A) -->
         <div id="saveEditReturnBox" class="sheet-section hidden" style="border-color:#38bdf8;background:rgba(2,132,199,0.16);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;">✏️ 正在編輯預覽中的既有照片</span>
-            <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;">改為一般儲存</button>
+            <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;min-width:0;flex:1;">✏️ 正在編輯預覽中的既有照片</span>
+            <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;flex-shrink:0;">改為一般儲存</button>
           </div>
           <div class="save-type-toggle">
             <button type="button" id="btnEditModeOverwrite" class="save-type-btn active-prog">✅ 覆蓋更新原照片（預設）</button>
@@ -2031,24 +2138,24 @@
 
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-              <div class="sheet-label">樓層（單指點選或自訂新增，與專案日曆共用）</div>
-              <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;">⚙️ 管理樓層</button>
+              <div class="sheet-label" style="flex:1;min-width:0;">樓層（單指點選或自訂新增，與專案日曆共用）</div>
+              <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理樓層</button>
             </div>
             <div id="saveFloorChips" class="sheet-row" style="margin-bottom:6px;"></div>
-            <div class="sheet-row">
-              <input type="text" id="saveFloorInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
+            <div class="sheet-inline-row">
+              <input type="text" id="saveFloorInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
               <button type="button" id="btnSaveAddFloor" class="btn-secondary" style="padding:5px 10px;">＋新增樓層</button>
             </div>
           </div>
 
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-              <div class="sheet-label" style="color:#c4b5fd;">自定義標籤（可多選，與專案日曆共用）</div>
-              <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;">⚙️ 管理標籤</button>
+              <div class="sheet-label" style="color:#c4b5fd;flex:1;min-width:0;">自定義標籤（可多選，與專案日曆共用）</div>
+              <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理標籤</button>
             </div>
             <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
-            <div class="sheet-row">
-              <input type="text" id="saveNewTagInput" class="sheet-input" style="flex:1;padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
+            <div class="sheet-inline-row">
+              <input type="text" id="saveNewTagInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
               <button type="button" id="btnSaveAddTag" class="btn-secondary" style="padding:5px 10px;">＋新增標籤</button>
             </div>
           </div>
@@ -2063,7 +2170,7 @@
             <input type="text" id="saveNoteInput" class="sheet-input" placeholder="例如：4F 基礎燈具定位確認..." />
           </div>
 
-          <label class="sheet-row" style="font-size:12.5px;color:#e0f2fe;cursor:pointer;padding-top:2px;">
+          <label class="sheet-check-row">
             <input type="checkbox" id="chkStampMetaWatermark" />
             <span>同時壓印「樓層／標籤」浮水印於照片右下角（預設不壓印，維持畫面乾淨）</span>
           </label>
@@ -2111,7 +2218,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.3';
+      const APP_VERSION = 'v3.7';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
@@ -2216,6 +2323,7 @@
         btnSaveExportLocal: document.getElementById('btnSaveExportLocal'),
         btnUndo: document.getElementById('btnUndo'),
         btnRedo: document.getElementById('btnRedo'),
+        btnResetCanvas: document.getElementById('btnResetCanvas'),
         btnCollapseUi: document.getElementById('btnCollapseUi'),
         btnExpandUi: document.getElementById('btnExpandUi'),
         btnExport: document.getElementById('btnExport'),
@@ -3035,6 +3143,7 @@
       const activePointers = new Map();
       let pinchState = null;
       let dragOp = null;
+      let hadMultiTouch = false;
       let lastTapInfo = { time: 0, annId: null };
 
       function getCanvasPoint(e) {
@@ -3052,13 +3161,28 @@
         return rotatePoint(cx + oppLocal.x, cy + oppLocal.y, cx, cy, rotation || 0);
       }
 
+      // Prevent desktop browser auto-scroll icon on middle mouse button press
+      el.mainCanvas.addEventListener('mousedown', (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+      el.mainCanvas.addEventListener('auxclick', (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
       el.mainCanvas.addEventListener('pointerdown', (e) => {
+        // Ignore right-click or extra mouse buttons (allow left=0 and middle=1)
+        if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+        if (e.pointerType === 'mouse' && e.button === 1) {
+          e.preventDefault();
+        }
+
         el.mainCanvas.setPointerCapture(e.pointerId);
         const pt = getCanvasPoint(e);
         activePointers.set(e.pointerId, pt);
 
-        // Two-finger pinch zoom/pan works in ANY mode
+        // Two-finger pinch zoom/pan works in ANY mode (including Draw -> Text)
         if (activePointers.size === 2) {
+          hadMultiTouch = true;
           dragOp = null;
           activeDraftAnn = null;
           const pts = Array.from(activePointers.values());
@@ -3070,10 +3194,25 @@
             startScale: state.viewport.scale,
             worldMid: screenToWorld(midX, midY)
           };
+          renderMainCanvas();
           return;
         }
 
         if (activePointers.size > 2) return;
+
+        // Desktop middle mouse button: pan canvas in ALL modes (view, layer, draw & all tools)
+        if (e.pointerType === 'mouse' && e.button === 1) {
+          dragOp = {
+            type: 'pan',
+            isMiddlePan: true,
+            startX: pt.x,
+            startY: pt.y,
+            origOffX: state.viewport.offsetX,
+            origOffY: state.viewport.offsetY
+          };
+          el.mainCanvas.style.cursor = 'grabbing';
+          return;
+        }
 
         const world = screenToWorld(pt.x, pt.y);
 
@@ -3244,7 +3383,15 @@
           }
 
           if (tool === 'text') {
-            openTextModal({ mode: 'create', worldX: world.x, worldY: world.y });
+            // Defer text modal until pointerup so two-finger pan/zoom on mobile never triggers text input
+            dragOp = {
+              type: 'text-tap',
+              startX: pt.x,
+              startY: pt.y,
+              worldX: world.x,
+              worldY: world.y,
+              moved: false
+            };
             return;
           }
 
@@ -3301,6 +3448,13 @@
 
         if (!dragOp) return;
         const world = screenToWorld(pt.x, pt.y);
+
+        if (dragOp.type === 'text-tap') {
+          if (Math.hypot(pt.x - dragOp.startX, pt.y - dragOp.startY) > 10) {
+            dragOp.moved = true;
+          }
+          return;
+        }
 
         if (dragOp.type === 'pan') {
           state.viewport.offsetX = dragOp.origOffX + (pt.x - dragOp.startX);
@@ -3430,9 +3584,23 @@
         }
         if (activePointers.size > 0) return;
 
+        const wasMultiTouch = hadMultiTouch;
+        hadMultiTouch = false;
+
         if (dragOp) {
+          if (dragOp.isMiddlePan) {
+            el.mainCanvas.style.cursor = '';
+          }
           if (dragOp.type === 'layer-rot' || dragOp.type === 'ann-rot') {
             hideToast();
+          }
+          if (dragOp.type === 'text-tap') {
+            const tapOp = dragOp;
+            dragOp = null;
+            if (e.type !== 'pointercancel' && !tapOp.moved && !wasMultiTouch) {
+              openTextModal({ mode: 'create', worldX: tapOp.worldX, worldY: tapOp.worldY });
+            }
+            return;
           }
           if (dragOp.type === 'draw-new' && activeDraftAnn) {
             let valid = true;
@@ -3500,7 +3668,7 @@
       function updateModeBadge() {
         const toolNames = {
           arrow: '繪製箭頭（點選既有標註可直接編輯）',
-          text: '點擊畫布新增文字（點選既有標註可直接編輯）',
+          text: '點擊畫布新增文字（雙指／滑鼠中鍵平移）',
           cloud: '繪製雲朵框（點選既有標註可直接編輯）',
           line: '繪製直線（點選既有標註可直接編輯）',
           rect: '繪製矩形（點選既有標註可直接編輯）',
@@ -5448,6 +5616,52 @@
       });
 
       /* ==================== P. Top Bar & Collapse UI Controls ==================== */
+      function resetCanvasAll() {
+        const hasContent = Boolean(
+          state.cad.source ||
+          state.layers.length > 0 ||
+          state.annotations.length > 0 ||
+          state.editReturn
+        );
+        if (hasContent) {
+          const ok = window.confirm('確定要重設畫布嗎？\n將清除目前的底圖／照片、所有疊加圖層、標註物件與復原紀錄，且無法復原。');
+          if (!ok) return;
+        }
+        state.cad = {
+          source: null,
+          width: 1600,
+          height: 1100,
+          name: '尚未匯入底圖'
+        };
+        state.exif.missingGps = false;
+        state.layers = [];
+        state.selectedLayerId = null;
+        state.annotations = [];
+        state.selectedAnnId = null;
+        state.lastCreatedAnnId = null;
+        state.editReturn = null;
+        state.sharedCtx.baseKind = 'photo';
+        state.sharedCtx.floorplanId = '';
+        state.sharedCtx.floorplanName = '';
+        activeDraftAnn = null;
+        dragOp = null;
+        pinchState = null;
+        hadMultiTouch = false;
+        activePointers.clear();
+        el.mainCanvas.style.cursor = '';
+
+        state.history = [];
+        state.historyIndex = -1;
+        pushHistory();
+        setMode('view');
+        fitCadToScreen();
+        updateExifStatusUI();
+        updateContextBars();
+        renderMainCanvas();
+        showToast(hasContent ? '已重設畫布' : '畫布已為空白狀態', 1200);
+      }
+
+      el.btnResetCanvas.addEventListener('click', resetCanvasAll);
       el.btnUndo.addEventListener('click', undo);
       el.btnRedo.addEventListener('click', redo);
       el.btnZoomIn.addEventListener('click', () => zoomAtCenter(1.25));

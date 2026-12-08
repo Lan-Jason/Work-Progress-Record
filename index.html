@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.4</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.7</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -117,7 +117,7 @@
 
     .top-actions-primary {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
     }
@@ -204,6 +204,18 @@
 
     .top-tab-export:hover:not(:disabled) {
       background: rgba(16, 185, 129, 0.25);
+    }
+
+    .top-tab-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .top-tab-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
     }
 
     .top-tab-compact {
@@ -1808,6 +1820,10 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>匯入 CAD</span>
         </button>
+        <button id="btnResetCanvas" class="top-tab top-tab-danger" title="重設並清空畫布（含底圖、疊加照片與所有標註）">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>重設</span>
+        </button>
         <button id="btnCollapseUi" class="top-tab top-tab-util" title="收合介面以全畫面檢視">
           <svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           <span class="lbl-full">收合介面</span>
@@ -1823,7 +1839,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.4</span>
+          <span class="version-badge" title="程式版本">v3.7</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -2202,7 +2218,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.4';
+      const APP_VERSION = 'v3.7';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
@@ -2307,6 +2323,7 @@
         btnSaveExportLocal: document.getElementById('btnSaveExportLocal'),
         btnUndo: document.getElementById('btnUndo'),
         btnRedo: document.getElementById('btnRedo'),
+        btnResetCanvas: document.getElementById('btnResetCanvas'),
         btnCollapseUi: document.getElementById('btnCollapseUi'),
         btnExpandUi: document.getElementById('btnExpandUi'),
         btnExport: document.getElementById('btnExport'),
@@ -3126,6 +3143,7 @@
       const activePointers = new Map();
       let pinchState = null;
       let dragOp = null;
+      let hadMultiTouch = false;
       let lastTapInfo = { time: 0, annId: null };
 
       function getCanvasPoint(e) {
@@ -3143,13 +3161,28 @@
         return rotatePoint(cx + oppLocal.x, cy + oppLocal.y, cx, cy, rotation || 0);
       }
 
+      // Prevent desktop browser auto-scroll icon on middle mouse button press
+      el.mainCanvas.addEventListener('mousedown', (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+      el.mainCanvas.addEventListener('auxclick', (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
       el.mainCanvas.addEventListener('pointerdown', (e) => {
+        // Ignore right-click or extra mouse buttons (allow left=0 and middle=1)
+        if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+        if (e.pointerType === 'mouse' && e.button === 1) {
+          e.preventDefault();
+        }
+
         el.mainCanvas.setPointerCapture(e.pointerId);
         const pt = getCanvasPoint(e);
         activePointers.set(e.pointerId, pt);
 
-        // Two-finger pinch zoom/pan works in ANY mode
+        // Two-finger pinch zoom/pan works in ANY mode (including Draw -> Text)
         if (activePointers.size === 2) {
+          hadMultiTouch = true;
           dragOp = null;
           activeDraftAnn = null;
           const pts = Array.from(activePointers.values());
@@ -3161,10 +3194,25 @@
             startScale: state.viewport.scale,
             worldMid: screenToWorld(midX, midY)
           };
+          renderMainCanvas();
           return;
         }
 
         if (activePointers.size > 2) return;
+
+        // Desktop middle mouse button: pan canvas in ALL modes (view, layer, draw & all tools)
+        if (e.pointerType === 'mouse' && e.button === 1) {
+          dragOp = {
+            type: 'pan',
+            isMiddlePan: true,
+            startX: pt.x,
+            startY: pt.y,
+            origOffX: state.viewport.offsetX,
+            origOffY: state.viewport.offsetY
+          };
+          el.mainCanvas.style.cursor = 'grabbing';
+          return;
+        }
 
         const world = screenToWorld(pt.x, pt.y);
 
@@ -3335,7 +3383,15 @@
           }
 
           if (tool === 'text') {
-            openTextModal({ mode: 'create', worldX: world.x, worldY: world.y });
+            // Defer text modal until pointerup so two-finger pan/zoom on mobile never triggers text input
+            dragOp = {
+              type: 'text-tap',
+              startX: pt.x,
+              startY: pt.y,
+              worldX: world.x,
+              worldY: world.y,
+              moved: false
+            };
             return;
           }
 
@@ -3392,6 +3448,13 @@
 
         if (!dragOp) return;
         const world = screenToWorld(pt.x, pt.y);
+
+        if (dragOp.type === 'text-tap') {
+          if (Math.hypot(pt.x - dragOp.startX, pt.y - dragOp.startY) > 10) {
+            dragOp.moved = true;
+          }
+          return;
+        }
 
         if (dragOp.type === 'pan') {
           state.viewport.offsetX = dragOp.origOffX + (pt.x - dragOp.startX);
@@ -3521,9 +3584,23 @@
         }
         if (activePointers.size > 0) return;
 
+        const wasMultiTouch = hadMultiTouch;
+        hadMultiTouch = false;
+
         if (dragOp) {
+          if (dragOp.isMiddlePan) {
+            el.mainCanvas.style.cursor = '';
+          }
           if (dragOp.type === 'layer-rot' || dragOp.type === 'ann-rot') {
             hideToast();
+          }
+          if (dragOp.type === 'text-tap') {
+            const tapOp = dragOp;
+            dragOp = null;
+            if (e.type !== 'pointercancel' && !tapOp.moved && !wasMultiTouch) {
+              openTextModal({ mode: 'create', worldX: tapOp.worldX, worldY: tapOp.worldY });
+            }
+            return;
           }
           if (dragOp.type === 'draw-new' && activeDraftAnn) {
             let valid = true;
@@ -3591,7 +3668,7 @@
       function updateModeBadge() {
         const toolNames = {
           arrow: '繪製箭頭（點選既有標註可直接編輯）',
-          text: '點擊畫布新增文字（點選既有標註可直接編輯）',
+          text: '點擊畫布新增文字（雙指／滑鼠中鍵平移）',
           cloud: '繪製雲朵框（點選既有標註可直接編輯）',
           line: '繪製直線（點選既有標註可直接編輯）',
           rect: '繪製矩形（點選既有標註可直接編輯）',
@@ -5539,6 +5616,52 @@
       });
 
       /* ==================== P. Top Bar & Collapse UI Controls ==================== */
+      function resetCanvasAll() {
+        const hasContent = Boolean(
+          state.cad.source ||
+          state.layers.length > 0 ||
+          state.annotations.length > 0 ||
+          state.editReturn
+        );
+        if (hasContent) {
+          const ok = window.confirm('確定要重設畫布嗎？\n將清除目前的底圖／照片、所有疊加圖層、標註物件與復原紀錄，且無法復原。');
+          if (!ok) return;
+        }
+        state.cad = {
+          source: null,
+          width: 1600,
+          height: 1100,
+          name: '尚未匯入底圖'
+        };
+        state.exif.missingGps = false;
+        state.layers = [];
+        state.selectedLayerId = null;
+        state.annotations = [];
+        state.selectedAnnId = null;
+        state.lastCreatedAnnId = null;
+        state.editReturn = null;
+        state.sharedCtx.baseKind = 'photo';
+        state.sharedCtx.floorplanId = '';
+        state.sharedCtx.floorplanName = '';
+        activeDraftAnn = null;
+        dragOp = null;
+        pinchState = null;
+        hadMultiTouch = false;
+        activePointers.clear();
+        el.mainCanvas.style.cursor = '';
+
+        state.history = [];
+        state.historyIndex = -1;
+        pushHistory();
+        setMode('view');
+        fitCadToScreen();
+        updateExifStatusUI();
+        updateContextBars();
+        renderMainCanvas();
+        showToast(hasContent ? '已重設畫布' : '畫布已為空白狀態', 1200);
+      }
+
+      el.btnResetCanvas.addEventListener('click', resetCanvasAll);
       el.btnUndo.addEventListener('click', undo);
       el.btnRedo.addEventListener('click', redo);
       el.btnZoomIn.addEventListener('click', () => zoomAtCenter(1.25));
