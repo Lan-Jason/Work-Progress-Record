@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.7</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.8</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -1809,6 +1809,228 @@
       border-color: #fb7185;
       color: #ffffff;
     }
+
+    /* Dual Export Mode Switcher (Option 1.A) */
+    .export-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .export-mode-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      color: #cbd5e1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .export-mode-tab .emt-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .export-mode-tab .emt-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.2;
+    }
+
+    .export-mode-tab.active {
+      background: rgba(2, 132, 199, 0.24);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .export-mode-tab.active .emt-sub {
+      color: #bae6fd;
+    }
+
+    .date-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      line-height: 1.3;
+    }
+
+    .date-source-badge.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fcd34d;
+    }
+
+    .date-source-badge.info {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .adv-toggle-btn {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px dashed #475569;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .adv-toggle-btn > span:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.3;
+    }
+
+    #saveAdvSummaryText {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    #saveExportModal .modal-body > *,
+    #exportPanelLocal > *,
+    #exportPanelProject > * {
+      flex-shrink: 0;
+    }
+
+    .adv-toggle-btn:hover {
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .wm-options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #334155;
+    }
+
+    .wm-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .wm-opt-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      min-width: 36px;
+      flex-shrink: 0;
+    }
+
+    .wm-pill-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .wm-pill-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .trade-manage-box {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .trade-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .trade-manage-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: #111827;
+      border: 1px solid #243249;
+    }
+
+    .trade-manage-item.active {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.16);
+    }
+
+    .trade-manage-name {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 2px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .trade-act-btn {
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .trade-act-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .trade-act-btn.del:hover:not(:disabled) {
+      border-color: #fb7185;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -1839,7 +2061,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.7</span>
+          <span class="version-badge" title="程式版本">v3.8</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -2079,114 +2301,182 @@
     </div>
   </div>
 
-  <!-- ==================== Unified Save / Export Bottom Sheet (1.A + 2.C + 3.C) ==================== -->
+  <!-- ==================== Unified Save / Export Bottom Sheet (Dual Mode: Local JPG / Archive by Photo Date) ==================== -->
   <div id="saveExportModal" class="modal-backdrop sheet-backdrop hidden">
     <div class="modal-card wide">
       <div class="modal-header">
-        <h3 class="modal-title">💾 儲存至共用專案資料庫 ／ 匯出圖檔</h3>
+        <h3 class="modal-title">💾 畫布輸出與歸檔</h3>
         <button id="btnSaveExportClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-body" style="gap:9px;">
-        <!-- Active when editing an existing photo launched from Project/Calendar Photo Preview (Option 1.A) -->
-        <div id="saveEditReturnBox" class="sheet-section hidden" style="border-color:#38bdf8;background:rgba(2,132,199,0.16);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;min-width:0;flex:1;">✏️ 正在編輯預覽中的既有照片</span>
-            <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;flex-shrink:0;">改為一般儲存</button>
-          </div>
-          <div class="save-type-toggle">
-            <button type="button" id="btnEditModeOverwrite" class="save-type-btn active-prog">✅ 覆蓋更新原照片（預設）</button>
-            <button type="button" id="btnEditModeAppend" class="save-type-btn">➕ 保留原圖，另存新照片</button>
-          </div>
+        <!-- Top-Level 2-Mode Switcher (Option 1.A) -->
+        <div class="export-mode-tabs">
+          <button type="button" id="btnExportModeLocal" class="export-mode-tab">
+            <span class="emt-title">📤 單純儲存影像檔</span>
+            <span class="emt-sub">高畫質 JPG 直接下載／存相簿</span>
+          </button>
+          <button type="button" id="btnExportModeProject" class="export-mode-tab active">
+            <span class="emt-title">📁 歸檔至專案</span>
+            <span class="emt-sub">指定專案，依拍照日期自動歸檔</span>
+          </button>
         </div>
 
-        <div class="sheet-section">
-          <div>
-            <div class="sheet-label" style="margin-bottom:4px;">目標工程專案（共用資料庫）</div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <select id="saveProjSelect" class="sheet-select" style="flex:1;min-width:0;"></select>
-              <button type="button" id="btnSaveNewProj" class="btn-secondary" style="padding:7px 10px;flex-shrink:0;">＋新專案</button>
+        <!-- MODE 1: Pure High-Quality JPG Image Export (Option 4.A) -->
+        <div id="exportPanelLocal" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="sheet-section">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span class="sheet-label" style="color:#7dd3fc;">輸出格式：高畫質 JPG（95% 品質）</span>
+              <span id="localDateSourceBadge" class="date-source-badge">📷 拍照日偵測中</span>
+            </div>
+            <div>
+              <div class="sheet-label" style="margin-bottom:4px;">影像檔名（自動帶入拍照日期，可直接修改）</div>
+              <input type="text" id="localExportFilenameInput" class="sheet-input" placeholder="2026-12-12_畫布輸出.jpg" />
+            </div>
+            <div id="localWatermarkHost">
+              <!-- Reusable Watermark Control Box (Mounted in Local or Project Advanced panel) -->
+              <div id="watermarkControlBox" style="display:flex;flex-direction:column;gap:6px;padding-top:4px;border-top:1px dashed #334155;">
+                <label class="sheet-check-row">
+                  <input type="checkbox" id="chkStampMetaWatermark" />
+                  <span>壓印「樓層／標籤」浮水印於輸出影像（預設不壓印）</span>
+                </label>
+                <div id="watermarkOptionsWrap" class="wm-options-wrap hidden">
+                  <div class="wm-opt-row">
+                    <span class="wm-opt-label">位置：</span>
+                    <button type="button" class="wm-pill-btn" data-wm-pos="br">右下</button>
+                    <button type="button" class="wm-pill-btn" data-wm-pos="bl">左下</button>
+                    <button type="button" class="wm-pill-btn" data-wm-pos="tr">右上</button>
+                    <button type="button" class="wm-pill-btn" data-wm-pos="tl">左上</button>
+                  </div>
+                  <div class="wm-opt-row">
+                    <span class="wm-opt-label">大小：</span>
+                    <button type="button" class="wm-pill-btn" data-wm-size="sm">小 (1.4%)</button>
+                    <button type="button" class="wm-pill-btn" data-wm-size="md">中 (1.8%)</button>
+                    <button type="button" class="wm-pill-btn" data-wm-size="lg">大 (2.5%)</button>
+                  </div>
+                  <div class="wm-opt-row">
+                    <span class="wm-opt-label">風格：</span>
+                    <button type="button" class="wm-pill-btn" data-wm-style="dark">深框白字</button>
+                    <button type="button" class="wm-pill-btn" data-wm-style="light">白框黑字</button>
+                    <button type="button" class="wm-pill-btn" data-wm-style="outline">無框描邊</button>
+                  </div>
+                  <div id="watermarkPreviewText" style="font-size:11px;color:#94a3b8;"></div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="save-type-toggle">
-            <button type="button" id="btnSaveTypeProgress" class="save-type-btn active-prog">🔵 施工進度紀錄</button>
-            <button type="button" id="btnSaveTypeIssue" class="save-type-btn">🔴 問題／缺失紀錄</button>
+          <button type="button" id="btnSaveExportLocal" class="btn-export" style="width:100%;justify-content:center;padding:11px 10px;font-size:14px;">
+            📤 儲存高畫質 JPG 影像檔（下載 ／ 手機相簿）
+          </button>
+        </div>
+
+        <!-- MODE 2: Archive to Selected Project by Photo Shooting Date (Options 2.A + 3.A) -->
+        <div id="exportPanelProject" style="display:flex;flex-direction:column;gap:9px;">
+          <!-- Active when editing an existing photo launched from Project/Calendar Photo Preview (Option 1.A) -->
+          <div id="saveEditReturnBox" class="sheet-section hidden" style="border-color:#38bdf8;background:rgba(2,132,199,0.16);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span id="saveEditReturnLabel" style="font-size:12px;font-weight:800;color:#7dd3fc;min-width:0;flex:1;">✏️ 正在編輯預覽中的既有照片</span>
+              <button type="button" id="btnCancelEditReturn" class="btn-secondary" style="padding:2px 7px;font-size:11px;flex-shrink:0;">改為一般歸檔</button>
+            </div>
+            <div class="save-type-toggle">
+              <button type="button" id="btnEditModeOverwrite" class="save-type-btn active-prog">✅ 覆蓋更新原照片（預設）</button>
+              <button type="button" id="btnEditModeAppend" class="save-type-btn">➕ 保留原圖，另存新照片</button>
+            </div>
           </div>
 
-          <div class="sheet-grid-2 stack-xs">
+          <!-- Core Fast-Archive Section -->
+          <div class="sheet-section">
             <div>
-              <div class="sheet-label" style="margin-bottom:3px;">紀錄日期</div>
+              <div class="sheet-label" style="margin-bottom:4px;">目標工程專案（共用資料庫）</div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <select id="saveProjSelect" class="sheet-select" style="flex:1;min-width:0;"></select>
+                <button type="button" id="btnSaveNewProj" class="btn-secondary" style="padding:7px 10px;flex-shrink:0;">＋新專案</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-bottom:4px;">
+                <span class="sheet-label">歸檔日期（自動帶入照片拍照日期，可手動微調）</span>
+                <span id="saveDateSourceBadge" class="date-source-badge">📷 EXIF 拍照日</span>
+              </div>
               <input type="date" id="saveDateInput" class="sheet-input" />
             </div>
+
+            <div class="save-type-toggle">
+              <button type="button" id="btnSaveTypeProgress" class="save-type-btn active-prog">🔵 施工進度紀錄</button>
+              <button type="button" id="btnSaveTypeIssue" class="save-type-btn">🔴 問題／缺失紀錄</button>
+            </div>
+
             <div>
-              <div class="sheet-label" style="margin-bottom:3px;">工種分類</div>
-              <select id="saveTradeSelect" class="sheet-select">
-                <option value="基礎燈具安裝">基礎燈具安裝</option>
-                <option value="進口燈具安裝">進口燈具安裝</option>
-                <option value="水電工程">水電工程</option>
-                <option value="木作工程">木作工程</option>
-                <option value="泥作工程">泥作工程</option>
-                <option value="油漆工程">油漆工程</option>
-                <option value="空調工程">空調工程</option>
-                <option value="輕隔間/天花">輕隔間/天花</option>
-                <option value="門窗鐵件">門窗鐵件</option>
-                <option value="弱電消防">弱電消防</option>
-                <option value="其他工種">其他工種</option>
-              </select>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+                <div class="sheet-label" style="flex:1;min-width:0;">樓層（單指點選或自訂新增，與專案日曆共用）</div>
+                <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理樓層</button>
+              </div>
+              <div id="saveFloorChips" class="sheet-row" style="margin-bottom:6px;"></div>
+              <div class="sheet-inline-row">
+                <input type="text" id="saveFloorInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
+                <button type="button" id="btnSaveAddFloor" class="btn-secondary" style="padding:5px 10px;">＋新增樓層</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+                <div class="sheet-label" style="color:#c4b5fd;flex:1;min-width:0;">自定義標籤（可多選，與專案日曆共用）</div>
+                <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理標籤</button>
+              </div>
+              <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
+              <div class="sheet-inline-row">
+                <input type="text" id="saveNewTagInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
+                <button type="button" id="btnSaveAddTag" class="btn-secondary" style="padding:5px 10px;">＋新增標籤</button>
+              </div>
             </div>
           </div>
 
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-              <div class="sheet-label" style="flex:1;min-width:0;">樓層（單指點選或自訂新增，與專案日曆共用）</div>
-              <button type="button" id="btnToggleSaveFloorManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理樓層</button>
-            </div>
-            <div id="saveFloorChips" class="sheet-row" style="margin-bottom:6px;"></div>
-            <div class="sheet-inline-row">
-              <input type="text" id="saveFloorInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入樓層或新增自訂樓層（例如：4F、6F、B2）..." />
-              <button type="button" id="btnSaveAddFloor" class="btn-secondary" style="padding:5px 10px;">＋新增樓層</button>
-            </div>
-          </div>
-
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
-              <div class="sheet-label" style="color:#c4b5fd;flex:1;min-width:0;">自定義標籤（可多選，與專案日曆共用）</div>
-              <button type="button" id="btnToggleSaveTagManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理標籤</button>
-            </div>
-            <div id="saveTagChips" class="sheet-row" style="margin-bottom:6px;"></div>
-            <div class="sheet-inline-row">
-              <input type="text" id="saveNewTagInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入新標籤名稱..." />
-              <button type="button" id="btnSaveAddTag" class="btn-secondary" style="padding:5px 10px;">＋新增標籤</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="sheet-label" style="margin-bottom:4px;">寫入目標（可合併至當日既有進度，或建立新紀錄）</div>
-            <select id="saveTargetRecordSelect" class="sheet-select"></select>
-          </div>
-
-          <div>
-            <div class="sheet-label" style="margin-bottom:4px;">工項摘要 / 現場備註（新建紀錄時帶入，既有紀錄則可留空）</div>
-            <input type="text" id="saveNoteInput" class="sheet-input" placeholder="例如：4F 基礎燈具定位確認..." />
-          </div>
-
-          <label class="sheet-check-row">
-            <input type="checkbox" id="chkStampMetaWatermark" />
-            <span>同時壓印「樓層／標籤」浮水印於照片右下角（預設不壓印，維持畫面乾淨）</span>
-          </label>
-        </div>
-
-        <div class="sheet-grid-2">
-          <button type="button" id="btnSaveStayCanvas" class="btn-primary" style="justify-content:center;padding:10px 8px;">
-            💾 存入並繼續畫
+          <!-- Collapsible Advanced Settings (Trade with Custom Name/Order, Target Record, Note, Watermark) -->
+          <button type="button" id="btnToggleSaveAdvanced" class="adv-toggle-btn">
+            <span>▸ 更多進階設定（工種分類／寫入目標／備註／浮水印）</span>
+            <span id="saveAdvSummaryText" style="font-size:11px;color:#7dd3fc;">基礎燈具安裝</span>
           </button>
-          <button type="button" id="btnSaveGoCalendar" class="btn-export" style="justify-content:center;padding:10px 8px;">
-            📅 存入並看日曆
-          </button>
+
+          <div id="saveAdvancedPanel" class="sheet-section hidden">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;">
+                <div class="sheet-label" style="flex:1;min-width:0;">工種分類（可自訂名稱與順序，與專案日曆同步）</div>
+                <button type="button" id="btnToggleSaveTradeManage" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;">⚙️ 管理工種</button>
+              </div>
+              <select id="saveTradeSelect" class="sheet-select"></select>
+              <div id="saveTradeManageBox" class="trade-manage-box hidden">
+                <div style="font-size:11px;color:#94a3b8;">點 ↑↓ 調整順序、✏️ 改名、✕ 刪除（不影響歷史舊紀錄）</div>
+                <div id="saveTradeManageList" class="trade-manage-list"></div>
+                <div class="sheet-inline-row">
+                  <input type="text" id="saveNewTradeInput" class="sheet-input" style="padding:5px 8px;font-size:12px;" placeholder="輸入新工種名稱..." />
+                  <button type="button" id="btnSaveAddTrade" class="btn-primary" style="padding:5px 10px;font-size:12px;">＋新增工種</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sheet-label" style="margin-bottom:4px;">寫入目標（可合併至該日既有進度，或建立新紀錄）</div>
+              <select id="saveTargetRecordSelect" class="sheet-select"></select>
+            </div>
+
+            <div>
+              <div class="sheet-label" style="margin-bottom:4px;">工項摘要 / 現場備註（新建紀錄時帶入，既有紀錄則可留空）</div>
+              <input type="text" id="saveNoteInput" class="sheet-input" placeholder="例如：4F 基礎燈具定位確認..." />
+            </div>
+
+            <div id="projectWatermarkHost"></div>
+          </div>
+
+          <div class="sheet-grid-2">
+            <button type="button" id="btnSaveStayCanvas" class="btn-primary" style="justify-content:center;padding:10px 8px;">
+              💾 存入並繼續畫
+            </button>
+            <button type="button" id="btnSaveGoCalendar" class="btn-export" style="justify-content:center;padding:10px 8px;">
+              📅 存入並看日曆
+            </button>
+          </div>
         </div>
-        <button type="button" id="btnSaveExportLocal" class="btn-secondary" style="width:100%;justify-content:center;padding:8px;">
-          📤 僅另存圖片至手機相簿 ／ 電腦本機
-        </button>
       </div>
     </div>
   </div>
@@ -2218,13 +2508,15 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.7';
+      const APP_VERSION = 'v3.8';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
       const STORAGE_TEXT_ALIGN_KEY = 'cad_overlay_text_align_v2';
       const STORAGE_LAST_CTX_KEY = 'cad_canvas_last_save_ctx_v29';
       const STORAGE_STAMP_WM_KEY = 'cad_canvas_stamp_watermark_v29';
+      const STORAGE_WM_CFG_KEY = 'cad_canvas_watermark_cfg_v38';
+      const STORAGE_EXPORT_MODE_KEY = 'cad_canvas_export_mode_v38';
 
       // Shared Unified Database Contract (Identical to Project/Calendar Management App)
       const UNIFIED_DB_NAME = 'UnifiedEngineeringDB_v3';
@@ -2247,6 +2539,10 @@
         '基礎燈具', '進口燈具', '水電管線', '天花板', '燈具配置圖', '平面配置圖', '變更版', '待複驗'
       ];
       const DEFAULT_CUSTOM_FLOORS = ['1F', '2F', '3F', '4F', '5F', 'R1F', 'B1'];
+      const DEFAULT_CUSTOM_TRADES = [
+        '基礎燈具安裝', '進口燈具安裝', '水電工程', '木作工程', '泥作工程',
+        '油漆工程', '空調工程', '輕隔間/天花', '門窗鐵件', '弱電消防', '其他工種'
+      ];
 
       const DEFAULT_PHRASES = [
         { id: 'p1', text: '1F', category: '樓層' },
@@ -2295,6 +2591,17 @@
         cadLibGrid: document.getElementById('cadLibGrid'),
         // Save / Export Modal
         saveExportModal: document.getElementById('saveExportModal'),
+        btnExportModeLocal: document.getElementById('btnExportModeLocal'),
+        btnExportModeProject: document.getElementById('btnExportModeProject'),
+        exportPanelLocal: document.getElementById('exportPanelLocal'),
+        exportPanelProject: document.getElementById('exportPanelProject'),
+        localDateSourceBadge: document.getElementById('localDateSourceBadge'),
+        localExportFilenameInput: document.getElementById('localExportFilenameInput'),
+        localWatermarkHost: document.getElementById('localWatermarkHost'),
+        projectWatermarkHost: document.getElementById('projectWatermarkHost'),
+        watermarkControlBox: document.getElementById('watermarkControlBox'),
+        watermarkOptionsWrap: document.getElementById('watermarkOptionsWrap'),
+        watermarkPreviewText: document.getElementById('watermarkPreviewText'),
         saveEditReturnBox: document.getElementById('saveEditReturnBox'),
         saveEditReturnLabel: document.getElementById('saveEditReturnLabel'),
         btnCancelEditReturn: document.getElementById('btnCancelEditReturn'),
@@ -2306,7 +2613,16 @@
         btnSaveTypeProgress: document.getElementById('btnSaveTypeProgress'),
         btnSaveTypeIssue: document.getElementById('btnSaveTypeIssue'),
         saveDateInput: document.getElementById('saveDateInput'),
+        saveDateSourceBadge: document.getElementById('saveDateSourceBadge'),
+        btnToggleSaveAdvanced: document.getElementById('btnToggleSaveAdvanced'),
+        saveAdvSummaryText: document.getElementById('saveAdvSummaryText'),
+        saveAdvancedPanel: document.getElementById('saveAdvancedPanel'),
         saveTradeSelect: document.getElementById('saveTradeSelect'),
+        btnToggleSaveTradeManage: document.getElementById('btnToggleSaveTradeManage'),
+        saveTradeManageBox: document.getElementById('saveTradeManageBox'),
+        saveTradeManageList: document.getElementById('saveTradeManageList'),
+        saveNewTradeInput: document.getElementById('saveNewTradeInput'),
+        btnSaveAddTrade: document.getElementById('btnSaveAddTrade'),
         saveFloorChips: document.getElementById('saveFloorChips'),
         btnToggleSaveFloorManage: document.getElementById('btnToggleSaveFloorManage'),
         saveFloorInput: document.getElementById('saveFloorInput'),
@@ -2422,7 +2738,18 @@
           tags: [],
           targetRecordId: '__NEW__',
           tagManageOpen: false,
-          floorManageOpen: false
+          floorManageOpen: false,
+          tradeManageOpen: false,
+          advancedOpen: false
+        },
+        exportMode: 'project', // 'local' | 'project'
+        userOverrodeDate: false,
+        userEditedFilename: false,
+        watermark: {
+          enabled: false,
+          pos: 'br',    // 'br' | 'bl' | 'tr' | 'tl'
+          size: 'md',   // 'sm' | 'md' | 'lg'
+          style: 'dark' // 'dark' | 'light' | 'outline'
         },
         editReturn: null, // { mode: 'edit_record_photo'|'edit_draft_photo', projectId, recId, stage, photoIndex, summary, saveMode: 'overwrite'|'append' }
         viewport: {
@@ -2457,7 +2784,7 @@
         editingPhraseId: null,
         resetConfirmPending: false,
         exportBlob: null,
-        exportFilename: 'cad-export.png'
+        exportFilename: 'cad-export.jpg'
       };
 
       /* ==================== D. Utility Helpers ==================== */
@@ -2530,9 +2857,17 @@
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
       }
 
+      function formatDateToISO(d) {
+        if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '';
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
       /* ==================== F. Pure-JS JPEG EXIF Parser ==================== */
       function parseExifFromBuffer(buffer) {
-        const result = { dateStr: '', hasGps: false };
+        const result = { dateStr: '', isoDate: '', dateSource: '', hasGps: false };
         try {
           const view = new DataView(buffer);
           if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) {
@@ -2610,6 +2945,8 @@
                 const match = rawDate.match(/^(\d{4})[:/-](\d{2})[:/-](\d{2})/);
                 if (match) {
                   result.dateStr = `${match[1]}/${match[2]}/${match[3]}`;
+                  result.isoDate = `${match[1]}-${match[2]}-${match[3]}`;
+                  result.dateSource = 'exif';
                 }
               }
               offset += app1Len;
@@ -2624,6 +2961,71 @@
           // Safely ignore malformed EXIF
         }
         return result;
+      }
+
+      async function extractPhotoDateMeta(file) {
+        let parsed = { dateStr: '', isoDate: '', dateSource: '', hasGps: false };
+        try {
+          const buf = await file.arrayBuffer();
+          parsed = parseExifFromBuffer(buf);
+        } catch (_) {}
+        if (!parsed.isoDate && file && typeof file.lastModified === 'number' && file.lastModified > 0) {
+          const iso = formatDateToISO(new Date(file.lastModified));
+          if (iso) {
+            parsed.isoDate = iso;
+            parsed.dateStr = iso.replace(/-/g, '/');
+            parsed.dateSource = 'file';
+          }
+        }
+        return parsed;
+      }
+
+      function resolveCanvasArchiveDate() {
+        if (state.editReturn && state.sharedCtx.date) {
+          return {
+            date: state.sharedCtx.date,
+            badge: `📋 原紀錄日期：${state.sharedCtx.date}`,
+            tone: 'info'
+          };
+        }
+        if (state.sharedCtx.baseKind === 'photo' && state.cad.photoIsoDate) {
+          if (state.cad.photoDateSource === 'exif') {
+            return {
+              date: state.cad.photoIsoDate,
+              badge: `📷 EXIF 拍照日：${state.cad.photoIsoDate}`,
+              tone: 'ok'
+            };
+          }
+          if (state.cad.photoDateSource === 'file') {
+            return {
+              date: state.cad.photoIsoDate,
+              badge: `🗓️ 無 EXIF，暫代檔案日：${state.cad.photoIsoDate}`,
+              tone: 'warn'
+            };
+          }
+        }
+        const exifLayer = [...state.layers].reverse().find(l => l.dateSource === 'exif' && l.isoDate);
+        if (exifLayer) {
+          return {
+            date: exifLayer.isoDate,
+            badge: `📷 疊加照 EXIF 日：${exifLayer.isoDate}`,
+            tone: 'ok'
+          };
+        }
+        const fileLayer = [...state.layers].reverse().find(l => l.dateSource === 'file' && l.isoDate);
+        if (fileLayer) {
+          return {
+            date: fileLayer.isoDate,
+            badge: `🗓️ 無 EXIF，暫代疊加照日：${fileLayer.isoDate}`,
+            tone: 'warn'
+          };
+        }
+        const today = todayISO();
+        return {
+          date: today,
+          badge: `📅 未偵測到拍照日，暫代今日：${today}`,
+          tone: 'warn'
+        };
       }
 
       function updateExifStatusUI() {
@@ -2645,6 +3047,8 @@
             h: l.h,
             rotation: l.rotation,
             dateStr: l.dateStr,
+            isoDate: l.isoDate || '',
+            dateSource: l.dateSource || '',
             hasGps: l.hasGps
           })),
           annotations: state.annotations.map(a => ({
@@ -3916,7 +4320,8 @@
           calendarCollapsed: false,
           recordModalOpen: false,
           customTags: [...DEFAULT_CUSTOM_TAGS],
-          customFloors: [...DEFAULT_CUSTOM_FLOORS]
+          customFloors: [...DEFAULT_CUSTOM_FLOORS],
+          customTrades: [...DEFAULT_CUSTOM_TRADES]
         };
       }
 
@@ -3935,6 +4340,12 @@
             : createDefaultMasterPayload();
           if (!Array.isArray(payload.customTags)) {
             payload.customTags = [...DEFAULT_CUSTOM_TAGS];
+          }
+          if (!Array.isArray(payload.customFloors)) {
+            payload.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+          }
+          if (!Array.isArray(payload.customTrades)) {
+            payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
           }
           state.sharedDbCache = payload;
           return payload;
@@ -3960,6 +4371,12 @@
           : createDefaultMasterPayload();
         if (!Array.isArray(payload.customTags)) {
           payload.customTags = [...DEFAULT_CUSTOM_TAGS];
+        }
+        if (!Array.isArray(payload.customFloors)) {
+          payload.customFloors = [...DEFAULT_CUSTOM_FLOORS];
+        }
+        if (!Array.isArray(payload.customTrades)) {
+          payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
         }
 
         const result = await mutatorFn(payload);
@@ -3997,6 +4414,13 @@
         } catch (_) {}
       }
 
+      function persistWatermarkCfg() {
+        try {
+          localStorage.setItem(STORAGE_STAMP_WM_KEY, state.watermark.enabled ? '1' : '0');
+          localStorage.setItem(STORAGE_WM_CFG_KEY, JSON.stringify(state.watermark));
+        } catch (_) {}
+      }
+
       function loadLastSaveCtx() {
         try {
           const raw = localStorage.getItem(STORAGE_LAST_CTX_KEY);
@@ -4008,8 +4432,22 @@
             if (parsed.floor) state.sharedCtx.floor = parsed.floor;
             if (Array.isArray(parsed.tags)) state.sharedCtx.tags = parsed.tags;
           }
-          const wm = localStorage.getItem(STORAGE_STAMP_WM_KEY);
-          if (el.chkStampMetaWatermark) el.chkStampMetaWatermark.checked = wm === '1';
+          const savedMode = localStorage.getItem(STORAGE_EXPORT_MODE_KEY);
+          if (savedMode === 'local' || savedMode === 'project') {
+            state.exportMode = savedMode;
+          }
+          const wmRaw = localStorage.getItem(STORAGE_WM_CFG_KEY);
+          if (wmRaw) {
+            const parsedWm = JSON.parse(wmRaw);
+            state.watermark.enabled = Boolean(parsedWm.enabled);
+            if (['br', 'bl', 'tr', 'tl'].includes(parsedWm.pos)) state.watermark.pos = parsedWm.pos;
+            if (['sm', 'md', 'lg'].includes(parsedWm.size)) state.watermark.size = parsedWm.size;
+            if (['dark', 'light', 'outline'].includes(parsedWm.style)) state.watermark.style = parsedWm.style;
+          } else {
+            const wm = localStorage.getItem(STORAGE_STAMP_WM_KEY);
+            state.watermark.enabled = wm === '1';
+          }
+          if (el.chkStampMetaWatermark) el.chkStampMetaWatermark.checked = state.watermark.enabled;
         } catch (_) {}
         if (!state.sharedCtx.date) state.sharedCtx.date = todayISO();
       }
@@ -4040,6 +4478,9 @@
             state.cad.width = img.naturalWidth || img.width;
             state.cad.height = img.naturalHeight || img.height;
             state.cad.name = displayName || '已載入底圖';
+            state.cad.photoIsoDate = meta.photoIsoDate !== undefined ? meta.photoIsoDate : '';
+            state.cad.photoDateSource = meta.photoDateSource !== undefined ? meta.photoDateSource : '';
+            state.userOverrodeDate = false;
             if (meta.baseKind) state.sharedCtx.baseKind = meta.baseKind;
             if (meta.projectId !== undefined) state.sharedCtx.projectId = meta.projectId;
             if (meta.floorplanId !== undefined) state.sharedCtx.floorplanId = meta.floorplanId;
@@ -4056,20 +4497,28 @@
         });
       }
 
-      // Bottom Tab 1: 載入照片 (Open local photo gallery / file picker as main canvas image)
-      el.mainPhotoFileInput.addEventListener('change', (e) => {
+      // Bottom Tab 1: 載入照片 (Open local photo gallery / file picker as main canvas image + extract EXIF shooting date)
+      el.mainPhotoFileInput.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         state.editReturn = null;
+        const exifMeta = await extractPhotoDateMeta(file);
         const url = URL.createObjectURL(file);
         loadBaseImageSource(url, file.name, {
           baseKind: 'photo',
           floorplanId: '',
-          floorplanName: ''
+          floorplanName: '',
+          photoIsoDate: exifMeta.isoDate || '',
+          photoDateSource: exifMeta.dateSource || ''
         }).then(() => {
           URL.revokeObjectURL(url);
+          if (!exifMeta.hasGps) state.exif.missingGps = true;
+          updateExifStatusUI();
           setMode('view');
-          showToast('已從照片圖庫載入照片至畫布', 1200);
+          const dateHint = exifMeta.isoDate
+            ? (exifMeta.dateSource === 'exif' ? `（拍照日 ${exifMeta.isoDate}）` : `（檔案日 ${exifMeta.isoDate}）`)
+            : '';
+          showToast(`已載入照片${dateHint}`, 1400);
         }).catch(() => URL.revokeObjectURL(url));
       });
 
@@ -4270,8 +4719,7 @@
         const items = [];
         for (const file of files) {
           try {
-            const buf = await file.arrayBuffer();
-            const exif = parseExifFromBuffer(buf);
+            const exif = await extractPhotoDateMeta(file);
             const img = await new Promise((resolve, reject) => {
               const url = URL.createObjectURL(file);
               const im = new Image();
@@ -4283,6 +4731,8 @@
               img,
               fileName: file.name,
               dateStr: exif.dateStr || formatToday(),
+              isoDate: exif.isoDate || '',
+              dateSource: exif.dateSource || '',
               hasGps: exif.hasGps
             });
           } catch (err) {
@@ -4302,6 +4752,8 @@
           img: layer.origImg,
           fileName: '重新裁切圖層',
           dateStr: layer.dateStr,
+          isoDate: layer.isoDate || '',
+          dateSource: layer.dateSource || '',
           hasGps: layer.hasGps
         };
         cropState.box = { ...layer.cropRect };
@@ -4528,9 +4980,12 @@
           h: targetW / aspect,
           rotation: 0,
           dateStr: cropState.current.dateStr,
+          isoDate: cropState.current.isoDate || '',
+          dateSource: cropState.current.dateSource || '',
           hasGps: cropState.current.hasGps
         };
         state.layers.push(layer);
+        state.userOverrodeDate = false;
         state.selectedLayerId = layer.id;
 
         // Update GPS status (shooting date feature removed)
@@ -4876,9 +5331,8 @@
         return !isMobileOrTablet;
       }
 
-      function buildOptionalWatermarkText() {
-        if (!el.chkStampMetaWatermark || !el.chkStampMetaWatermark.checked) return '';
-        const fl = (el.saveFloorInput?.value || state.sharedCtx.floor || '').trim().toUpperCase();
+      function getWatermarkPreviewString() {
+        const fl = String(state.sharedCtx.floor || '').trim().toUpperCase();
         const tgs = Array.isArray(state.sharedCtx.tags) ? state.sharedCtx.tags : [];
         const parts = [];
         if (fl) parts.push(fl);
@@ -4886,11 +5340,20 @@
         return parts.join(' ｜ ');
       }
 
+      function buildOptionalWatermarkText() {
+        if (!state.watermark.enabled) return '';
+        return getWatermarkPreviewString();
+      }
+
       function buildExportCanvas(watermarkText = '') {
         const out = document.createElement('canvas');
         out.width = state.cad.width;
         out.height = state.cad.height;
         const g = out.getContext('2d');
+
+        // Fill white background first so high-quality JPG never renders black transparent edges
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, out.width, out.height);
 
         // 1. CAD / Photo Base
         if (state.cad.source) {
@@ -4910,43 +5373,73 @@
           drawAnnotation(g, ann);
         }
 
-        // 4. Optional Floor / Tags Watermark (2.C — only when explicitly checked; shooting date watermark removed)
+        // 4. Optional Floor / Tags Watermark (Configurable Position / Size / Style — Option 1.A)
         if (watermarkText && watermarkText.trim()) {
           const label = watermarkText.trim();
-          const fontSize = Math.max(18, Math.round(out.width * 0.018));
+          const sizeRatioMap = { sm: 0.014, md: 0.018, lg: 0.025 };
+          const ratio = sizeRatioMap[state.watermark.size] || 0.018;
+          const fontSize = Math.max(16, Math.round(out.width * ratio));
+          const pos = state.watermark.pos || 'br';
+          const style = state.watermark.style || 'dark';
+
           g.save();
           g.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
           const tw = g.measureText(label).width;
-          const padX = Math.round(fontSize * 0.7);
-          const padY = Math.round(fontSize * 0.45);
+          const padX = style === 'outline' ? Math.round(fontSize * 0.25) : Math.round(fontSize * 0.7);
+          const padY = style === 'outline' ? Math.round(fontSize * 0.2) : Math.round(fontSize * 0.45);
+          const boxW = tw + padX * 2;
+          const boxH = fontSize + padY * 2;
           const margin = Math.round(fontSize * 0.8);
-          const bx = out.width - tw - padX * 2 - margin;
-          const by = out.height - fontSize - padY * 2 - margin;
 
-          g.fillStyle = 'rgba(15, 23, 42, 0.82)';
-          g.fillRect(bx, by, tw + padX * 2, fontSize + padY * 2);
-          g.strokeStyle = 'rgba(56, 189, 248, 0.65)';
-          g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
-          g.strokeRect(bx, by, tw + padX * 2, fontSize + padY * 2);
+          const isLeft = pos === 'bl' || pos === 'tl';
+          const isTop = pos === 'tl' || pos === 'tr';
+          const bx = isLeft ? margin : Math.max(margin, out.width - boxW - margin);
+          const by = isTop ? margin : Math.max(margin, out.height - boxH - margin);
 
-          g.fillStyle = '#f8fafc';
           g.textBaseline = 'middle';
           g.textAlign = 'left';
-          g.fillText(label, bx + padX, by + (fontSize + padY * 2) / 2);
+          const textX = bx + padX;
+          const textY = by + boxH / 2;
+
+          if (style === 'outline') {
+            g.lineJoin = 'round';
+            g.miterLimit = 2;
+            g.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+            g.lineWidth = Math.max(3, Math.round(fontSize * 0.16));
+            g.strokeText(label, textX, textY);
+            g.fillStyle = '#ffffff';
+            g.fillText(label, textX, textY);
+          } else if (style === 'light') {
+            g.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            g.fillRect(bx, by, boxW, boxH);
+            g.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+            g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
+            g.strokeRect(bx, by, boxW, boxH);
+            g.fillStyle = '#0f172a';
+            g.fillText(label, textX, textY);
+          } else {
+            g.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            g.fillRect(bx, by, boxW, boxH);
+            g.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+            g.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
+            g.strokeRect(bx, by, boxW, boxH);
+            g.fillStyle = '#f8fafc';
+            g.fillText(label, textX, textY);
+          }
           g.restore();
         }
 
         return out;
       }
 
-      function buildExportFilename() {
+      function buildExportFilename(dateIsoOverride = '') {
+        const detected = resolveCanvasArchiveDate();
+        const iso = dateIsoOverride || detected.date || todayISO();
         const d = new Date();
-        const datePart = todayISO().replace(/-/g, '');
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
-        const ss = String(d.getSeconds()).padStart(2, '0');
         const fl = (state.sharedCtx.floor || '').replace(/[\\/:*?"<>|\s]+/g, '');
-        return `工程紀錄_${fl ? `${fl}_` : ''}${datePart}_${hh}${mm}${ss}.png`;
+        return `${iso}_${fl ? `${fl}_` : ''}畫布輸出_${hh}${mm}.jpg`;
       }
 
       function canvasToBlobAsync(canvas, mimeType, quality) {
@@ -4983,9 +5476,205 @@
         return tmp.toDataURL('image/jpeg', quality);
       }
 
+      function renderWatermarkControlsUI() {
+        if (el.chkStampMetaWatermark) {
+          el.chkStampMetaWatermark.checked = Boolean(state.watermark.enabled);
+        }
+        if (el.watermarkOptionsWrap) {
+          el.watermarkOptionsWrap.classList.toggle('hidden', !state.watermark.enabled);
+        }
+        document.querySelectorAll('[data-wm-pos]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wmPos === state.watermark.pos);
+        });
+        document.querySelectorAll('[data-wm-size]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wmSize === state.watermark.size);
+        });
+        document.querySelectorAll('[data-wm-style]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wmStyle === state.watermark.style);
+        });
+        if (el.watermarkPreviewText) {
+          const txt = getWatermarkPreviewString();
+          el.watermarkPreviewText.textContent = txt
+            ? `預覽壓印內容：${txt}`
+            : '提示：尚未設定樓層或標籤（可切至「歸檔至專案」點選樓層／標籤後即可壓印）';
+        }
+      }
+
+      function renderSaveTradeControls(db) {
+        const poolTrades = Array.isArray(db.customTrades) ? db.customTrades : [...DEFAULT_CUSTOM_TRADES];
+        const curTrade = state.sharedCtx.trade || poolTrades[0] || '基礎燈具安裝';
+        const displayTrades = curTrade && !poolTrades.includes(curTrade)
+          ? [...poolTrades, curTrade]
+          : poolTrades;
+
+        el.saveTradeSelect.innerHTML = '';
+        displayTrades.forEach(tr => {
+          const opt = document.createElement('option');
+          opt.value = tr;
+          opt.textContent = tr;
+          if (tr === curTrade) opt.selected = true;
+          el.saveTradeSelect.appendChild(opt);
+        });
+        state.sharedCtx.trade = el.saveTradeSelect.value || curTrade;
+
+        const isManage = Boolean(state.sharedCtx.tradeManageOpen);
+        if (el.btnToggleSaveTradeManage) {
+          el.btnToggleSaveTradeManage.className = isManage ? 'btn-primary' : 'btn-secondary';
+          el.btnToggleSaveTradeManage.style.padding = '3px 8px';
+          el.btnToggleSaveTradeManage.style.fontSize = '11px';
+          el.btnToggleSaveTradeManage.textContent = isManage ? '✔ 完成管理' : '⚙️ 管理工種';
+        }
+        if (el.saveTradeManageBox) {
+          el.saveTradeManageBox.classList.toggle('hidden', !isManage);
+        }
+        if (isManage && el.saveTradeManageList) {
+          el.saveTradeManageList.innerHTML = '';
+          poolTrades.forEach((tr, idx) => {
+            const row = document.createElement('div');
+            row.className = `trade-manage-item ${tr === state.sharedCtx.trade ? 'active' : ''}`;
+
+            const nameBtn = document.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'trade-manage-name';
+            nameBtn.textContent = tr;
+            nameBtn.addEventListener('click', () => {
+              state.sharedCtx.trade = tr;
+              persistLastSaveCtx();
+              renderSaveExportSheet();
+            });
+            row.appendChild(nameBtn);
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'trade-act-btn';
+            upBtn.textContent = '↑';
+            upBtn.title = '上移';
+            upBtn.disabled = idx === 0;
+            upBtn.addEventListener('click', async () => {
+              if (idx <= 0) return;
+              await mutateSharedMasterDB((payload) => {
+                if (!Array.isArray(payload.customTrades)) payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
+                const i = payload.customTrades.indexOf(tr);
+                if (i > 0) {
+                  [payload.customTrades[i - 1], payload.customTrades[i]] = [payload.customTrades[i], payload.customTrades[i - 1]];
+                }
+              });
+              renderSaveExportSheet();
+            });
+            row.appendChild(upBtn);
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'trade-act-btn';
+            downBtn.textContent = '↓';
+            downBtn.title = '下移';
+            downBtn.disabled = idx === poolTrades.length - 1;
+            downBtn.addEventListener('click', async () => {
+              if (idx >= poolTrades.length - 1) return;
+              await mutateSharedMasterDB((payload) => {
+                if (!Array.isArray(payload.customTrades)) payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
+                const i = payload.customTrades.indexOf(tr);
+                if (i >= 0 && i < payload.customTrades.length - 1) {
+                  [payload.customTrades[i], payload.customTrades[i + 1]] = [payload.customTrades[i + 1], payload.customTrades[i]];
+                }
+              });
+              renderSaveExportSheet();
+            });
+            row.appendChild(downBtn);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'trade-act-btn';
+            editBtn.textContent = '✏️';
+            editBtn.title = '修改工種名稱';
+            editBtn.addEventListener('click', async () => {
+              const rawNew = prompt('編輯工種名稱（不影響歷史舊紀錄）：', tr);
+              if (!rawNew) return;
+              const newName = rawNew.trim();
+              if (!newName || newName === tr) return;
+              await mutateSharedMasterDB((payload) => {
+                if (!Array.isArray(payload.customTrades)) payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
+                const i = payload.customTrades.indexOf(tr);
+                if (i >= 0) {
+                  if (payload.customTrades.includes(newName)) payload.customTrades.splice(i, 1);
+                  else payload.customTrades[i] = newName;
+                }
+              });
+              if (state.sharedCtx.trade === tr) {
+                state.sharedCtx.trade = newName;
+                persistLastSaveCtx();
+              }
+              renderSaveExportSheet();
+              showToast(`✔ 已更新工種名稱為「${newName}」`, 1200);
+            });
+            row.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'trade-act-btn del';
+            delBtn.textContent = '✕';
+            delBtn.title = '刪除此工種';
+            delBtn.addEventListener('click', async () => {
+              if (!confirm(`確定要從共用工種清單刪除「${tr}」嗎？（歷史舊紀錄不受影響）`)) return;
+              await mutateSharedMasterDB((payload) => {
+                if (!Array.isArray(payload.customTrades)) payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
+                payload.customTrades = payload.customTrades.filter(x => x !== tr);
+              });
+              if (state.sharedCtx.trade === tr) {
+                const remain = (state.sharedDbCache?.customTrades || []);
+                state.sharedCtx.trade = remain[0] || '';
+                persistLastSaveCtx();
+              }
+              renderSaveExportSheet();
+              showToast(`已刪除工種「${tr}」`, 1200);
+            });
+            row.appendChild(delBtn);
+
+            el.saveTradeManageList.appendChild(row);
+          });
+        }
+      }
+
+      function renderExportModeUI() {
+        const isLocal = state.exportMode === 'local';
+        if (el.btnExportModeLocal) el.btnExportModeLocal.classList.toggle('active', isLocal);
+        if (el.btnExportModeProject) el.btnExportModeProject.classList.toggle('active', !isLocal);
+        if (el.exportPanelLocal) el.exportPanelLocal.classList.toggle('hidden', !isLocal);
+        if (el.exportPanelProject) el.exportPanelProject.classList.toggle('hidden', isLocal);
+
+        // Mount single reusable watermark control box into active panel host
+        if (el.watermarkControlBox) {
+          const targetHost = isLocal ? el.localWatermarkHost : el.projectWatermarkHost;
+          if (targetHost && el.watermarkControlBox.parentElement !== targetHost) {
+            targetHost.appendChild(el.watermarkControlBox);
+          }
+        }
+        if (isLocal && !state.userEditedFilename && el.localExportFilenameInput) {
+          const detected = resolveCanvasArchiveDate();
+          el.localExportFilenameInput.value = buildExportFilename(state.userOverrodeDate ? state.sharedCtx.date : detected.date);
+        }
+        renderWatermarkControlsUI();
+      }
+
       function renderSaveExportSheet() {
         const db = state.sharedDbCache || createDefaultMasterPayload();
         const projects = db.projects || [];
+
+        // Sync detected shooting date badge on both modes
+        const detected = resolveCanvasArchiveDate();
+        const badgeClass = `date-source-badge ${detected.tone === 'warn' ? 'warn' : (detected.tone === 'info' ? 'info' : '')}`;
+        if (el.saveDateSourceBadge) {
+          el.saveDateSourceBadge.className = state.userOverrodeDate ? 'date-source-badge info' : badgeClass;
+          el.saveDateSourceBadge.textContent = state.userOverrodeDate
+            ? `✏️ 手動指定日期：${state.sharedCtx.date || detected.date}`
+            : detected.badge;
+        }
+        if (el.localDateSourceBadge) {
+          el.localDateSourceBadge.className = badgeClass;
+          el.localDateSourceBadge.textContent = detected.badge;
+        }
+
+        renderExportModeUI();
 
         // Option 1.A: Edit-Return Banner (Overwrite Original vs Keep Original & Append New)
         if (el.saveEditReturnBox) {
@@ -5035,8 +5724,26 @@
         el.btnSaveTypeProgress.className = `save-type-btn ${!isIssue ? 'active-prog' : ''}`;
         el.btnSaveTypeIssue.className = `save-type-btn ${isIssue ? 'active-issue' : ''}`;
         el.saveDateInput.value = state.sharedCtx.date || todayISO();
-        el.saveTradeSelect.value = state.sharedCtx.trade || '基礎燈具安裝';
+        renderSaveTradeControls(db);
+        // Sync Floor input + Watermark preview after all state fields are populated
         el.saveFloorInput.value = state.sharedCtx.floor || '';
+        renderWatermarkControlsUI();
+
+        // Advanced collapsible panel state (Option 3.A)
+        const advOpen = Boolean(state.sharedCtx.advancedOpen);
+        if (el.saveAdvancedPanel) el.saveAdvancedPanel.classList.toggle('hidden', !advOpen);
+        if (el.btnToggleSaveAdvanced) {
+          const firstSpan = el.btnToggleSaveAdvanced.querySelector('span:first-child');
+          if (firstSpan) {
+            firstSpan.textContent = advOpen
+              ? '▾ 收合進階設定（工種分類／寫入目標／備註／浮水印）'
+              : '▸ 更多進階設定（工種分類／寫入目標／備註／浮水印）';
+          }
+        }
+        if (el.saveAdvSummaryText) {
+          const wmTxt = state.watermark.enabled ? '・已開浮水印' : '';
+          el.saveAdvSummaryText.textContent = `${state.sharedCtx.trade || '基礎燈具安裝'}${wmTxt}`;
+        }
 
         const proj = projects.find(p => p.id === state.sharedCtx.projectId) || projects[0] || null;
 
@@ -5253,7 +5960,18 @@
           return;
         }
         await readSharedMasterDB();
-        if (!state.sharedCtx.date) state.sharedCtx.date = todayISO();
+        const detected = resolveCanvasArchiveDate();
+        if (!state.userOverrodeDate || !state.sharedCtx.date) {
+          state.sharedCtx.date = detected.date;
+        }
+        // If editing an existing photo launched from Project Manager, default directly to Project Archive tab
+        if (state.editReturn) {
+          state.exportMode = 'project';
+        }
+        state.userEditedFilename = false;
+        if (el.localExportFilenameInput) {
+          el.localExportFilenameInput.value = buildExportFilename(detected.date);
+        }
         renderSaveExportSheet();
         el.saveExportModal.classList.remove('hidden');
       }
@@ -5434,7 +6152,11 @@
       async function exportCanvasToLocalFile() {
         const watermarkText = buildOptionalWatermarkText();
         const out = buildExportCanvas(watermarkText);
-        const suggestedName = buildExportFilename();
+        let suggestedName = (el.localExportFilenameInput?.value || '').trim() || buildExportFilename();
+        suggestedName = suggestedName.replace(/[\\/:*?"<>|]+/g, '_');
+        if (!/\.jpe?g$/i.test(suggestedName)) {
+          suggestedName = suggestedName.replace(/\.[^/.]+$/, '') + '.jpg';
+        }
         el.saveExportModal.classList.add('hidden');
 
         if (isDesktopDevice()) {
@@ -5443,32 +6165,28 @@
               const fileHandle = await window.showSaveFilePicker({
                 suggestedName,
                 types: [
-                  { description: 'PNG 圖片', accept: { 'image/png': ['.png'] } },
-                  { description: 'JPEG 圖片', accept: { 'image/jpeg': ['.jpg', '.jpeg'] } }
+                  { description: 'JPEG 高畫質圖片 (.jpg)', accept: { 'image/jpeg': ['.jpg', '.jpeg'] } }
                 ]
               });
-              const chosenName = (fileHandle.name || suggestedName).toLowerCase();
-              const isJpeg = chosenName.endsWith('.jpg') || chosenName.endsWith('.jpeg');
-              const mimeType = isJpeg ? 'image/jpeg' : 'image/png';
-              const blob = await canvasToBlobAsync(out, mimeType, isJpeg ? 0.92 : undefined);
+              const blob = await canvasToBlobAsync(out, 'image/jpeg', 0.95);
               if (!blob) return;
               const writable = await fileHandle.createWritable();
               await writable.write(blob);
               await writable.close();
-              showToast('已儲存圖片至本機', 1400);
+              showToast('✔ 已儲存高畫質 JPG 圖片至本機', 1400);
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') return;
             }
           }
-          const blob = await canvasToBlobAsync(out, 'image/png');
+          const blob = await canvasToBlobAsync(out, 'image/jpeg', 0.95);
           if (!blob) return;
           triggerDirectDownload(blob, suggestedName);
-          showToast('已開始下載圖片', 1400);
+          showToast('✔ 已開始下載高畫質 JPG 圖片', 1400);
           return;
         }
 
-        const blob = await canvasToBlobAsync(out, 'image/png');
+        const blob = await canvasToBlobAsync(out, 'image/jpeg', 0.95);
         if (!blob) return;
         state.exportBlob = blob;
         state.exportFilename = suggestedName;
@@ -5483,6 +6201,68 @@
 
       // Unified Save / Export Button & Sheet Events
       el.btnExport.addEventListener('click', openSaveExportModal);
+      el.btnExportModeLocal.addEventListener('click', () => {
+        state.exportMode = 'local';
+        try { localStorage.setItem(STORAGE_EXPORT_MODE_KEY, 'local'); } catch (_) {}
+        renderExportModeUI();
+      });
+      el.btnExportModeProject.addEventListener('click', () => {
+        state.exportMode = 'project';
+        try { localStorage.setItem(STORAGE_EXPORT_MODE_KEY, 'project'); } catch (_) {}
+        renderExportModeUI();
+      });
+      el.localExportFilenameInput.addEventListener('input', () => {
+        state.userEditedFilename = true;
+      });
+      el.btnToggleSaveAdvanced.addEventListener('click', () => {
+        state.sharedCtx.advancedOpen = !state.sharedCtx.advancedOpen;
+        renderSaveExportSheet();
+      });
+      el.btnToggleSaveTradeManage.addEventListener('click', () => {
+        state.sharedCtx.tradeManageOpen = !state.sharedCtx.tradeManageOpen;
+        renderSaveExportSheet();
+      });
+      const handleSaveAddTrade = async () => {
+        const txt = (el.saveNewTradeInput?.value || '').trim();
+        if (!txt) return;
+        await mutateSharedMasterDB((payload) => {
+          if (!Array.isArray(payload.customTrades)) payload.customTrades = [...DEFAULT_CUSTOM_TRADES];
+          if (!payload.customTrades.includes(txt)) payload.customTrades.push(txt);
+        });
+        state.sharedCtx.trade = txt;
+        if (el.saveNewTradeInput) el.saveNewTradeInput.value = '';
+        persistLastSaveCtx();
+        renderSaveExportSheet();
+        showToast(`✔ 已新增共用工種「${txt}」`, 1200);
+      };
+      el.btnSaveAddTrade.addEventListener('click', handleSaveAddTrade);
+      el.saveNewTradeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSaveAddTrade();
+        }
+      });
+      document.querySelectorAll('[data-wm-pos]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.watermark.pos = btn.dataset.wmPos;
+          persistWatermarkCfg();
+          renderWatermarkControlsUI();
+        });
+      });
+      document.querySelectorAll('[data-wm-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.watermark.size = btn.dataset.wmSize;
+          persistWatermarkCfg();
+          renderWatermarkControlsUI();
+        });
+      });
+      document.querySelectorAll('[data-wm-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.watermark.style = btn.dataset.wmStyle;
+          persistWatermarkCfg();
+          renderWatermarkControlsUI();
+        });
+      });
       el.btnEditModeOverwrite.addEventListener('click', () => {
         if (state.editReturn) {
           state.editReturn.saveMode = 'overwrite';
@@ -5533,16 +6313,23 @@
       });
       el.saveDateInput.addEventListener('change', (e) => {
         state.sharedCtx.date = e.target.value || todayISO();
+        state.userOverrodeDate = true;
         state.sharedCtx.targetRecordId = '';
         renderSaveExportSheet();
       });
       el.saveTradeSelect.addEventListener('change', (e) => {
         state.sharedCtx.trade = e.target.value;
         persistLastSaveCtx();
+        renderSaveExportSheet();
       });
       el.saveFloorInput.addEventListener('input', (e) => {
         state.sharedCtx.floor = e.target.value.trim().toUpperCase();
         persistLastSaveCtx();
+        if (isLocal && !state.userEditedFilename && el.localExportFilenameInput) {
+          const detected = resolveCanvasArchiveDate();
+          el.localExportFilenameInput.value = buildExportFilename(state.userOverrodeDate ? state.sharedCtx.date : detected.date);
+        }
+        renderWatermarkControlsUI();
       });
       el.saveTargetRecordSelect.addEventListener('change', (e) => {
         state.sharedCtx.targetRecordId = e.target.value;
@@ -5581,9 +6368,13 @@
         showToast(`✔ 已新增共用標籤 #${txt}`, 1200);
       });
       el.chkStampMetaWatermark.addEventListener('change', () => {
-        try {
-          localStorage.setItem(STORAGE_STAMP_WM_KEY, el.chkStampMetaWatermark.checked ? '1' : '0');
-        } catch (_) {}
+        state.watermark.enabled = Boolean(el.chkStampMetaWatermark.checked);
+        persistWatermarkCfg();
+        renderWatermarkControlsUI();
+        if (el.saveAdvSummaryText) {
+          const wmTxt = state.watermark.enabled ? '・已開浮水印' : '';
+          el.saveAdvSummaryText.textContent = `${state.sharedCtx.trade || '基礎燈具安裝'}${wmTxt}`;
+        }
       });
       el.btnSaveStayCanvas.addEventListener('click', () => saveCanvasToSharedProjectDB(false));
       el.btnSaveGoCalendar.addEventListener('click', () => saveCanvasToSharedProjectDB(true));
@@ -5598,7 +6389,8 @@
 
       el.btnExportShare.addEventListener('click', async () => {
         if (!state.exportBlob) return;
-        const file = new File([state.exportBlob], state.exportFilename, { type: 'image/png' });
+        const mime = state.exportBlob.type || 'image/jpeg';
+        const file = new File([state.exportBlob], state.exportFilename, { type: mime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
@@ -5631,8 +6423,11 @@
           source: null,
           width: 1600,
           height: 1100,
-          name: '尚未匯入底圖'
+          name: '尚未匯入底圖',
+          photoIsoDate: '',
+          photoDateSource: ''
         };
+        state.userOverrodeDate = false;
         state.exif.missingGps = false;
         state.layers = [];
         state.selectedLayerId = null;
