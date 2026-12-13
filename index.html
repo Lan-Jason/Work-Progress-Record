@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.9</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.11</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -614,13 +614,10 @@
     .tool-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 4px;
-      overflow-x: auto;
       padding: 2px 1px;
-      scrollbar-width: none;
     }
-
-    .tool-row::-webkit-scrollbar { display: none; }
 
     .tool-btn {
       flex: 1 0 auto;
@@ -830,6 +827,28 @@
         padding: 4px 2px;
         gap: 3px;
       }
+      .draw-subbar {
+        padding: 4px 6px;
+      }
+      .tool-row {
+        gap: 3px;
+      }
+      .tool-btn {
+        min-width: 32px;
+        padding: 3px 5px;
+        font-size: 11px;
+      }
+      .ui-tier-btn {
+        padding: 3px 6px;
+        font-size: 11px;
+      }
+      .ann-action-group {
+        gap: 3px;
+      }
+      .ann-act-btn {
+        padding: 3px 5px;
+        font-size: 11px;
+      }
     }
 
     /* ==================== 5. JS-Driven Landscape 3-Column Layout ==================== */
@@ -941,60 +960,63 @@
       height: 17px;
     }
 
-    /* Right Sidebar (Draw Mode) */
+    /* Right Sidebar (Draw Mode — Compact 2-Column Layout that Fits 390px Landscape Height Zero-Overflow) */
     body.is-landscape .draw-subbar {
       grid-column: 3;
       grid-row: 1;
-      width: calc(96px + env(safe-area-inset-right));
-      padding: 7px calc(6px + env(safe-area-inset-right)) 7px 6px;
+      width: calc(114px + env(safe-area-inset-right));
+      padding: 5px calc(5px + env(safe-area-inset-right)) 5px 5px;
       border-left: 1px solid var(--border);
       border-bottom: none;
       overflow-y: auto;
       overflow-x: hidden;
-      gap: 7px;
+      gap: 5px;
       justify-content: flex-start;
     }
     body.is-landscape .draw-subbar::-webkit-scrollbar { display: none; }
     body.is-landscape .tool-row {
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       flex-shrink: 0;
       overflow: visible;
       padding: 0;
-      gap: 5px;
+      gap: 4px;
     }
     body.is-landscape .tool-btn {
       flex: none;
       width: 100%;
       min-width: 0;
-      min-height: 36px;
-      padding: 7px 4px;
-      font-size: 12px;
-      border-radius: 8px;
+      min-height: 28px;
+      padding: 4px 2px;
+      font-size: 11px;
+      border-radius: 7px;
     }
     body.is-landscape .ui-tier-btn {
+      grid-column: 1 / -1;
       width: 100%;
-      min-height: 34px;
-      padding: 6px 4px;
-      font-size: 12px;
-      border-radius: 8px;
+      min-height: 26px;
+      padding: 4px 4px;
+      font-size: 11px;
+      border-radius: 7px;
     }
     body.is-landscape .tool-sep {
-      width: 100%;
-      height: 1px;
-      margin: 2px 0;
+      display: none;
     }
     body.is-landscape .ann-action-group {
+      grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
       gap: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #1e293b;
     }
     body.is-landscape .ann-act-btn {
       width: 100%;
-      min-height: 34px;
-      padding: 6px 2px;
+      min-height: 26px;
+      padding: 4px 2px;
       font-size: 11px;
-      border-radius: 8px;
+      border-radius: 7px;
     }
     body.is-landscape #btnAnnEditText {
       grid-column: 1 / -1;
@@ -1003,31 +1025,32 @@
       flex-direction: column;
       flex-shrink: 0;
       align-items: stretch;
-      gap: 8px;
-      padding-top: 7px;
+      gap: 6px;
+      padding-top: 5px;
       border-top: 1px solid #1e293b;
     }
     body.is-landscape .swatch-group {
       display: grid;
-      grid-template-columns: repeat(3, 24px);
+      grid-template-columns: repeat(4, 20px);
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      padding: 1px 0;
     }
     body.is-landscape .swatch {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
     }
     body.is-landscape .size-stepper {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      gap: 5px;
       width: 100%;
     }
     body.is-landscape .step-btn {
       width: 100%;
-      height: 52px;
-      font-size: 26px;
-      border-radius: 10px;
+      height: 40px;
+      font-size: 22px;
+      border-radius: 8px;
     }
 
     /* Right Sidebar (Layer Mode when layer selected) */
@@ -2240,7 +2263,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.9</span>
+          <span class="version-badge" title="程式版本">v3.11</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -2737,7 +2760,10 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.9';
+      const APP_VERSION = 'v3.11';
+      const MEDIA_KEY_PREFIX = 'media_';
+      const MEDIA_URI_PREFIX = 'idb://';
+      const EMPTY_THUMB_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
@@ -4561,6 +4587,132 @@
         });
       }
 
+      function yieldToMain() {
+        return new Promise((resolve) => setTimeout(resolve, 0));
+      }
+
+      async function putSharedMediaBlob(mediaId, blob, width = 0, height = 0) {
+        if (!mediaId || !blob) return;
+        const db = await openSharedDB();
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+            tx.objectStore(UNIFIED_STORE).put({
+              id: MEDIA_KEY_PREFIX + mediaId,
+              blob,
+              width,
+              height,
+              updatedAt: Date.now()
+            });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('Media write aborted'));
+          });
+        } finally {
+          db.close();
+        }
+      }
+
+      async function putSharedMediaBatch(entries) {
+        if (!Array.isArray(entries) || entries.length === 0) return;
+        const db = await openSharedDB();
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+            const store = tx.objectStore(UNIFIED_STORE);
+            const now = Date.now();
+            entries.forEach((e) => {
+              if (!e || !e.mediaId || !e.blob) return;
+              store.put({
+                id: MEDIA_KEY_PREFIX + e.mediaId,
+                blob: e.blob,
+                width: e.width || 0,
+                height: e.height || 0,
+                updatedAt: now
+              });
+            });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error || new Error('Batch media write aborted'));
+          });
+        } finally {
+          db.close();
+        }
+      }
+
+      async function getSharedMediaBlob(mediaId) {
+        if (!mediaId) return null;
+        try {
+          const db = await openSharedDB();
+          try {
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction(UNIFIED_STORE, 'readonly');
+              const req = tx.objectStore(UNIFIED_STORE).get(MEDIA_KEY_PREFIX + mediaId);
+              req.onsuccess = () => resolve(req.result && req.result.blob ? req.result.blob : null);
+              req.onerror = () => reject(req.error);
+            });
+          } finally {
+            db.close();
+          }
+        } catch (err) {
+          console.warn('getSharedMediaBlob failed:', err);
+          return null;
+        }
+      }
+
+      function extractSharedMediaId(itemOrUrl) {
+        if (!itemOrUrl) return '';
+        if (typeof itemOrUrl === 'string') {
+          return itemOrUrl.startsWith(MEDIA_URI_PREFIX) ? itemOrUrl.slice(MEDIA_URI_PREFIX.length) : '';
+        }
+        if (itemOrUrl.mediaId) return String(itemOrUrl.mediaId);
+        const u = itemOrUrl.url || itemOrUrl.dataUrl || '';
+        return typeof u === 'string' && u.startsWith(MEDIA_URI_PREFIX) ? u.slice(MEDIA_URI_PREFIX.length) : '';
+      }
+
+      const sharedMediaUrlCache = new Map();
+      const SHARED_MEDIA_CACHE_MAX = 50;
+
+      async function resolveSharedImageSrc(itemOrUrl) {
+        if (!itemOrUrl) return '';
+        const mediaId = extractSharedMediaId(itemOrUrl);
+        if (mediaId) {
+          if (sharedMediaUrlCache.has(mediaId)) {
+            const cached = sharedMediaUrlCache.get(mediaId);
+            sharedMediaUrlCache.delete(mediaId);
+            sharedMediaUrlCache.set(mediaId, cached);
+            return cached;
+          }
+          const blob = await getSharedMediaBlob(mediaId);
+          if (blob) {
+            const objUrl = URL.createObjectURL(blob);
+            sharedMediaUrlCache.set(mediaId, objUrl);
+            if (sharedMediaUrlCache.size > SHARED_MEDIA_CACHE_MAX) {
+              const oldestKey = sharedMediaUrlCache.keys().next().value;
+              const oldestUrl = sharedMediaUrlCache.get(oldestKey);
+              sharedMediaUrlCache.delete(oldestKey);
+              try { URL.revokeObjectURL(oldestUrl); } catch (_) {}
+            }
+            return objUrl;
+          }
+          if (typeof itemOrUrl === 'object' && itemOrUrl.thumbUrl) return itemOrUrl.thumbUrl;
+          return '';
+        }
+        if (typeof itemOrUrl === 'string') return itemOrUrl;
+        return itemOrUrl.dataUrl || itemOrUrl.url || itemOrUrl.thumbUrl || '';
+      }
+
+      function attachSharedMediaImg(imgEl, itemOrUrl) {
+        if (!imgEl) return;
+        const reqId = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
+        imgEl.dataset.mediaReqId = reqId;
+        resolveSharedImageSrc(itemOrUrl).then((src) => {
+          if (src && imgEl.dataset.mediaReqId === reqId) {
+            imgEl.src = src;
+          }
+        });
+      }
+
       function createDefaultMasterPayload() {
         return {
           version: '3.2',
@@ -5143,7 +5295,9 @@
               imgId: im.id || `${fp.id}_${idx}`,
               name: im.name || fp.name || `CAD圖 ${idx + 1}`,
               tags: imTags,
-              dataUrl: im.dataUrl
+              mediaId: im.mediaId || '',
+              dataUrl: im.dataUrl,
+              thumbUrl: im.thumbUrl || ''
             });
           });
         });
@@ -5201,8 +5355,10 @@
         matched.forEach(it => {
           const card = document.createElement('div');
           card.className = 'cad-lib-card';
+          const hasMediaId = Boolean(extractSharedMediaId(it));
+          const initialThumb = it.thumbUrl || (!hasMediaId && it.dataUrl ? it.dataUrl : EMPTY_THUMB_PIXEL);
           card.innerHTML = `
-            <img class="cad-lib-thumb" src="${it.dataUrl}" alt="${it.name}" />
+            <img class="cad-lib-thumb" src="${initialThumb}" alt="${it.name}" loading="lazy" decoding="async" />
             <div class="cad-lib-meta">
               <div class="cad-lib-name" title="${it.name}">${it.name}</div>
               <div class="cad-lib-badges">
@@ -5211,10 +5367,18 @@
               </div>
             </div>
           `;
+          if (!it.thumbUrl && hasMediaId) {
+            attachSharedMediaImg(card.querySelector('img'), it);
+          }
           card.addEventListener('click', async () => {
             clearBatchQueue();
             state.editReturn = null;
-            await loadBaseImageSource(it.dataUrl, `[${it.floor}] ${it.name}`, {
+            const resolvedSrc = await resolveSharedImageSrc(it);
+            if (!resolvedSrc) {
+              showToast('⚠ 無法讀取該 CAD 底圖影像，請重新儲存底圖', 2000);
+              return;
+            }
+            await loadBaseImageSource(resolvedSrc, `[${it.floor}] ${it.name}`, {
               baseKind: 'cad',
               projectId: proj ? proj.id : '',
               floorplanId: it.fpId,
@@ -6136,11 +6300,54 @@
         const tmp = document.createElement('canvas');
         tmp.width = w;
         tmp.height = h;
-        const g = tmp.getContext('2d');
-        g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, w, h);
-        g.drawImage(srcCanvas, 0, 0, w, h);
-        return tmp.toDataURL('image/jpeg', quality);
+        try {
+          const g = tmp.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, w, h);
+          g.drawImage(srcCanvas, 0, 0, w, h);
+          return tmp.toDataURL('image/jpeg', quality);
+        } finally {
+          tmp.width = 0;
+          tmp.height = 0;
+        }
+      }
+
+      async function canvasToBlobAndThumb(srcCanvas, maxDim = 1600, quality = 0.82, thumbMax = 160, thumbQuality = 0.62) {
+        let w = srcCanvas.width;
+        let h = srcCanvas.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        const tmp = document.createElement('canvas');
+        tmp.width = w;
+        tmp.height = h;
+        const thumbCanvas = document.createElement('canvas');
+        try {
+          const g = tmp.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, w, h);
+          g.drawImage(srcCanvas, 0, 0, w, h);
+          const blob = await canvasToBlobAsync(tmp, 'image/jpeg', quality);
+
+          const tScale = Math.min(1, thumbMax / Math.max(w, h));
+          const tw = Math.max(1, Math.round(w * tScale));
+          const th = Math.max(1, Math.round(h * tScale));
+          thumbCanvas.width = tw;
+          thumbCanvas.height = th;
+          const tg = thumbCanvas.getContext('2d');
+          tg.fillStyle = '#ffffff';
+          tg.fillRect(0, 0, tw, th);
+          tg.drawImage(tmp, 0, 0, tw, th);
+          const thumbUrl = thumbCanvas.toDataURL('image/jpeg', thumbQuality);
+          return { blob, thumbUrl, width: w, height: h };
+        } finally {
+          tmp.width = 0;
+          tmp.height = 0;
+          thumbCanvas.width = 0;
+          thumbCanvas.height = 0;
+        }
       }
 
       function renderWatermarkControlsUI() {
@@ -6675,7 +6882,28 @@
       async function saveCanvasToSharedProjectDB(goToCalendar = false) {
         const watermarkText = buildOptionalWatermarkText();
         const outCanvas = buildExportCanvas(watermarkText);
-        const compressedDataUrl = canvasToCompressedJpegDataUrl(outCanvas, 1600, 0.85);
+        let mediaRes = null;
+        try {
+          mediaRes = await canvasToBlobAndThumb(outCanvas, 1600, 0.82);
+        } finally {
+          outCanvas.width = 0;
+          outCanvas.height = 0;
+        }
+        if (!mediaRes || !mediaRes.blob) {
+          showToast('⚠ 影像壓縮失敗，請再試一次', 2000);
+          return;
+        }
+        const mediaId = genId('med');
+        try {
+          await putSharedMediaBlob(mediaId, mediaRes.blob, mediaRes.width, mediaRes.height);
+        } catch (err) {
+          if (err && err.name === 'QuotaExceededError') {
+            alert('瀏覽器儲存空間不足（QuotaExceededError），請先備份並清理舊專案後再試。');
+          } else {
+            alert('寫入相片至共用資料庫失敗：' + (err?.message || err));
+          }
+          return;
+        }
 
         const targetProjId = el.saveProjSelect.value || state.sharedCtx.projectId;
         const type = state.sharedCtx.recordType || 'progress';
@@ -6711,7 +6939,9 @@
 
           const photoObj = {
             id: genId('cadph'),
-            url: compressedDataUrl,
+            mediaId,
+            url: MEDIA_URI_PREFIX + mediaId,
+            thumbUrl: mediaRes.thumbUrl,
             floor,
             tags,
             source: 'cad'
@@ -6909,7 +7139,13 @@
             it.annotations,
             meta.watermarkText
           );
-          const blob = await canvasToBlobAsync(outCanvas, 'image/jpeg', 0.95);
+          let blob = null;
+          try {
+            blob = await canvasToBlobAsync(outCanvas, 'image/jpeg', 0.95);
+          } finally {
+            outCanvas.width = 0;
+            outCanvas.height = 0;
+          }
           if (!blob) continue;
           let fname = buildFilenameWithMeta(meta.date, meta.floor, meta.tags, String(i + 1).padStart(2, '0'));
           let dedup = 2;
@@ -6923,6 +7159,7 @@
           it.exportedLocal = true;
           it.floor = meta.floor;
           it.tags = [...meta.tags];
+          await yieldToMain();
         }
         renderBatchStrip();
 
@@ -6990,128 +7227,171 @@
         const noteText = (el.saveNoteInput.value || '').trim();
 
         el.saveExportModal.classList.add('hidden');
-        showToast(`正在依各張拍照日期歸檔 ${items.length} 張照片...`, 0);
+        showToast(`正在低記憶體分批壓縮並歸檔 ${items.length} 張照片...`, 0);
 
         const renderedList = [];
-        for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
-          const outCanvas = buildExportCanvasForItem(
-            { source: it.source, width: it.width, height: it.height },
-            it.layers,
-            it.annotations,
-            meta.watermarkText
-          );
-          const compressedDataUrl = canvasToCompressedJpegDataUrl(outCanvas, 1600, 0.85);
-          renderedList.push({
-            item: it,
-            date: meta.date,
-            floor: meta.floor || fallbackFloor,
-            tags: meta.tags,
-            url: compressedDataUrl
-          });
-        }
+        const pendingMediaBatch = [];
+        const CHUNK_SIZE = 15;
 
-        const dateSet = new Set();
-        let savedProjName = '專案';
-
-        await mutateSharedMasterDB((payload) => {
-          renderedList.forEach(r => {
-            r.tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
-          });
-
-          let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
-          if (!proj) {
-            const firstDate = renderedList[0]?.date || todayISO();
-            proj = {
-              id: genId('proj'),
-              name: '預設工程專案',
-              location: '',
-              startDate: firstDate,
-              endDate: firstDate,
-              status: '進行中',
-              createdAt: Date.now(),
-              floorplans: [],
-              records: []
-            };
-            payload.projects.unshift(proj);
-          }
-          if (!Array.isArray(proj.records)) proj.records = [];
-          savedProjName = proj.name;
-
-          // Group batch items by each photo's own EXIF/file shooting date
-          const byDate = new Map();
-          renderedList.forEach(r => {
-            dateSet.add(r.date);
-            if (!byDate.has(r.date)) byDate.set(r.date, []);
-            byDate.get(r.date).push(r);
-          });
-
-          let maxIssueNum = 0;
-          proj.records.filter(r => r.type === 'issue').forEach(r => {
-            const m = String(r.issueCode || '').match(/(\d+)/);
-            if (m) maxIssueNum = Math.max(maxIssueNum, parseInt(m[1], 10));
-          });
-
-          byDate.forEach((groupItems, recDate) => {
-            const groupFloors = Array.from(new Set(groupItems.flatMap(g => parseFloorTokens(g.floor))));
-            const photoObjs = groupItems.map(g => ({
-              id: genId('cadph'),
-              url: g.url,
-              floor: g.floor,
-              tags: [...g.tags],
-              source: 'cad'
-            }));
-
-            // Reuse existing same-date & same-type & same-trade record if present; otherwise create a clean new record for that shooting date
-            let targetRec = proj.records.find(r => r.date === recDate && r.type === type && r.trade === trade);
-            if (targetRec) {
-              if (!Array.isArray(targetRec.beforePhotos)) targetRec.beforePhotos = [];
-              targetRec.beforePhotos.push(...photoObjs);
-              const mergedFloors = Array.from(new Set([...parseFloorTokens(targetRec.floor), ...groupFloors]));
-              if (mergedFloors.length > 0) targetRec.floor = mergedFloors.join('、');
-              if (noteText && !String(targetRec.note || '').includes(noteText)) {
-                targetRec.note = targetRec.note ? `${targetRec.note}\n${noteText}` : noteText;
-              }
-            } else {
-              const floorStr = groupFloors.join('、') || fallbackFloor;
-              const nextCode = `#${String(++maxIssueNum).padStart(3, '0')}`;
-              targetRec = {
-                id: genId('rec'),
-                type,
-                date: recDate,
-                floor: floorStr,
-                floorplanId: '',
-                floorplanName: '畫布批次標註現場相片',
-                trade,
-                summary: type === 'progress' ? (noteText || `${floorStr} ${trade}施作`) : '',
-                progressStatus: type === 'progress' ? '施作中' : '',
-                issueCode: type === 'issue' ? nextCode : '',
-                assignee: '',
-                severity: type === 'issue' ? '一般' : '',
-                issueStatus: type === 'issue' ? '待處理' : '',
-                resolvedDate: '',
-                note: noteText,
-                beforePhotos: photoObjs,
-                afterPhotos: [],
-                createdAt: Date.now()
-              };
-              proj.records.unshift(targetRec);
+        try {
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
+            showToast(`⏳ 正在壓縮並歸檔 ${i + 1} / ${items.length} 張...`, 0);
+            const outCanvas = buildExportCanvasForItem(
+              { source: it.source, width: it.width, height: it.height },
+              it.layers,
+              it.annotations,
+              meta.watermarkText
+            );
+            let mediaRes = null;
+            try {
+              mediaRes = await canvasToBlobAndThumb(outCanvas, 1600, 0.82);
+            } finally {
+              outCanvas.width = 0;
+              outCanvas.height = 0;
             }
+            if (mediaRes && mediaRes.blob) {
+              const mediaId = genId('med');
+              pendingMediaBatch.push({ mediaId, blob: mediaRes.blob, width: mediaRes.width, height: mediaRes.height });
+              renderedList.push({
+                item: it,
+                date: meta.date,
+                floor: meta.floor || fallbackFloor,
+                tags: meta.tags,
+                mediaId,
+                url: MEDIA_URI_PREFIX + mediaId,
+                thumbUrl: mediaRes.thumbUrl
+              });
+            }
+            if (pendingMediaBatch.length >= CHUNK_SIZE) {
+              await putSharedMediaBatch(pendingMediaBatch);
+              pendingMediaBatch.length = 0;
+            }
+            await yieldToMain();
+          }
+
+          if (pendingMediaBatch.length > 0) {
+            await putSharedMediaBatch(pendingMediaBatch);
+            pendingMediaBatch.length = 0;
+          }
+
+          if (renderedList.length === 0) {
+            showToast('沒有可歸檔的有效相片', 1800);
+            return;
+          }
+
+          const dateSet = new Set();
+          let savedProjName = '專案';
+
+          await mutateSharedMasterDB((payload) => {
+            renderedList.forEach(r => {
+              r.tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
+            });
+
+            let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
+            if (!proj) {
+              const firstDate = renderedList[0]?.date || todayISO();
+              proj = {
+                id: genId('proj'),
+                name: '預設工程專案',
+                location: '',
+                startDate: firstDate,
+                endDate: firstDate,
+                status: '進行中',
+                createdAt: Date.now(),
+                floorplans: [],
+                records: []
+              };
+              payload.projects.unshift(proj);
+            }
+            if (!Array.isArray(proj.records)) proj.records = [];
+            savedProjName = proj.name;
+
+            // Group batch items by each photo's own EXIF/file shooting date
+            const byDate = new Map();
+            renderedList.forEach(r => {
+              dateSet.add(r.date);
+              if (!byDate.has(r.date)) byDate.set(r.date, []);
+              byDate.get(r.date).push(r);
+            });
+
+            let maxIssueNum = 0;
+            proj.records.filter(r => r.type === 'issue').forEach(r => {
+              const m = String(r.issueCode || '').match(/(\d+)/);
+              if (m) maxIssueNum = Math.max(maxIssueNum, parseInt(m[1], 10));
+            });
+
+            byDate.forEach((groupItems, recDate) => {
+              const groupFloors = Array.from(new Set(groupItems.flatMap(g => parseFloorTokens(g.floor))));
+              const photoObjs = groupItems.map(g => ({
+                id: genId('cadph'),
+                mediaId: g.mediaId,
+                url: g.url,
+                thumbUrl: g.thumbUrl,
+                floor: g.floor,
+                tags: [...g.tags],
+                source: 'cad'
+              }));
+
+              // Reuse existing same-date & same-type & same-trade record if present; otherwise create a clean new record for that shooting date
+              let targetRec = proj.records.find(r => r.date === recDate && r.type === type && r.trade === trade);
+              if (targetRec) {
+                if (!Array.isArray(targetRec.beforePhotos)) targetRec.beforePhotos = [];
+                targetRec.beforePhotos.push(...photoObjs);
+                const mergedFloors = Array.from(new Set([...parseFloorTokens(targetRec.floor), ...groupFloors]));
+                if (mergedFloors.length > 0) targetRec.floor = mergedFloors.join('、');
+                if (noteText && !String(targetRec.note || '').includes(noteText)) {
+                  targetRec.note = targetRec.note ? `${targetRec.note}\n${noteText}` : noteText;
+                }
+              } else {
+                const floorStr = groupFloors.join('、') || fallbackFloor;
+                const nextCode = `#${String(++maxIssueNum).padStart(3, '0')}`;
+                targetRec = {
+                  id: genId('rec'),
+                  type,
+                  date: recDate,
+                  floor: floorStr,
+                  floorplanId: '',
+                  floorplanName: '畫布批次標註現場相片',
+                  trade,
+                  summary: type === 'progress' ? (noteText || `${floorStr} ${trade}施作`) : '',
+                  progressStatus: type === 'progress' ? '施作中' : '',
+                  issueCode: type === 'issue' ? nextCode : '',
+                  assignee: '',
+                  severity: type === 'issue' ? '一般' : '',
+                  issueStatus: type === 'issue' ? '待處理' : '',
+                  resolvedDate: '',
+                  note: noteText,
+                  beforePhotos: photoObjs,
+                  afterPhotos: [],
+                  createdAt: Date.now()
+                };
+                proj.records.unshift(targetRec);
+              }
+            });
+
+            payload.currentProjectId = proj.id;
+            const sortedDates = Array.from(dateSet).sort();
+            if (sortedDates.length > 0) payload.selectedDate = sortedDates[sortedDates.length - 1];
           });
 
-          payload.currentProjectId = proj.id;
-          const sortedDates = Array.from(dateSet).sort();
-          if (sortedDates.length > 0) payload.selectedDate = sortedDates[sortedDates.length - 1];
-        });
-
-        renderedList.forEach(r => {
-          r.item.archivedProject = true;
-          r.item.floor = r.floor;
-          r.item.tags = [...r.tags];
-        });
-        renderBatchStrip();
-        showToast(`✔ 已依各自拍照日歸檔全部 ${renderedList.length} 張至「${savedProjName}」（共 ${dateSet.size} 個日期）`, 2600);
+          renderedList.forEach(r => {
+            r.item.archivedProject = true;
+            r.item.floor = r.floor;
+            r.item.tags = [...r.tags];
+          });
+          renderBatchStrip();
+          showToast(`✔ 已依各自拍照日歸檔全部 ${renderedList.length} 張至「${savedProjName}」（共 ${dateSet.size} 個日期）`, 2600);
+        } catch (err) {
+          console.error('archiveBatchAllToProject failed:', err);
+          if (err && err.name === 'QuotaExceededError') {
+            alert('瀏覽器儲存空間不足（QuotaExceededError），請先備份並清理舊專案後再試。');
+          } else {
+            alert('批次歸檔失敗：' + (err?.message || err));
+          }
+          showToast('⚠ 批次歸檔中斷', 2000);
+        }
       }
 
       async function exportCanvasToLocalFile() {
@@ -7597,7 +7877,7 @@
             const rec = proj && Array.isArray(proj.records) ? proj.records.find(r => r.id === ctxObj.recId) : null;
             const arrKey = ctxObj.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
             const rawPhoto = rec && Array.isArray(rec[arrKey]) ? rec[arrKey][ctxObj.photoIndex] : null;
-            const photoUrl = typeof rawPhoto === 'string' ? rawPhoto : (rawPhoto && (rawPhoto.url || rawPhoto.dataUrl));
+            const photoUrl = await resolveSharedImageSrc(rawPhoto);
             if (photoUrl) {
               state.sharedCtx.targetRecordId = rec.id;
               state.editReturn = {
@@ -7627,7 +7907,7 @@
           if (ctxObj.mode === 'edit_draft_photo' && db.draft) {
             const arrKey = ctxObj.stage === 'after' ? 'afterPhotos' : 'beforePhotos';
             const rawPhoto = Array.isArray(db.draft[arrKey]) ? db.draft[arrKey][ctxObj.photoIndex] : null;
-            const photoUrl = typeof rawPhoto === 'string' ? rawPhoto : (rawPhoto && (rawPhoto.url || rawPhoto.dataUrl));
+            const photoUrl = await resolveSharedImageSrc(rawPhoto);
             if (photoUrl) {
               state.editReturn = {
                 mode: 'edit_draft_photo',
@@ -7680,9 +7960,10 @@
             const targetImg = fp && Array.isArray(fp.images)
               ? (fp.images.find(im => im.id === ctxObj.imageId) || fp.images[0])
               : null;
-            if (targetImg && targetImg.dataUrl) {
+            const resolvedCadUrl = targetImg ? await resolveSharedImageSrc(targetImg) : '';
+            if (targetImg && resolvedCadUrl) {
               state.editReturn = null;
-              await loadBaseImageSource(targetImg.dataUrl, `[${fp.floor}] ${targetImg.name || fp.name}`, {
+              await loadBaseImageSource(resolvedCadUrl, `[${fp.floor}] ${targetImg.name || fp.name}`, {
                 baseKind: 'cad',
                 projectId: proj.id,
                 floorplanId: fp.id,
