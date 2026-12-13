@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.8</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.9</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -1095,6 +1095,7 @@
 
     /* ==================== 6. Full-Screen Collapsed UI Mode ==================== */
     body.ui-collapsed .top-bar,
+    body.ui-collapsed .batch-strip,
     body.ui-collapsed .bottom-bar,
     body.ui-collapsed .mode-tabs,
     body.ui-collapsed .draw-subbar,
@@ -1917,6 +1918,25 @@
       flex-shrink: 0;
     }
 
+    #saveExportModal .btn-primary,
+    #saveExportModal .btn-export,
+    #saveExportModal .btn-cad,
+    #saveExportModal .btn-secondary {
+      white-space: normal;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    #saveExportModal .sheet-inline-row button,
+    #saveExportModal #btnSaveNewProj,
+    #saveExportModal #btnSaveExportClose,
+    #saveExportModal #btnBatchApplyMetaAll,
+    #saveExportModal #btnToggleSaveFloorManage,
+    #saveExportModal #btnToggleSaveTagManage,
+    #saveExportModal #btnToggleSaveTradeManage {
+      white-space: nowrap;
+    }
+
     .adv-toggle-btn:hover {
       border-color: #38bdf8;
       color: #f8fafc;
@@ -2031,6 +2051,165 @@
       color: #fda4af;
       background: rgba(225, 29, 72, 0.25);
     }
+
+    /* ==================== 8. Compact Multi-Photo Batch Strip (Option 1.A — Zero Canvas Overlap) ==================== */
+    .batch-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left));
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      z-index: 28;
+      width: 100%;
+      min-height: 40px;
+      overflow: hidden;
+    }
+
+    body.is-landscape .batch-strip {
+      min-height: 34px;
+      padding: 2px calc(8px + env(safe-area-inset-right)) 2px calc(8px + env(safe-area-inset-left));
+      gap: 5px;
+    }
+
+    .batch-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .batch-nav-btn {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .batch-nav-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .batch-nav-btn.danger {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fda4af;
+    }
+
+    .batch-counter-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(2, 132, 199, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .batch-thumb-list {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+    }
+    .batch-thumb-list::-webkit-scrollbar { display: none; }
+
+    .batch-thumb-item {
+      position: relative;
+      width: 38px;
+      height: 28px;
+      border-radius: 5px;
+      border: 1.5px solid #334155;
+      background: #020617;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.72;
+      transition: opacity 0.12s ease, border-color 0.12s ease;
+    }
+
+    body.is-landscape .batch-thumb-item {
+      width: 34px;
+      height: 24px;
+    }
+
+    .batch-thumb-item.active {
+      opacity: 1;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+
+    .batch-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .batch-thumb-check {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #059669;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .batch-thumb-idx {
+      position: absolute;
+      bottom: 1px;
+      left: 2px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(2, 6, 23, 0.78);
+      padding: 0 3px;
+      border-radius: 3px;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+
+    .batch-modal-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.5);
+      color: #e9d5ff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -2055,13 +2234,13 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           <span>儲存匯出</span>
         </button>
-        <input id="mainPhotoFileInput" type="file" accept="image/*" class="hidden" />
+        <input id="mainPhotoFileInput" type="file" accept="image/*" multiple class="hidden" />
         <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
       </div>
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.8</span>
+          <span class="version-badge" title="程式版本">v3.9</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -2082,6 +2261,20 @@
         </div>
       </div>
     </header>
+
+    <!-- ==================== Multi-Photo Batch Switcher Strip (Visible only when >= 2 photos loaded) ==================== -->
+    <div id="batchStrip" class="batch-strip hidden" aria-label="批次照片切換列">
+      <div class="batch-nav-group">
+        <button type="button" id="btnBatchPrev" class="batch-nav-btn" title="上一張照片">◀</button>
+        <span id="batchCounterPill" class="batch-counter-pill">1 / 1</span>
+        <button type="button" id="btnBatchNext" class="batch-nav-btn" title="下一張照片">▶</button>
+      </div>
+      <div id="batchThumbList" class="batch-thumb-list"></div>
+      <div class="batch-nav-group">
+        <button type="button" id="btnBatchAppend" class="batch-nav-btn" title="追加更多照片到目前批次">＋追加</button>
+        <button type="button" id="btnBatchRemoveCurrent" class="batch-nav-btn danger" title="從批次清單移除目前這張照片">✕</button>
+      </div>
+    </div>
 
     <!-- ==================== Main Workspace ==================== -->
     <main id="workspace" class="workspace">
@@ -2309,6 +2502,12 @@
         <button id="btnSaveExportClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
       </div>
       <div class="modal-body" style="gap:9px;">
+        <!-- Batch Status Banner (Shown when >= 2 photos loaded in batch queue) -->
+        <div id="saveBatchBanner" class="batch-modal-banner hidden">
+          <span id="saveBatchBannerText" style="min-width:0;flex:1 1 auto;">📚 批次模式：第 1 / 1 張</span>
+          <button type="button" id="btnBatchApplyMetaAll" class="btn-secondary" style="padding:3px 8px;font-size:11px;flex-shrink:0;" title="將目前設定的樓層與標籤一次套用到批次內全部照片">📋 套用樓層／標籤至全部</button>
+        </div>
+
         <!-- Top-Level 2-Mode Switcher (Option 1.A) -->
         <div class="export-mode-tabs">
           <button type="button" id="btnExportModeLocal" class="export-mode-tab">
@@ -2367,6 +2566,9 @@
 
           <button type="button" id="btnSaveExportLocal" class="btn-export" style="width:100%;justify-content:center;padding:11px 10px;font-size:14px;">
             📤 儲存高畫質 JPG 影像檔（下載 ／ 手機相簿）
+          </button>
+          <button type="button" id="btnBatchExportLocalAll" class="btn-primary hidden" style="width:100%;justify-content:center;padding:11px 10px;font-size:13.5px;">
+            📦 批次輸出全部高畫質 JPG（含各張樓層／標籤與浮水印）
           </button>
         </div>
 
@@ -2476,7 +2678,34 @@
               📅 存入並看日曆
             </button>
           </div>
+          <button type="button" id="btnBatchArchiveAll" class="btn-cad hidden" style="width:100%;justify-content:center;padding:11px 10px;font-size:13.5px;">
+            📁 依各張拍照日期一次歸檔全部照片至專案
+          </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Batch Load Choice Modal (Option 4.A: Append vs Replace) ==================== -->
+  <div id="batchLoadChoiceModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">📷 載入多張照片方式</h3>
+        <button type="button" id="btnBatchChoiceClose" class="btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <div id="batchChoiceDesc" style="font-size:13px;color:#e2e8f0;line-height:1.55;">
+          目前畫布尚有未輸出的照片，請問新選取的照片要如何載入？
+        </div>
+        <button type="button" id="btnBatchChoiceAppend" class="btn-primary" style="width:100%;justify-content:center;padding:10px;">
+          ➕ 追加到目前批次清單（保留原有照片與標註）
+        </button>
+        <button type="button" id="btnBatchChoiceReplace" class="btn-secondary" style="width:100%;justify-content:center;padding:10px;border-color:rgba(251,113,133,0.55);color:#fda4af;">
+          🔄 清除原有照片，重新載入新批次
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnBatchChoiceCancel" class="btn-secondary">取消</button>
       </div>
     </div>
   </div>
@@ -2508,7 +2737,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.8';
+      const APP_VERSION = 'v3.9';
       const STORAGE_PHRASES_KEY = 'cad_overlay_phrases_v2';
       const STORAGE_PHRASE_VIEW_KEY = 'cad_overlay_phrase_view_v2';
       const STORAGE_DRAW_UI_TIER_KEY = 'cad_overlay_draw_ui_tier_v2';
@@ -2589,6 +2818,25 @@
         cadLibTagChips: document.getElementById('cadLibTagChips'),
         cadLibSearchInput: document.getElementById('cadLibSearchInput'),
         cadLibGrid: document.getElementById('cadLibGrid'),
+        // Multi-Photo Batch Strip & Choice Modal
+        batchStrip: document.getElementById('batchStrip'),
+        btnBatchPrev: document.getElementById('btnBatchPrev'),
+        batchCounterPill: document.getElementById('batchCounterPill'),
+        btnBatchNext: document.getElementById('btnBatchNext'),
+        batchThumbList: document.getElementById('batchThumbList'),
+        btnBatchAppend: document.getElementById('btnBatchAppend'),
+        btnBatchRemoveCurrent: document.getElementById('btnBatchRemoveCurrent'),
+        saveBatchBanner: document.getElementById('saveBatchBanner'),
+        saveBatchBannerText: document.getElementById('saveBatchBannerText'),
+        btnBatchApplyMetaAll: document.getElementById('btnBatchApplyMetaAll'),
+        btnBatchExportLocalAll: document.getElementById('btnBatchExportLocalAll'),
+        btnBatchArchiveAll: document.getElementById('btnBatchArchiveAll'),
+        batchLoadChoiceModal: document.getElementById('batchLoadChoiceModal'),
+        batchChoiceDesc: document.getElementById('batchChoiceDesc'),
+        btnBatchChoiceClose: document.getElementById('btnBatchChoiceClose'),
+        btnBatchChoiceAppend: document.getElementById('btnBatchChoiceAppend'),
+        btnBatchChoiceReplace: document.getElementById('btnBatchChoiceReplace'),
+        btnBatchChoiceCancel: document.getElementById('btnBatchChoiceCancel'),
         // Save / Export Modal
         saveExportModal: document.getElementById('saveExportModal'),
         btnExportModeLocal: document.getElementById('btnExportModeLocal'),
@@ -2784,7 +3032,13 @@
         editingPhraseId: null,
         resetConfirmPending: false,
         exportBlob: null,
-        exportFilename: 'cad-export.jpg'
+        exportFilename: 'cad-export.jpg',
+        batch: {
+          items: [],       // [{ id, source, thumbUrl, width, height, name, photoIsoDate, photoDateSource, hasGps, layers, annotations, viewport, floor, tags, dateOverride, exportedLocal, archivedProject }]
+          activeIndex: -1,
+          pendingFiles: null,
+          forceAppendNext: false
+        }
       };
 
       /* ==================== D. Utility Helpers ==================== */
@@ -4497,29 +4751,341 @@
         });
       }
 
-      // Bottom Tab 1: 載入照片 (Open local photo gallery / file picker as main canvas image + extract EXIF shooting date)
-      el.mainPhotoFileInput.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+      /* ==================== Multi-Photo Batch Queue Engine (Options 1.A + 2.A + 3.A + 4.A) ==================== */
+      function cloneLayersArray(arr) {
+        return (arr || []).map(l => ({ ...l, cropRect: l.cropRect ? { ...l.cropRect } : undefined }));
+      }
+
+      function cloneAnnotationsArray(arr) {
+        return (arr || []).map(a => ({
+          ...a,
+          points: a.points ? a.points.map(p => ({ ...p })) : undefined
+        }));
+      }
+
+      function makeMiniThumbDataUrl(img) {
+        try {
+          const maxW = 96;
+          const w = img.naturalWidth || img.width || 96;
+          const h = img.naturalHeight || img.height || 72;
+          const ratio = Math.min(maxW / w, maxW / h, 1);
+          const tw = Math.max(1, Math.round(w * ratio));
+          const th = Math.max(1, Math.round(h * ratio));
+          const c = document.createElement('canvas');
+          c.width = tw;
+          c.height = th;
+          const g = c.getContext('2d');
+          g.fillStyle = '#020617';
+          g.fillRect(0, 0, tw, th);
+          g.drawImage(img, 0, 0, tw, th);
+          return c.toDataURL('image/jpeg', 0.72);
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function saveCurrentCanvasToActiveBatchItem() {
+        const idx = state.batch.activeIndex;
+        if (idx < 0 || idx >= state.batch.items.length) return;
+        const item = state.batch.items[idx];
+        item.layers = cloneLayersArray(state.layers);
+        item.annotations = cloneAnnotationsArray(state.annotations);
+        item.viewport = { ...state.viewport };
+        item.floor = String(state.sharedCtx.floor || '').trim().toUpperCase();
+        item.tags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        if (state.userOverrodeDate && state.sharedCtx.date) {
+          item.dateOverride = state.sharedCtx.date;
+        }
+      }
+
+      function clearBatchQueue() {
+        state.batch.items = [];
+        state.batch.activeIndex = -1;
+        state.batch.pendingFiles = null;
+        state.batch.forceAppendNext = false;
+        renderBatchStrip();
+      }
+
+      function renderBatchStrip() {
+        if (!el.batchStrip) return;
+        const items = state.batch.items || [];
+        const showStrip = items.length >= 2;
+        const wasHidden = el.batchStrip.classList.contains('hidden');
+        el.batchStrip.classList.toggle('hidden', !showStrip);
+        if (wasHidden !== !showStrip) {
+          requestAnimationFrame(() => resizeMainCanvas());
+        }
+        if (!showStrip) return;
+
+        const idx = Math.max(0, Math.min(state.batch.activeIndex, items.length - 1));
+        const doneCnt = items.filter(it => it.exportedLocal || it.archivedProject).length;
+        if (el.batchCounterPill) {
+          el.batchCounterPill.textContent = doneCnt > 0
+            ? `${idx + 1} / ${items.length} (✓${doneCnt})`
+            : `${idx + 1} / ${items.length}`;
+        }
+        if (el.btnBatchPrev) el.btnBatchPrev.disabled = items.length <= 1;
+        if (el.btnBatchNext) el.btnBatchNext.disabled = items.length <= 1;
+
+        if (el.batchThumbList) {
+          el.batchThumbList.innerHTML = '';
+          items.forEach((it, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `batch-thumb-item ${i === idx ? 'active' : ''}`;
+            const metaHint = [it.floor, ...(it.tags || []).map(t => `#${t}`)].filter(Boolean).join(' ');
+            btn.title = `#${i + 1} ${it.name}${it.photoIsoDate ? ` (${it.photoIsoDate})` : ''}${metaHint ? ` [${metaHint}]` : ''}`;
+            const isDone = Boolean(it.exportedLocal || it.archivedProject);
+            btn.innerHTML = `
+              <img src="${it.thumbUrl}" alt="${it.name}" />
+              <span class="batch-thumb-idx">${i + 1}</span>
+              ${isDone ? '<span class="batch-thumb-check">✓</span>' : ''}
+            `;
+            btn.addEventListener('click', () => {
+              if (i !== state.batch.activeIndex) {
+                switchToBatchItem(i);
+              }
+            });
+            el.batchThumbList.appendChild(btn);
+            if (i === idx && typeof btn.scrollIntoView === 'function') {
+              requestAnimationFrame(() => btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }));
+            }
+          });
+        }
+      }
+
+      function switchToBatchItem(targetIdx, { saveCurrent = true } = {}) {
+        const items = state.batch.items || [];
+        if (items.length === 0) return;
+        const nextIdx = ((targetIdx % items.length) + items.length) % items.length;
+        if (saveCurrent && state.batch.activeIndex >= 0 && state.batch.activeIndex < items.length) {
+          saveCurrentCanvasToActiveBatchItem();
+        }
+        const item = items[nextIdx];
+        state.batch.activeIndex = nextIdx;
         state.editReturn = null;
-        const exifMeta = await extractPhotoDateMeta(file);
-        const url = URL.createObjectURL(file);
-        loadBaseImageSource(url, file.name, {
-          baseKind: 'photo',
-          floorplanId: '',
-          floorplanName: '',
-          photoIsoDate: exifMeta.isoDate || '',
-          photoDateSource: exifMeta.dateSource || ''
-        }).then(() => {
-          URL.revokeObjectURL(url);
-          if (!exifMeta.hasGps) state.exif.missingGps = true;
-          updateExifStatusUI();
+        state.cad = {
+          source: item.source,
+          width: item.width,
+          height: item.height,
+          name: items.length >= 2 ? `[${nextIdx + 1}/${items.length}] ${item.name}` : item.name,
+          photoIsoDate: item.photoIsoDate || '',
+          photoDateSource: item.photoDateSource || ''
+        };
+        state.sharedCtx.baseKind = 'photo';
+        state.sharedCtx.floorplanId = '';
+        state.sharedCtx.floorplanName = '';
+        state.sharedCtx.floor = item.floor || '';
+        state.sharedCtx.tags = Array.isArray(item.tags) ? [...item.tags] : [];
+        if (item.dateOverride) {
+          state.sharedCtx.date = item.dateOverride;
+          state.userOverrodeDate = true;
+        } else {
+          state.userOverrodeDate = false;
+          state.sharedCtx.date = resolveCanvasArchiveDate().date;
+        }
+        state.layers = cloneLayersArray(item.layers);
+        state.annotations = cloneAnnotationsArray(item.annotations);
+        state.selectedLayerId = null;
+        state.selectedAnnId = null;
+        state.lastCreatedAnnId = null;
+        state.exif.missingGps = !item.hasGps;
+
+        state.history = [];
+        state.historyIndex = -1;
+        pushHistory();
+        if (item.viewport && item.viewport.scale) {
+          state.viewport = { ...item.viewport };
+          updateZoomPercentUI();
+          renderMainCanvas();
+        } else {
+          fitCadToScreen();
+        }
+        updateExifStatusUI();
+        updateContextBars();
+        renderBatchStrip();
+      }
+
+      function advanceToNextPendingBatchItem() {
+        const items = state.batch.items || [];
+        if (items.length < 2) return false;
+        const cur = state.batch.activeIndex;
+        for (let offset = 1; offset < items.length; offset++) {
+          const candIdx = (cur + offset) % items.length;
+          if (!items[candIdx].exportedLocal && !items[candIdx].archivedProject) {
+            switchToBatchItem(candIdx);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      async function buildBatchItemsFromFiles(files) {
+        const defaultFloor = String(state.sharedCtx.floor || '').trim().toUpperCase();
+        const defaultTags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        const created = [];
+        for (const file of files) {
+          try {
+            const exifMeta = await extractPhotoDateMeta(file);
+            const url = URL.createObjectURL(file);
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+              im.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+              im.src = url;
+            });
+            created.push({
+              id: genId('batch'),
+              source: img,
+              thumbUrl: makeMiniThumbDataUrl(img),
+              width: img.naturalWidth || img.width || 1600,
+              height: img.naturalHeight || img.height || 1100,
+              name: file.name || '現場照片',
+              photoIsoDate: exifMeta.isoDate || '',
+              photoDateSource: exifMeta.dateSource || '',
+              hasGps: Boolean(exifMeta.hasGps),
+              layers: [],
+              annotations: [],
+              viewport: null,
+              floor: defaultFloor,
+              tags: [...defaultTags],
+              dateOverride: '',
+              exportedLocal: false,
+              archivedProject: false
+            });
+          } catch (_) {
+            // Skip unreadable image file
+          }
+        }
+        return created;
+      }
+
+      async function ingestLoadedPhotoFiles(files, mode = 'replace') {
+        if (!files || files.length === 0) return;
+        showToast(files.length > 1 ? `正在載入 ${files.length} 張照片與讀取拍照日期...` : '正在載入照片...', 1600);
+        const newItems = await buildBatchItemsFromFiles(files);
+        if (newItems.length === 0) {
+          showToast('無法讀取所選影像檔', 1400);
+          return;
+        }
+        state.editReturn = null;
+        if (mode === 'append' && state.batch.items.length > 0) {
+          saveCurrentCanvasToActiveBatchItem();
+          const firstNewIdx = state.batch.items.length;
+          state.batch.items.push(...newItems);
+          switchToBatchItem(firstNewIdx, { saveCurrent: false });
           setMode('view');
-          const dateHint = exifMeta.isoDate
-            ? (exifMeta.dateSource === 'exif' ? `（拍照日 ${exifMeta.isoDate}）` : `（檔案日 ${exifMeta.isoDate}）`)
-            : '';
-          showToast(`已載入照片${dateHint}`, 1400);
-        }).catch(() => URL.revokeObjectURL(url));
+          showToast(`✔ 已追加 ${newItems.length} 張（批次共 ${state.batch.items.length} 張）`, 1600);
+        } else {
+          // If current canvas already had a single non-batch photo and mode === 'append', preserve it as item 0
+          if (mode === 'append' && state.cad.source && state.sharedCtx.baseKind === 'photo') {
+            const curItem = {
+              id: genId('batch'),
+              source: state.cad.source,
+              thumbUrl: makeMiniThumbDataUrl(state.cad.source),
+              width: state.cad.width,
+              height: state.cad.height,
+              name: state.cad.name || '原畫布照片',
+              photoIsoDate: state.cad.photoIsoDate || '',
+              photoDateSource: state.cad.photoDateSource || '',
+              hasGps: !state.exif.missingGps,
+              layers: cloneLayersArray(state.layers),
+              annotations: cloneAnnotationsArray(state.annotations),
+              viewport: { ...state.viewport },
+              floor: String(state.sharedCtx.floor || '').trim().toUpperCase(),
+              tags: Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [],
+              dateOverride: state.userOverrodeDate ? (state.sharedCtx.date || '') : '',
+              exportedLocal: false,
+              archivedProject: false
+            };
+            state.batch.items = [curItem, ...newItems];
+            switchToBatchItem(1, { saveCurrent: false });
+            setMode('view');
+            showToast(`✔ 已追加 ${newItems.length} 張（批次共 ${state.batch.items.length} 張）`, 1600);
+            return;
+          }
+          state.batch.items = newItems;
+          state.batch.activeIndex = -1;
+          switchToBatchItem(0, { saveCurrent: false });
+          setMode('view');
+          if (newItems.length > 1) {
+            showToast(`✔ 已載入 ${newItems.length} 張照片，可於上方批次列切換編輯與批次輸出`, 2200);
+          } else {
+            const it = newItems[0];
+            const dateHint = it.photoIsoDate
+              ? (it.photoDateSource === 'exif' ? `（拍照日 ${it.photoIsoDate}）` : `（檔案日 ${it.photoIsoDate}）`)
+              : '';
+            showToast(`已載入照片${dateHint}`, 1400);
+          }
+        }
+      }
+
+      // Bottom Tab 1: 載入照片 (Supports Multi-Select Batch Loading + Option 4.A Append/Replace Guard)
+      el.mainPhotoFileInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        if (state.batch.forceAppendNext) {
+          state.batch.forceAppendNext = false;
+          await ingestLoadedPhotoFiles(files, 'append');
+          return;
+        }
+
+        const hasExistingBatchPending = state.batch.items.length > 0 && state.batch.items.some(it => !it.exportedLocal && !it.archivedProject);
+        const hasSingleUnsavedWork = state.batch.items.length === 0 && Boolean(state.cad.source) && state.sharedCtx.baseKind === 'photo' && (state.annotations.length > 0 || state.layers.length > 0);
+
+        if (hasExistingBatchPending || hasSingleUnsavedWork) {
+          state.batch.pendingFiles = files;
+          const existingCount = state.batch.items.length || 1;
+          if (el.batchChoiceDesc) {
+            el.batchChoiceDesc.textContent = `您新選取了 ${files.length} 張照片，目前畫布尚有 ${existingCount} 張未輸出的照片。請問要追加到目前批次，還是清除並重新載入？`;
+          }
+          el.batchLoadChoiceModal.classList.remove('hidden');
+          return;
+        }
+
+        await ingestLoadedPhotoFiles(files, 'replace');
+      });
+
+      el.btnBatchPrev.addEventListener('click', () => switchToBatchItem(state.batch.activeIndex - 1));
+      el.btnBatchNext.addEventListener('click', () => switchToBatchItem(state.batch.activeIndex + 1));
+      el.btnBatchAppend.addEventListener('click', () => {
+        state.batch.forceAppendNext = true;
+        el.mainPhotoFileInput.value = '';
+        el.mainPhotoFileInput.click();
+      });
+      el.btnBatchRemoveCurrent.addEventListener('click', () => {
+        const items = state.batch.items || [];
+        if (items.length <= 1) return;
+        const idx = state.batch.activeIndex;
+        const cur = items[idx];
+        const hasEdits = state.annotations.length > 0 || state.layers.length > 0;
+        if (hasEdits && !confirm(`確定要從批次移除第 ${idx + 1} 張「${cur?.name || ''}」嗎？（此張標註將不保留）`)) return;
+        items.splice(idx, 1);
+        const nextIdx = Math.min(idx, items.length - 1);
+        state.batch.activeIndex = -1;
+        switchToBatchItem(nextIdx, { saveCurrent: false });
+        showToast(`已移除，目前剩餘 ${items.length} 張`, 1200);
+      });
+
+      const closeBatchChoiceModal = () => {
+        state.batch.pendingFiles = null;
+        el.batchLoadChoiceModal.classList.add('hidden');
+      };
+      el.btnBatchChoiceClose.addEventListener('click', closeBatchChoiceModal);
+      el.btnBatchChoiceCancel.addEventListener('click', closeBatchChoiceModal);
+      el.batchLoadChoiceModal.addEventListener('click', (e) => {
+        if (e.target === el.batchLoadChoiceModal) closeBatchChoiceModal();
+      });
+      el.btnBatchChoiceAppend.addEventListener('click', async () => {
+        const files = state.batch.pendingFiles;
+        closeBatchChoiceModal();
+        await ingestLoadedPhotoFiles(files, 'append');
+      });
+      el.btnBatchChoiceReplace.addEventListener('click', async () => {
+        const files = state.batch.pendingFiles;
+        closeBatchChoiceModal();
+        await ingestLoadedPhotoFiles(files, 'replace');
       });
 
       // Top-Left Button: 匯入 CAD (Pure Shared CAD Floorplan Library from 樓層 CAD 底圖區)
@@ -4646,6 +5212,7 @@
             </div>
           `;
           card.addEventListener('click', async () => {
+            clearBatchQueue();
             state.editReturn = null;
             await loadBaseImageSource(it.dataUrl, `[${it.floor}] ${it.name}`, {
               baseKind: 'cad',
@@ -5345,10 +5912,10 @@
         return getWatermarkPreviewString();
       }
 
-      function buildExportCanvas(watermarkText = '') {
+      function buildExportCanvasForItem(cadObj, layersArr, annotationsArr, watermarkText = '') {
         const out = document.createElement('canvas');
-        out.width = state.cad.width;
-        out.height = state.cad.height;
+        out.width = (cadObj && cadObj.width) || 1600;
+        out.height = (cadObj && cadObj.height) || 1100;
         const g = out.getContext('2d');
 
         // Fill white background first so high-quality JPG never renders black transparent edges
@@ -5356,20 +5923,20 @@
         g.fillRect(0, 0, out.width, out.height);
 
         // 1. CAD / Photo Base
-        if (state.cad.source) {
-          g.drawImage(state.cad.source, 0, 0, out.width, out.height);
+        if (cadObj && cadObj.source) {
+          g.drawImage(cadObj.source, 0, 0, out.width, out.height);
         } else {
           g.fillStyle = '#0f172a';
           g.fillRect(0, 0, out.width, out.height);
         }
 
         // 2. Photo Layers (with soft outline shadow)
-        for (const layer of state.layers) {
+        for (const layer of (layersArr || [])) {
           drawPhotoLayerWithShadow(g, layer, 1);
         }
 
         // 3. Vector Annotations
-        for (const ann of state.annotations) {
+        for (const ann of (annotationsArr || [])) {
           drawAnnotation(g, ann);
         }
 
@@ -5432,14 +5999,114 @@
         return out;
       }
 
+      function buildExportCanvas(watermarkText = '') {
+        return buildExportCanvasForItem(state.cad, state.layers, state.annotations, watermarkText);
+      }
+
+      // Offline Store-Mode ZIP Builder (Zero Dependencies, UTF-8 filenames, CRC32) for Batch JPG Delivery (Option 3.A)
+      const CRC32_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32Bytes(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(entries) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const now = new Date();
+        const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+        const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+        for (const item of entries) {
+          const nameBytes = enc.encode(item.path);
+          const dataBytes = item.bytes;
+          const crc = crc32Bytes(dataBytes);
+          const size = dataBytes.length;
+
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const lfv = new DataView(lfh.buffer);
+          lfv.setUint32(0, 0x04034b50, true);
+          lfv.setUint16(4, 20, true);
+          lfv.setUint16(6, 0x0800, true);
+          lfv.setUint16(8, 0, true);
+          lfv.setUint16(10, dosTime, true);
+          lfv.setUint16(12, dosDate, true);
+          lfv.setUint32(14, crc, true);
+          lfv.setUint32(18, size, true);
+          lfv.setUint32(22, size, true);
+          lfv.setUint16(26, nameBytes.length, true);
+          lfv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+          localParts.push(lfh, dataBytes);
+
+          const cdh = new Uint8Array(46 + nameBytes.length);
+          const cdv = new DataView(cdh.buffer);
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
+          cdv.setUint16(12, dosTime, true);
+          cdv.setUint16(14, dosDate, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, size, true);
+          cdv.setUint32(24, size, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint16(30, 0, true);
+          cdv.setUint16(32, 0, true);
+          cdv.setUint16(34, 0, true);
+          cdv.setUint16(36, 0, true);
+          cdv.setUint32(38, 0, true);
+          cdv.setUint32(42, offset, true);
+          cdh.set(nameBytes, 46);
+          centralParts.push(cdh);
+          offset += lfh.length + size;
+        }
+
+        let cdSize = 0;
+        centralParts.forEach((p) => { cdSize += p.length; });
+        const eocd = new Uint8Array(22);
+        const eocdv = new DataView(eocd.buffer);
+        eocdv.setUint32(0, 0x06054b50, true);
+        eocdv.setUint16(8, entries.length, true);
+        eocdv.setUint16(10, entries.length, true);
+        eocdv.setUint32(12, cdSize, true);
+        eocdv.setUint32(16, offset, true);
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      function buildFilenameWithMeta(dateIso, floorStr, tagsArr, suffixTag = '') {
+        const clean = (s) => String(s || '').replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 24);
+        const parts = [dateIso || todayISO()];
+        const fl = clean(floorStr);
+        if (fl) parts.push(fl);
+        const tgs = (Array.isArray(tagsArr) ? tagsArr : []).map(clean).filter(Boolean).slice(0, 3);
+        if (tgs.length > 0) parts.push(tgs.join('-'));
+        if (suffixTag) parts.push(suffixTag);
+        return `${parts.join('_')}.jpg`;
+      }
+
       function buildExportFilename(dateIsoOverride = '') {
         const detected = resolveCanvasArchiveDate();
         const iso = dateIsoOverride || detected.date || todayISO();
         const d = new Date();
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
-        const fl = (state.sharedCtx.floor || '').replace(/[\\/:*?"<>|\s]+/g, '');
-        return `${iso}_${fl ? `${fl}_` : ''}畫布輸出_${hh}${mm}.jpg`;
+        return buildFilenameWithMeta(iso, state.sharedCtx.floor, state.sharedCtx.tags, `畫布輸出_${hh}${mm}`);
       }
 
       function canvasToBlobAsync(canvas, mimeType, quality) {
@@ -5676,6 +6343,34 @@
 
         renderExportModeUI();
 
+        // Batch Mode UI inside Save/Export Modal (Options 2.A + 3.A)
+        const batchCount = (state.batch.items || []).length;
+        const isBatch = batchCount >= 2;
+        if (el.saveBatchBanner) {
+          el.saveBatchBanner.classList.toggle('hidden', !isBatch);
+          if (isBatch && el.saveBatchBannerText) {
+            const doneCnt = state.batch.items.filter(it => it.exportedLocal || it.archivedProject).length;
+            el.saveBatchBannerText.textContent = `📚 批次模式：第 ${state.batch.activeIndex + 1} / ${batchCount} 張（已輸出 ${doneCnt} 張）`;
+          }
+        }
+        if (el.btnBatchExportLocalAll) {
+          el.btnBatchExportLocalAll.classList.toggle('hidden', !isBatch);
+          if (isBatch) {
+            el.btnBatchExportLocalAll.textContent = `📦 批次輸出全部 ${batchCount} 張高畫質 JPG（各帶樓層／標籤）`;
+          }
+        }
+        if (el.btnSaveExportLocal) {
+          el.btnSaveExportLocal.textContent = isBatch
+            ? `📤 僅儲存第 ${state.batch.activeIndex + 1} 張 JPG（存完自動跳下一張）`
+            : '📤 儲存高畫質 JPG 影像檔（下載 ／ 手機相簿）';
+        }
+        if (el.btnBatchArchiveAll) {
+          el.btnBatchArchiveAll.classList.toggle('hidden', !isBatch || Boolean(state.editReturn));
+          if (isBatch) {
+            el.btnBatchArchiveAll.textContent = `📁 依各張拍照日期一次歸檔全部 ${batchCount} 張至專案`;
+          }
+        }
+
         // Option 1.A: Edit-Return Banner (Overwrite Original vs Keep Original & Append New)
         if (el.saveEditReturnBox) {
           const er = state.editReturn;
@@ -5693,7 +6388,7 @@
             if (el.btnSaveStayCanvas) el.btnSaveStayCanvas.textContent = isOverwrite ? '💾 覆蓋存回並繼續畫' : '💾 另存新照並繼續畫';
             if (el.btnSaveGoCalendar) el.btnSaveGoCalendar.textContent = isOverwrite ? '✅ 覆蓋存回並看日曆' : '📅 另存新照並看日曆';
           } else {
-            if (el.btnSaveStayCanvas) el.btnSaveStayCanvas.textContent = '💾 存入並繼續畫';
+            if (el.btnSaveStayCanvas) el.btnSaveStayCanvas.textContent = isBatch ? `💾 存入第 ${state.batch.activeIndex + 1} 張並切下一張` : '💾 存入並繼續畫';
             if (el.btnSaveGoCalendar) el.btnSaveGoCalendar.textContent = '📅 存入並看日曆';
           }
         }
@@ -5959,6 +6654,7 @@
           showToast('請先匯入照片或 CAD 底圖再儲存', 1400);
           return;
         }
+        saveCurrentCanvasToActiveBatchItem();
         await readSharedMasterDB();
         const detected = resolveCanvasArchiveDate();
         if (!state.userOverrodeDate || !state.sharedCtx.date) {
@@ -6138,6 +6834,15 @@
           state.sharedCtx.trade = trade;
           persistLastSaveCtx();
         }
+
+        // Mark active batch item archived and auto-advance when staying on canvas
+        if (state.batch.activeIndex >= 0 && state.batch.items[state.batch.activeIndex]) {
+          state.batch.items[state.batch.activeIndex].archivedProject = true;
+          state.batch.items[state.batch.activeIndex].floor = floor;
+          state.batch.items[state.batch.activeIndex].tags = [...tags];
+          renderBatchStrip();
+        }
+
         el.saveNoteInput.value = '';
         el.saveExportModal.classList.add('hidden');
 
@@ -6145,8 +6850,268 @@
           window.location.href = getProjectCalendarUrl();
         } else {
           const actMsg = savedMeta?.actionLabel ? `（${savedMeta.actionLabel}）` : '';
-          showToast(`✔ 已存回「${savedMeta?.projectName || '專案'}」${floor}${actMsg}`, 2000);
+          const moved = advanceToNextPendingBatchItem();
+          showToast(
+            moved
+              ? `✔ 已歸檔至「${savedMeta?.projectName || '專案'}」${floor}${actMsg}，已切至第 ${state.batch.activeIndex + 1} 張`
+              : `✔ 已存回「${savedMeta?.projectName || '專案'}」${floor}${actMsg}`,
+            2200
+          );
         }
+      }
+
+      function resolveBatchItemMeta(item, fallbackFloor, fallbackTags) {
+        const fl = String(item.floor || fallbackFloor || '').trim().toUpperCase();
+        const tgs = (Array.isArray(item.tags) && item.tags.length > 0)
+          ? [...item.tags]
+          : (Array.isArray(fallbackTags) ? [...fallbackTags] : []);
+        let isoDate = item.dateOverride || '';
+        if (!isoDate && item.photoIsoDate) isoDate = item.photoIsoDate;
+        if (!isoDate && Array.isArray(item.layers)) {
+          const exifL = [...item.layers].reverse().find(l => l.dateSource === 'exif' && l.isoDate);
+          const fileL = [...item.layers].reverse().find(l => l.dateSource === 'file' && l.isoDate);
+          isoDate = (exifL && exifL.isoDate) || (fileL && fileL.isoDate) || '';
+        }
+        if (!isoDate) isoDate = todayISO();
+        let wmText = '';
+        if (state.watermark.enabled) {
+          const parts = [];
+          if (fl) parts.push(fl);
+          if (tgs.length > 0) parts.push(tgs.map(t => `#${t}`).join(' '));
+          wmText = parts.join(' ｜ ');
+        }
+        return { floor: fl, tags: tgs, date: isoDate, watermarkText: wmText };
+      }
+
+      // Option 3.A: Batch Local High-Quality JPG Export (Mobile Multi-File Share -> Desktop/Fallback Store-Mode ZIP)
+      async function exportBatchAllLocalFiles() {
+        saveCurrentCanvasToActiveBatchItem();
+        const items = state.batch.items || [];
+        if (items.length < 2) {
+          await exportCanvasToLocalFile();
+          return;
+        }
+        const fallbackFloor = (el.saveFloorInput?.value || state.sharedCtx.floor || '').trim().toUpperCase();
+        const fallbackTags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        el.saveExportModal.classList.add('hidden');
+        showToast(`正在批次輸出 ${items.length} 張高畫質 JPG...`, 0);
+
+        const files = [];
+        const zipEntries = [];
+        const usedNames = new Set();
+
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
+          const outCanvas = buildExportCanvasForItem(
+            { source: it.source, width: it.width, height: it.height },
+            it.layers,
+            it.annotations,
+            meta.watermarkText
+          );
+          const blob = await canvasToBlobAsync(outCanvas, 'image/jpeg', 0.95);
+          if (!blob) continue;
+          let fname = buildFilenameWithMeta(meta.date, meta.floor, meta.tags, String(i + 1).padStart(2, '0'));
+          let dedup = 2;
+          while (usedNames.has(fname)) {
+            fname = buildFilenameWithMeta(meta.date, meta.floor, meta.tags, `${String(i + 1).padStart(2, '0')}_${dedup++}`);
+          }
+          usedNames.add(fname);
+          files.push(new File([blob], fname, { type: 'image/jpeg' }));
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          zipEntries.push({ path: fname, bytes });
+          it.exportedLocal = true;
+          it.floor = meta.floor;
+          it.tags = [...meta.tags];
+        }
+        renderBatchStrip();
+
+        if (files.length === 0) {
+          showToast('無可輸出的照片', 1400);
+          return;
+        }
+
+        // Mobile: prefer native multi-file Share directly to Photos/Gallery (Option 3.A)
+        if (!isDesktopDevice() && navigator.canShare && navigator.canShare({ files })) {
+          try {
+            showToast(`正在呼叫系統分享 ${files.length} 張高畫質 JPG...`, 1200);
+            await navigator.share({
+              files,
+              title: `工地畫布批次輸出（共 ${files.length} 張）`
+            });
+            showToast(`✔ 已完成批次輸出 ${files.length} 張高畫質 JPG`, 2000);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              showToast('已取消分享', 1000);
+              return;
+            }
+          }
+        }
+
+        // Desktop or Mobile fallback: bundle all 95% JPGs into 1 zero-loss Store-Mode ZIP
+        const zipBlob = buildZipBlob(zipEntries);
+        const zipName = `畫布批次輸出_${todayISO()}_${files.length}張.zip`;
+        if (isDesktopDevice() && typeof window.showSaveFilePicker === 'function') {
+          try {
+            const fh = await window.showSaveFilePicker({
+              suggestedName: zipName,
+              types: [{ description: 'ZIP 壓縮檔（含全部高畫質 JPG）', accept: { 'application/zip': ['.zip'] } }]
+            });
+            const writable = await fh.createWritable();
+            await writable.write(zipBlob);
+            await writable.close();
+            showToast(`✔ 已批次打包儲存 ${files.length} 張高畫質 JPG（.zip）`, 2200);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              showToast('已取消儲存', 1000);
+              return;
+            }
+          }
+        }
+        triggerDirectDownload(zipBlob, zipName);
+        showToast(`✔ 已下載批次高畫質 JPG 壓縮包（共 ${files.length} 張）`, 2200);
+      }
+
+      // Option 2.A: Batch Archive All Photos to Selected Project Grouped by Each Photo's Own EXIF Shooting Date
+      async function archiveBatchAllToProject() {
+        saveCurrentCanvasToActiveBatchItem();
+        const items = state.batch.items || [];
+        if (items.length < 2) {
+          await saveCanvasToSharedProjectDB(false);
+          return;
+        }
+        const targetProjId = el.saveProjSelect.value || state.sharedCtx.projectId;
+        const type = state.sharedCtx.recordType || 'progress';
+        const trade = el.saveTradeSelect.value || '基礎燈具安裝';
+        const fallbackFloor = (el.saveFloorInput.value || '').trim().toUpperCase() || '1F';
+        const fallbackTags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        const noteText = (el.saveNoteInput.value || '').trim();
+
+        el.saveExportModal.classList.add('hidden');
+        showToast(`正在依各張拍照日期歸檔 ${items.length} 張照片...`, 0);
+
+        const renderedList = [];
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
+          const outCanvas = buildExportCanvasForItem(
+            { source: it.source, width: it.width, height: it.height },
+            it.layers,
+            it.annotations,
+            meta.watermarkText
+          );
+          const compressedDataUrl = canvasToCompressedJpegDataUrl(outCanvas, 1600, 0.85);
+          renderedList.push({
+            item: it,
+            date: meta.date,
+            floor: meta.floor || fallbackFloor,
+            tags: meta.tags,
+            url: compressedDataUrl
+          });
+        }
+
+        const dateSet = new Set();
+        let savedProjName = '專案';
+
+        await mutateSharedMasterDB((payload) => {
+          renderedList.forEach(r => {
+            r.tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
+          });
+
+          let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
+          if (!proj) {
+            const firstDate = renderedList[0]?.date || todayISO();
+            proj = {
+              id: genId('proj'),
+              name: '預設工程專案',
+              location: '',
+              startDate: firstDate,
+              endDate: firstDate,
+              status: '進行中',
+              createdAt: Date.now(),
+              floorplans: [],
+              records: []
+            };
+            payload.projects.unshift(proj);
+          }
+          if (!Array.isArray(proj.records)) proj.records = [];
+          savedProjName = proj.name;
+
+          // Group batch items by each photo's own EXIF/file shooting date
+          const byDate = new Map();
+          renderedList.forEach(r => {
+            dateSet.add(r.date);
+            if (!byDate.has(r.date)) byDate.set(r.date, []);
+            byDate.get(r.date).push(r);
+          });
+
+          let maxIssueNum = 0;
+          proj.records.filter(r => r.type === 'issue').forEach(r => {
+            const m = String(r.issueCode || '').match(/(\d+)/);
+            if (m) maxIssueNum = Math.max(maxIssueNum, parseInt(m[1], 10));
+          });
+
+          byDate.forEach((groupItems, recDate) => {
+            const groupFloors = Array.from(new Set(groupItems.flatMap(g => parseFloorTokens(g.floor))));
+            const photoObjs = groupItems.map(g => ({
+              id: genId('cadph'),
+              url: g.url,
+              floor: g.floor,
+              tags: [...g.tags],
+              source: 'cad'
+            }));
+
+            // Reuse existing same-date & same-type & same-trade record if present; otherwise create a clean new record for that shooting date
+            let targetRec = proj.records.find(r => r.date === recDate && r.type === type && r.trade === trade);
+            if (targetRec) {
+              if (!Array.isArray(targetRec.beforePhotos)) targetRec.beforePhotos = [];
+              targetRec.beforePhotos.push(...photoObjs);
+              const mergedFloors = Array.from(new Set([...parseFloorTokens(targetRec.floor), ...groupFloors]));
+              if (mergedFloors.length > 0) targetRec.floor = mergedFloors.join('、');
+              if (noteText && !String(targetRec.note || '').includes(noteText)) {
+                targetRec.note = targetRec.note ? `${targetRec.note}\n${noteText}` : noteText;
+              }
+            } else {
+              const floorStr = groupFloors.join('、') || fallbackFloor;
+              const nextCode = `#${String(++maxIssueNum).padStart(3, '0')}`;
+              targetRec = {
+                id: genId('rec'),
+                type,
+                date: recDate,
+                floor: floorStr,
+                floorplanId: '',
+                floorplanName: '畫布批次標註現場相片',
+                trade,
+                summary: type === 'progress' ? (noteText || `${floorStr} ${trade}施作`) : '',
+                progressStatus: type === 'progress' ? '施作中' : '',
+                issueCode: type === 'issue' ? nextCode : '',
+                assignee: '',
+                severity: type === 'issue' ? '一般' : '',
+                issueStatus: type === 'issue' ? '待處理' : '',
+                resolvedDate: '',
+                note: noteText,
+                beforePhotos: photoObjs,
+                afterPhotos: [],
+                createdAt: Date.now()
+              };
+              proj.records.unshift(targetRec);
+            }
+          });
+
+          payload.currentProjectId = proj.id;
+          const sortedDates = Array.from(dateSet).sort();
+          if (sortedDates.length > 0) payload.selectedDate = sortedDates[sortedDates.length - 1];
+        });
+
+        renderedList.forEach(r => {
+          r.item.archivedProject = true;
+          r.item.floor = r.floor;
+          r.item.tags = [...r.tags];
+        });
+        renderBatchStrip();
+        showToast(`✔ 已依各自拍照日歸檔全部 ${renderedList.length} 張至「${savedProjName}」（共 ${dateSet.size} 個日期）`, 2600);
       }
 
       async function exportCanvasToLocalFile() {
@@ -6173,7 +7138,14 @@
               const writable = await fileHandle.createWritable();
               await writable.write(blob);
               await writable.close();
-              showToast('✔ 已儲存高畫質 JPG 圖片至本機', 1400);
+              if (state.batch.activeIndex >= 0 && state.batch.items[state.batch.activeIndex]) {
+                state.batch.items[state.batch.activeIndex].exportedLocal = true;
+                renderBatchStrip();
+                const moved = advanceToNextPendingBatchItem();
+                showToast(moved ? `✔ 已儲存高畫質 JPG，自動切至第 ${state.batch.activeIndex + 1} 張` : '✔ 已儲存高畫質 JPG 圖片至本機', 1600);
+              } else {
+                showToast('✔ 已儲存高畫質 JPG 圖片至本機', 1400);
+              }
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') return;
@@ -6182,12 +7154,23 @@
           const blob = await canvasToBlobAsync(out, 'image/jpeg', 0.95);
           if (!blob) return;
           triggerDirectDownload(blob, suggestedName);
-          showToast('✔ 已開始下載高畫質 JPG 圖片', 1400);
+          if (state.batch.activeIndex >= 0 && state.batch.items[state.batch.activeIndex]) {
+            state.batch.items[state.batch.activeIndex].exportedLocal = true;
+            renderBatchStrip();
+            const moved = advanceToNextPendingBatchItem();
+            showToast(moved ? `✔ 已下載高畫質 JPG，自動切至第 ${state.batch.activeIndex + 1} 張` : '✔ 已開始下載高畫質 JPG 圖片', 1600);
+          } else {
+            showToast('✔ 已開始下載高畫質 JPG 圖片', 1400);
+          }
           return;
         }
 
         const blob = await canvasToBlobAsync(out, 'image/jpeg', 0.95);
         if (!blob) return;
+        if (state.batch.activeIndex >= 0 && state.batch.items[state.batch.activeIndex]) {
+          state.batch.items[state.batch.activeIndex].exportedLocal = true;
+          renderBatchStrip();
+        }
         state.exportBlob = blob;
         state.exportFilename = suggestedName;
         if (el.exportPreviewImg.dataset.objUrl) {
@@ -6379,9 +7362,28 @@
       el.btnSaveStayCanvas.addEventListener('click', () => saveCanvasToSharedProjectDB(false));
       el.btnSaveGoCalendar.addEventListener('click', () => saveCanvasToSharedProjectDB(true));
       el.btnSaveExportLocal.addEventListener('click', exportCanvasToLocalFile);
+      el.btnBatchExportLocalAll.addEventListener('click', exportBatchAllLocalFiles);
+      el.btnBatchArchiveAll.addEventListener('click', archiveBatchAllToProject);
+      el.btnBatchApplyMetaAll.addEventListener('click', () => {
+        saveCurrentCanvasToActiveBatchItem();
+        const fl = String(el.saveFloorInput?.value || state.sharedCtx.floor || '').trim().toUpperCase();
+        const tgs = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
+        state.batch.items.forEach(it => {
+          it.floor = fl;
+          it.tags = [...tgs];
+        });
+        renderBatchStrip();
+        const summary = [fl, ...tgs.map(t => `#${t}`)].filter(Boolean).join(' ') || '（空白）';
+        showToast(`✔ 已將「${summary}」套用至全部 ${state.batch.items.length} 張照片`, 1800);
+      });
 
       function closeExportModal() {
         el.exportModal.classList.add('hidden');
+        if (state.batch.items.length >= 2 && state.batch.activeIndex >= 0 && state.batch.items[state.batch.activeIndex]?.exportedLocal) {
+          if (advanceToNextPendingBatchItem()) {
+            showToast(`已自動切至第 ${state.batch.activeIndex + 1} 張`, 1300);
+          }
+        }
       }
 
       el.btnExportCloseTop.addEventListener('click', closeExportModal);
@@ -6397,14 +7399,16 @@
               files: [file],
               title: '工地 CAD 疊圖紀錄'
             });
+            closeExportModal();
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
           }
         }
-        // Fallback: direct PNG download
+        // Fallback: direct JPG download
         triggerDirectDownload(state.exportBlob, state.exportFilename);
-        showToast('已下載圖片檔案', 1400);
+        closeExportModal();
+        showToast('已下載高畫質 JPG 圖片檔案', 1400);
       });
 
       /* ==================== P. Top Bar & Collapse UI Controls ==================== */
@@ -6413,10 +7417,11 @@
           state.cad.source ||
           state.layers.length > 0 ||
           state.annotations.length > 0 ||
-          state.editReturn
+          state.editReturn ||
+          state.batch.items.length > 0
         );
         if (hasContent) {
-          const ok = window.confirm('確定要重設畫布嗎？\n將清除目前的底圖／照片、所有疊加圖層、標註物件與復原紀錄，且無法復原。');
+          const ok = window.confirm('確定要重設畫布嗎？\n將清除目前的底圖／照片、所有批次清單、疊加圖層、標註物件與復原紀錄，且無法復原。');
           if (!ok) return;
         }
         state.cad = {
@@ -6428,6 +7433,7 @@
           photoDateSource: ''
         };
         state.userOverrodeDate = false;
+        clearBatchQueue();
         state.exif.missingGps = false;
         state.layers = [];
         state.selectedLayerId = null;
