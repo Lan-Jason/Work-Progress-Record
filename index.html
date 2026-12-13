@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.11</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.12</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -2263,7 +2263,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.11</span>
+          <span class="version-badge" title="程式版本">v3.12</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -2760,7 +2760,9 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.11';
+      const APP_VERSION = 'v3.12';
+      const IS_IOS_DEVICE = /iPad|iPhone|iPod/i.test(navigator.userAgent || '')
+        || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
       const MEDIA_KEY_PREFIX = 'media_';
       const MEDIA_URI_PREFIX = 'idb://';
       const EMPTY_THUMB_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -4591,6 +4593,125 @@
         return new Promise((resolve) => setTimeout(resolve, 0));
       }
 
+      function sleepMs(ms = 0) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // Peek JPEG/PNG pixel dimensions + EXIF orientation from first 128KB (zero full-bitmap decode!)
+      async function peekImageDimensions(fileOrBlob) {
+        if (!(fileOrBlob instanceof Blob)) return null;
+        try {
+          const headBuf = await fileOrBlob.slice(0, 131072).arrayBuffer();
+          const view = new DataView(headBuf);
+          const len = view.byteLength;
+          if (len >= 24 && view.getUint32(0, false) === 0x89504E47) {
+            return { width: view.getUint32(16, false), height: view.getUint32(20, false) };
+          }
+          if (len >= 4 && view.getUint16(0, false) === 0xFFD8) {
+            let offset = 2;
+            let orientation = 1;
+            let rawW = 0;
+            let rawH = 0;
+            while (offset < len) {
+              while (offset < len && view.getUint8(offset) === 0xFF) offset++;
+              if (offset >= len) break;
+              const marker = view.getUint8(offset++);
+              if (marker === 0xD9 || marker === 0xDA) break;
+              if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD8)) continue;
+              if (offset + 2 > len) break;
+              const segLen = view.getUint16(offset, false);
+              if (segLen < 2 || offset + segLen > len) break;
+              if (marker === 0xE1 && segLen >= 16 && view.getUint32(offset + 2, false) === 0x45786966) {
+                const tiff = offset + 8;
+                if (tiff + 8 <= len) {
+                  const little = view.getUint16(tiff, false) === 0x4949;
+                  const ifdOffset = view.getUint32(tiff + 4, little);
+                  const ifdStart = tiff + ifdOffset;
+                  if (ifdStart + 2 <= len) {
+                    const count = view.getUint16(ifdStart, little);
+                    for (let i = 0; i < count; i++) {
+                      const entry = ifdStart + 2 + i * 12;
+                      if (entry + 12 > len) break;
+                      if (view.getUint16(entry, little) === 0x0112) {
+                        orientation = view.getUint16(entry + 8, little);
+                        break;
+                      }
+                    }
+                  }
+                }
+              } else if (
+                (marker >= 0xC0 && marker <= 0xC3) ||
+                (marker >= 0xC5 && marker <= 0xC7) ||
+                (marker >= 0xC9 && marker <= 0xCB) ||
+                (marker >= 0xCD && marker <= 0xCF)
+              ) {
+                if (offset + 7 <= len) {
+                  rawH = view.getUint16(offset + 3, false);
+                  rawW = view.getUint16(offset + 5, false);
+                }
+                break;
+              }
+              offset += segLen;
+            }
+            if (rawW > 0 && rawH > 0) {
+              return (orientation >= 5 && orientation <= 8)
+                ? { width: rawH, height: rawW }
+                : { width: rawW, height: rawH };
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      async function decodeBlobSubsampledLowMem(fileOrBlob, maxDim = 1600) {
+        if (typeof createImageBitmap === 'function' && fileOrBlob instanceof Blob) {
+          try {
+            let opts = null;
+            if (maxDim > 0) {
+              const dims = await peekImageDimensions(fileOrBlob);
+              if (dims && (dims.width > maxDim || dims.height > maxDim)) {
+                opts = dims.width >= dims.height
+                  ? { resizeWidth: maxDim, resizeQuality: 'medium' }
+                  : { resizeHeight: maxDim, resizeQuality: 'medium' };
+              } else if (!dims && IS_IOS_DEVICE && fileOrBlob.size > 400 * 1024) {
+                opts = { resizeWidth: maxDim, resizeQuality: 'medium' };
+              }
+            }
+            let bmp = null;
+            if (opts) {
+              try { bmp = await createImageBitmap(fileOrBlob, opts); }
+              catch (_) { bmp = await createImageBitmap(fileOrBlob); }
+            } else {
+              bmp = await createImageBitmap(fileOrBlob);
+            }
+            return {
+              source: bmp,
+              width: bmp.width || 1600,
+              height: bmp.height || 1100,
+              cleanup: () => { try { bmp.close(); } catch (_) {} }
+            };
+          } catch (_) {}
+        }
+        return new Promise((resolve) => {
+          const url = URL.createObjectURL(fileOrBlob);
+          const im = new Image();
+          im.onload = () => {
+            try { URL.revokeObjectURL(url); } catch (_) {}
+            resolve({
+              source: im,
+              width: im.naturalWidth || im.width || 1600,
+              height: im.naturalHeight || im.height || 1100,
+              cleanup: () => { im.src = ''; }
+            });
+          };
+          im.onerror = () => {
+            try { URL.revokeObjectURL(url); } catch (_) {}
+            resolve(null);
+          };
+          im.src = url;
+        });
+      }
+
       async function putSharedMediaBlob(mediaId, blob, width = 0, height = 0) {
         if (!mediaId || !blob) return;
         const db = await openSharedDB();
@@ -4916,6 +5037,7 @@
       }
 
       function makeMiniThumbDataUrl(img) {
+        const c = document.createElement('canvas');
         try {
           const maxW = 96;
           const w = img.naturalWidth || img.width || 96;
@@ -4923,16 +5045,18 @@
           const ratio = Math.min(maxW / w, maxW / h, 1);
           const tw = Math.max(1, Math.round(w * ratio));
           const th = Math.max(1, Math.round(h * ratio));
-          const c = document.createElement('canvas');
           c.width = tw;
           c.height = th;
-          const g = c.getContext('2d');
+          const g = c.getContext('2d', { alpha: false });
           g.fillStyle = '#020617';
           g.fillRect(0, 0, tw, th);
           g.drawImage(img, 0, 0, tw, th);
           return c.toDataURL('image/jpeg', 0.72);
         } catch (_) {
           return '';
+        } finally {
+          c.width = 0;
+          c.height = 0;
         }
       }
 
@@ -4951,6 +5075,7 @@
       }
 
       function clearBatchQueue() {
+        releaseInactiveBatchItemSources(-1);
         state.batch.items = [];
         state.batch.activeIndex = -1;
         state.batch.pendingFiles = null;
@@ -5006,6 +5131,46 @@
         }
       }
 
+      let batchLazyLoadSeq = 1;
+      const BATCH_PLACEHOLDER_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52"><rect width="52" height="52" rx="6" fill="#0f172a"/><text x="26" y="32" text-anchor="middle" font-size="20">📷</text></svg>');
+
+      function releaseInactiveBatchItemSources(keepIdx) {
+        const items = state.batch.items || [];
+        items.forEach((it, idx) => {
+          if (idx !== keepIdx && it && it.file && it.source) {
+            if (typeof it.source.close === 'function') {
+              try { it.source.close(); } catch (_) {}
+            } else if (it.source instanceof HTMLImageElement) {
+              it.source.src = '';
+            }
+            it.source = null;
+          }
+        });
+      }
+
+      async function ensureBatchItemSource(item, maxDim = 1600) {
+        if (!item) return null;
+        if (item.source) {
+          return {
+            source: item.source,
+            width: item.width || item.source.naturalWidth || item.source.width || 1600,
+            height: item.height || item.source.naturalHeight || item.source.height || 1100,
+            isTemp: false,
+            cleanup: () => {}
+          };
+        }
+        if (!item.file) return null;
+        const decoded = await decodeBlobSubsampledLowMem(item.file, maxDim);
+        if (!decoded) return null;
+        return {
+          source: decoded.source,
+          width: item.width || decoded.width,
+          height: item.height || decoded.height,
+          isTemp: true,
+          cleanup: decoded.cleanup
+        };
+      }
+
       function switchToBatchItem(targetIdx, { saveCurrent = true } = {}) {
         const items = state.batch.items || [];
         if (items.length === 0) return;
@@ -5013,6 +5178,7 @@
         if (saveCurrent && state.batch.activeIndex >= 0 && state.batch.activeIndex < items.length) {
           saveCurrentCanvasToActiveBatchItem();
         }
+        releaseInactiveBatchItemSources(nextIdx);
         const item = items[nextIdx];
         state.batch.activeIndex = nextIdx;
         state.editReturn = null;
@@ -5056,6 +5222,35 @@
         updateExifStatusUI();
         updateContextBars();
         renderBatchStrip();
+
+        // Lazy-decode active slide on demand if backed by File (keeps RAM flat for 100+ photo queues on iPhone!)
+        if (!item.source && item.file) {
+          const seq = ++batchLazyLoadSeq;
+          decodeBlobSubsampledLowMem(item.file, 1600).then((decoded) => {
+            if (!decoded) return;
+            if (seq !== batchLazyLoadSeq || state.batch.activeIndex !== nextIdx) {
+              decoded.cleanup();
+              return;
+            }
+            item.source = decoded.source;
+            if (!item.width || !item.height) {
+              item.width = decoded.width;
+              item.height = decoded.height;
+            }
+            state.cad.source = item.source;
+            state.cad.width = item.width;
+            state.cad.height = item.height;
+            if (!item.thumbUrl || item.thumbUrl === BATCH_PLACEHOLDER_SVG) {
+              item.thumbUrl = makeMiniThumbDataUrl(item.source) || BATCH_PLACEHOLDER_SVG;
+              renderBatchStrip();
+            }
+            if (item.viewport && item.viewport.scale) {
+              renderMainCanvas();
+            } else {
+              fitCadToScreen();
+            }
+          });
+        }
       }
 
       function advanceToNextPendingBatchItem() {
@@ -5076,35 +5271,59 @@
         const defaultFloor = String(state.sharedCtx.floor || '').trim().toUpperCase();
         const defaultTags = Array.isArray(state.sharedCtx.tags) ? [...state.sharedCtx.tags] : [];
         const created = [];
-        for (const file of files) {
+        const lazyMode = files.length > (IS_IOS_DEVICE ? 3 : 8);
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
           try {
             const exifMeta = await extractPhotoDateMeta(file);
-            const url = URL.createObjectURL(file);
-            const img = await new Promise((resolve, reject) => {
-              const im = new Image();
-              im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
-              im.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
-              im.src = url;
-            });
-            created.push({
-              id: genId('batch'),
-              source: img,
-              thumbUrl: makeMiniThumbDataUrl(img),
-              width: img.naturalWidth || img.width || 1600,
-              height: img.naturalHeight || img.height || 1100,
-              name: file.name || '現場照片',
-              photoIsoDate: exifMeta.isoDate || '',
-              photoDateSource: exifMeta.dateSource || '',
-              hasGps: Boolean(exifMeta.hasGps),
-              layers: [],
-              annotations: [],
-              viewport: null,
-              floor: defaultFloor,
-              tags: [...defaultTags],
-              dateOverride: '',
-              exportedLocal: false,
-              archivedProject: false
-            });
+            if (lazyMode) {
+              const dims = await peekImageDimensions(file);
+              created.push({
+                id: genId('batch'),
+                file,
+                source: null,
+                thumbUrl: BATCH_PLACEHOLDER_SVG,
+                width: (dims && dims.width) || 1600,
+                height: (dims && dims.height) || 1100,
+                name: file.name || '現場照片',
+                photoIsoDate: exifMeta.isoDate || '',
+                photoDateSource: exifMeta.dateSource || '',
+                hasGps: Boolean(exifMeta.hasGps),
+                layers: [],
+                annotations: [],
+                viewport: null,
+                floor: defaultFloor,
+                tags: [...defaultTags],
+                dateOverride: '',
+                exportedLocal: false,
+                archivedProject: false
+              });
+              if ((i + 1) % 6 === 0) await sleepMs(IS_IOS_DEVICE ? 15 : 0);
+            } else {
+              const decoded = await decodeBlobSubsampledLowMem(file, 1600);
+              if (!decoded) continue;
+              created.push({
+                id: genId('batch'),
+                file,
+                source: decoded.source,
+                thumbUrl: makeMiniThumbDataUrl(decoded.source) || BATCH_PLACEHOLDER_SVG,
+                width: decoded.width || 1600,
+                height: decoded.height || 1100,
+                name: file.name || '現場照片',
+                photoIsoDate: exifMeta.isoDate || '',
+                photoDateSource: exifMeta.dateSource || '',
+                hasGps: Boolean(exifMeta.hasGps),
+                layers: [],
+                annotations: [],
+                viewport: null,
+                floor: defaultFloor,
+                tags: [...defaultTags],
+                dateOverride: '',
+                exportedLocal: false,
+                archivedProject: false
+              });
+            }
           } catch (_) {
             // Skip unreadable image file
           }
@@ -6076,22 +6295,45 @@
         return getWatermarkPreviewString();
       }
 
-      function buildExportCanvasForItem(cadObj, layersArr, annotationsArr, watermarkText = '') {
-        const out = document.createElement('canvas');
-        out.width = (cadObj && cadObj.width) || 1600;
-        out.height = (cadObj && cadObj.height) || 1100;
-        const g = out.getContext('2d');
+      let _sharedExportOutCanvas = null;
+      let _sharedExportThumbCanvas = null;
+
+      function releaseSharedExportCanvases() {
+        if (_sharedExportOutCanvas) {
+          _sharedExportOutCanvas.width = 0;
+          _sharedExportOutCanvas.height = 0;
+        }
+        if (_sharedExportThumbCanvas) {
+          _sharedExportThumbCanvas.width = 0;
+          _sharedExportThumbCanvas.height = 0;
+        }
+      }
+
+      function buildExportCanvasForItem(cadObj, layersArr, annotationsArr, watermarkText = '', maxExportDim = 0, reuseSingleton = false) {
+        const baseW = (cadObj && cadObj.width) || 1600;
+        const baseH = (cadObj && cadObj.height) || 1100;
+        const scale = (maxExportDim > 0 && Math.max(baseW, baseH) > maxExportDim)
+          ? (maxExportDim / Math.max(baseW, baseH))
+          : 1;
+        const out = reuseSingleton
+          ? (_sharedExportOutCanvas || (_sharedExportOutCanvas = document.createElement('canvas')))
+          : document.createElement('canvas');
+        out.width = Math.max(1, Math.round(baseW * scale));
+        out.height = Math.max(1, Math.round(baseH * scale));
+        const g = out.getContext('2d', { alpha: false });
+        g.save();
+        g.scale(scale, scale);
 
         // Fill white background first so high-quality JPG never renders black transparent edges
         g.fillStyle = '#ffffff';
-        g.fillRect(0, 0, out.width, out.height);
+        g.fillRect(0, 0, baseW, baseH);
 
         // 1. CAD / Photo Base
         if (cadObj && cadObj.source) {
-          g.drawImage(cadObj.source, 0, 0, out.width, out.height);
+          g.drawImage(cadObj.source, 0, 0, baseW, baseH);
         } else {
           g.fillStyle = '#0f172a';
-          g.fillRect(0, 0, out.width, out.height);
+          g.fillRect(0, 0, baseW, baseH);
         }
 
         // 2. Photo Layers (with soft outline shadow)
@@ -6109,7 +6351,7 @@
           const label = watermarkText.trim();
           const sizeRatioMap = { sm: 0.014, md: 0.018, lg: 0.025 };
           const ratio = sizeRatioMap[state.watermark.size] || 0.018;
-          const fontSize = Math.max(16, Math.round(out.width * ratio));
+          const fontSize = Math.max(16, Math.round(baseW * ratio));
           const pos = state.watermark.pos || 'br';
           const style = state.watermark.style || 'dark';
 
@@ -6124,8 +6366,8 @@
 
           const isLeft = pos === 'bl' || pos === 'tl';
           const isTop = pos === 'tl' || pos === 'tr';
-          const bx = isLeft ? margin : Math.max(margin, out.width - boxW - margin);
-          const by = isTop ? margin : Math.max(margin, out.height - boxH - margin);
+          const bx = isLeft ? margin : Math.max(margin, baseW - boxW - margin);
+          const by = isTop ? margin : Math.max(margin, baseH - boxH - margin);
 
           g.textBaseline = 'middle';
           g.textAlign = 'left';
@@ -6160,6 +6402,7 @@
           g.restore();
         }
 
+        g.restore();
         return out;
       }
 
@@ -6312,41 +6555,49 @@
         }
       }
 
-      async function canvasToBlobAndThumb(srcCanvas, maxDim = 1600, quality = 0.82, thumbMax = 160, thumbQuality = 0.62) {
+      async function canvasToBlobAndThumb(srcCanvas, maxDim = 1600, quality = 0.82, thumbMax = 160, thumbQuality = 0.62, releaseAfter = true) {
         let w = srcCanvas.width;
         let h = srcCanvas.height;
-        if (w > maxDim || h > maxDim) {
-          const ratio = Math.min(maxDim / w, maxDim / h);
-          w = Math.max(1, Math.round(w * ratio));
-          h = Math.max(1, Math.round(h * ratio));
-        }
-        const tmp = document.createElement('canvas');
-        tmp.width = w;
-        tmp.height = h;
-        const thumbCanvas = document.createElement('canvas');
+        const needsResize = w > maxDim || h > maxDim;
+        const thumbCanvas = _sharedExportThumbCanvas || (_sharedExportThumbCanvas = document.createElement('canvas'));
+        let tmp = null;
         try {
-          const g = tmp.getContext('2d');
-          g.fillStyle = '#ffffff';
-          g.fillRect(0, 0, w, h);
-          g.drawImage(srcCanvas, 0, 0, w, h);
-          const blob = await canvasToBlobAsync(tmp, 'image/jpeg', quality);
+          let encodeTarget = srcCanvas;
+          if (needsResize) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+            tmp = document.createElement('canvas');
+            tmp.width = w;
+            tmp.height = h;
+            const g = tmp.getContext('2d', { alpha: false });
+            g.fillStyle = '#ffffff';
+            g.fillRect(0, 0, w, h);
+            g.drawImage(srcCanvas, 0, 0, w, h);
+            encodeTarget = tmp;
+          }
+          const blob = await canvasToBlobAsync(encodeTarget, 'image/jpeg', quality);
 
           const tScale = Math.min(1, thumbMax / Math.max(w, h));
           const tw = Math.max(1, Math.round(w * tScale));
           const th = Math.max(1, Math.round(h * tScale));
           thumbCanvas.width = tw;
           thumbCanvas.height = th;
-          const tg = thumbCanvas.getContext('2d');
+          const tg = thumbCanvas.getContext('2d', { alpha: false });
           tg.fillStyle = '#ffffff';
           tg.fillRect(0, 0, tw, th);
-          tg.drawImage(tmp, 0, 0, tw, th);
+          tg.drawImage(encodeTarget, 0, 0, tw, th);
           const thumbUrl = thumbCanvas.toDataURL('image/jpeg', thumbQuality);
           return { blob, thumbUrl, width: w, height: h };
         } finally {
-          tmp.width = 0;
-          tmp.height = 0;
-          thumbCanvas.width = 0;
-          thumbCanvas.height = 0;
+          if (tmp) {
+            tmp.width = 0;
+            tmp.height = 0;
+          }
+          if (releaseAfter) {
+            thumbCanvas.width = 0;
+            thumbCanvas.height = 0;
+          }
         }
       }
 
@@ -7133,18 +7384,22 @@
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
           const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
+          const loaded = await ensureBatchItemSource(it, 2400);
+          if (!loaded) continue;
           const outCanvas = buildExportCanvasForItem(
-            { source: it.source, width: it.width, height: it.height },
+            { source: loaded.source, width: loaded.width, height: loaded.height },
             it.layers,
             it.annotations,
-            meta.watermarkText
+            meta.watermarkText,
+            2400,
+            true
           );
+          loaded.cleanup();
           let blob = null;
           try {
             blob = await canvasToBlobAsync(outCanvas, 'image/jpeg', 0.95);
           } finally {
-            outCanvas.width = 0;
-            outCanvas.height = 0;
+            if (IS_IOS_DEVICE) releaseSharedExportCanvases();
           }
           if (!blob) continue;
           let fname = buildFilenameWithMeta(meta.date, meta.floor, meta.tags, String(i + 1).padStart(2, '0'));
@@ -7159,8 +7414,9 @@
           it.exportedLocal = true;
           it.floor = meta.floor;
           it.tags = [...meta.tags];
-          await yieldToMain();
+          await sleepMs(IS_IOS_DEVICE ? 50 : 0);
         }
+        releaseSharedExportCanvases();
         renderBatchStrip();
 
         if (files.length === 0) {
@@ -7229,69 +7485,33 @@
         el.saveExportModal.classList.add('hidden');
         showToast(`正在低記憶體分批壓縮並歸檔 ${items.length} 張照片...`, 0);
 
-        const renderedList = [];
+        const CHUNK_SIZE = IS_IOS_DEVICE ? 2 : 10;
+        const CHECKPOINT_SIZE = IS_IOS_DEVICE ? 5 : 25;
+        const PER_ITEM_BREATHER_MS = IS_IOS_DEVICE ? 75 : 0;
+        const CHUNK_GC_BREATHER_MS = IS_IOS_DEVICE ? 240 : 10;
+
         const pendingMediaBatch = [];
-        const CHUNK_SIZE = 15;
+        const pendingCheckpoint = [];
+        const dateSet = new Set();
+        let savedProjName = '專案';
+        let savedTotal = 0;
 
-        try {
-          for (let i = 0; i < items.length; i++) {
-            const it = items[i];
-            const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
-            showToast(`⏳ 正在壓縮並歸檔 ${i + 1} / ${items.length} 張...`, 0);
-            const outCanvas = buildExportCanvasForItem(
-              { source: it.source, width: it.width, height: it.height },
-              it.layers,
-              it.annotations,
-              meta.watermarkText
-            );
-            let mediaRes = null;
-            try {
-              mediaRes = await canvasToBlobAndThumb(outCanvas, 1600, 0.82);
-            } finally {
-              outCanvas.width = 0;
-              outCanvas.height = 0;
-            }
-            if (mediaRes && mediaRes.blob) {
-              const mediaId = genId('med');
-              pendingMediaBatch.push({ mediaId, blob: mediaRes.blob, width: mediaRes.width, height: mediaRes.height });
-              renderedList.push({
-                item: it,
-                date: meta.date,
-                floor: meta.floor || fallbackFloor,
-                tags: meta.tags,
-                mediaId,
-                url: MEDIA_URI_PREFIX + mediaId,
-                thumbUrl: mediaRes.thumbUrl
-              });
-            }
-            if (pendingMediaBatch.length >= CHUNK_SIZE) {
-              await putSharedMediaBatch(pendingMediaBatch);
-              pendingMediaBatch.length = 0;
-            }
-            await yieldToMain();
-          }
-
+        const flushCheckpoint = async () => {
           if (pendingMediaBatch.length > 0) {
             await putSharedMediaBatch(pendingMediaBatch);
             pendingMediaBatch.length = 0;
           }
-
-          if (renderedList.length === 0) {
-            showToast('沒有可歸檔的有效相片', 1800);
-            return;
-          }
-
-          const dateSet = new Set();
-          let savedProjName = '專案';
+          if (pendingCheckpoint.length === 0) return;
+          const chunk = pendingCheckpoint.splice(0, pendingCheckpoint.length);
 
           await mutateSharedMasterDB((payload) => {
-            renderedList.forEach(r => {
+            chunk.forEach(r => {
               r.tags.forEach(t => { if (!payload.customTags.includes(t)) payload.customTags.push(t); });
             });
 
             let proj = payload.projects.find(p => p.id === targetProjId) || payload.projects[0];
             if (!proj) {
-              const firstDate = renderedList[0]?.date || todayISO();
+              const firstDate = chunk[0]?.date || todayISO();
               proj = {
                 id: genId('proj'),
                 name: '預設工程專案',
@@ -7308,9 +7528,8 @@
             if (!Array.isArray(proj.records)) proj.records = [];
             savedProjName = proj.name;
 
-            // Group batch items by each photo's own EXIF/file shooting date
             const byDate = new Map();
-            renderedList.forEach(r => {
+            chunk.forEach(r => {
               dateSet.add(r.date);
               if (!byDate.has(r.date)) byDate.set(r.date, []);
               byDate.get(r.date).push(r);
@@ -7334,7 +7553,6 @@
                 source: 'cad'
               }));
 
-              // Reuse existing same-date & same-type & same-trade record if present; otherwise create a clean new record for that shooting date
               let targetRec = proj.records.find(r => r.date === recDate && r.type === type && r.trade === trade);
               if (targetRec) {
                 if (!Array.isArray(targetRec.beforePhotos)) targetRec.beforePhotos = [];
@@ -7376,21 +7594,95 @@
             if (sortedDates.length > 0) payload.selectedDate = sortedDates[sortedDates.length - 1];
           });
 
-          renderedList.forEach(r => {
+          chunk.forEach(r => {
             r.item.archivedProject = true;
             r.item.floor = r.floor;
             r.item.tags = [...r.tags];
           });
+        };
+
+        try {
+          releaseInactiveBatchItemSources(state.batch.activeIndex);
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const meta = resolveBatchItemMeta(it, fallbackFloor, fallbackTags);
+            showToast(`⏳ 正在壓縮並歸檔 ${i + 1} / ${items.length} 張（已存 ${savedTotal} 張）...`, 0);
+            const loaded = await ensureBatchItemSource(it, 1600);
+            if (!loaded) continue;
+
+            let mediaRes = null;
+            try {
+              const outCanvas = buildExportCanvasForItem(
+                { source: loaded.source, width: loaded.width, height: loaded.height },
+                it.layers,
+                it.annotations,
+                meta.watermarkText,
+                1600,
+                true
+              );
+              loaded.cleanup();
+              mediaRes = await canvasToBlobAndThumb(outCanvas, 1600, 0.82, 160, 0.62, false);
+            } catch (_) {
+              loaded.cleanup();
+              mediaRes = null;
+            }
+
+            if (mediaRes && mediaRes.blob) {
+              const mediaId = genId('med');
+              pendingMediaBatch.push({ mediaId, blob: mediaRes.blob, width: mediaRes.width, height: mediaRes.height });
+              pendingCheckpoint.push({
+                item: it,
+                date: meta.date,
+                floor: meta.floor || fallbackFloor,
+                tags: meta.tags,
+                mediaId,
+                url: MEDIA_URI_PREFIX + mediaId,
+                thumbUrl: mediaRes.thumbUrl
+              });
+              savedTotal++;
+            }
+
+            if (pendingMediaBatch.length >= CHUNK_SIZE) {
+              await putSharedMediaBatch(pendingMediaBatch);
+              pendingMediaBatch.length = 0;
+              if (IS_IOS_DEVICE) {
+                releaseSharedExportCanvases();
+                await sleepMs(CHUNK_GC_BREATHER_MS);
+              }
+            }
+
+            if (pendingCheckpoint.length >= CHECKPOINT_SIZE) {
+              showToast(`💾 分段安全存檔中（已完成 ${savedTotal} / ${items.length} 張）...`, 0);
+              await flushCheckpoint();
+              releaseSharedExportCanvases();
+              await sleepMs(CHUNK_GC_BREATHER_MS);
+            } else {
+              await sleepMs(PER_ITEM_BREATHER_MS);
+            }
+          }
+
+          if (pendingMediaBatch.length > 0 || pendingCheckpoint.length > 0) {
+            await flushCheckpoint();
+          }
+
+          if (savedTotal === 0) {
+            showToast('沒有可歸檔的有效相片', 1800);
+            return;
+          }
+
           renderBatchStrip();
-          showToast(`✔ 已依各自拍照日歸檔全部 ${renderedList.length} 張至「${savedProjName}」（共 ${dateSet.size} 個日期）`, 2600);
+          showToast(`✔ 已依各自拍照日歸檔全部 ${savedTotal} 張至「${savedProjName}」（共 ${dateSet.size} 個日期）`, 2600);
         } catch (err) {
           console.error('archiveBatchAllToProject failed:', err);
           if (err && err.name === 'QuotaExceededError') {
-            alert('瀏覽器儲存空間不足（QuotaExceededError），請先備份並清理舊專案後再試。');
+            alert(`瀏覽器儲存空間不足（已先保存 ${savedTotal} 張），請先備份並清理舊專案後再試。`);
           } else {
-            alert('批次歸檔失敗：' + (err?.message || err));
+            alert(`批次歸檔中斷（已先保存 ${savedTotal} 張）：` + (err?.message || err));
           }
-          showToast('⚠ 批次歸檔中斷', 2000);
+          renderBatchStrip();
+          showToast(`⚠ 批次歸檔中斷（已保存 ${savedTotal} 張）`, 2400);
+        } finally {
+          releaseSharedExportCanvases();
         }
       }
 
