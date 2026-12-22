@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>工地 CAD 疊圖與局部裁切標註畫布 v3.12</title>
+  <title>工地 CAD 疊圖與局部裁切標註畫布 v4.0</title>
   <style>
     /* ==================== 1. Design Tokens & Base Reset ==================== */
     :root {
@@ -796,6 +796,19 @@
       background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.55);
       color: #38bdf8;
+    }
+
+    /* v4 Action vs Mode visual distinction (Import actions vs persistent canvas modes) */
+    .mode-tab.is-action {
+      color: #cbd5e1;
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    .mode-tab.is-action:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(165, 180, 252, 0.6);
+      color: #e0e7ff;
     }
 
     /* Small Portrait Tweaks */
@@ -2263,7 +2276,7 @@
 
       <div class="top-meta-row">
         <div class="status-strip">
-          <span class="version-badge" title="程式版本">v3.12</span>
+          <span class="version-badge" title="程式版本">v4.0</span>
           <span id="cadFileName" class="cad-name">尚未匯入底圖</span>
           <span id="gpsWarnPill" class="gps-warn-pill hidden" title="匯入的照片未偵測到 GPS 座標資訊">
             <span>⚠</span>
@@ -2381,21 +2394,21 @@
           </div>
         </div>
 
-        <!-- 4 Main Mode Tabs -->
+        <!-- 4 Main Controls: Visually Separated Import Actions vs Persistent Modes (v4 UX) -->
         <nav class="mode-tabs" id="modeTabs">
-          <button class="mode-tab" data-mode="loadPhoto" title="從照片圖庫載入照片作為畫布主畫面">
+          <button class="mode-tab is-action" data-mode="loadPhoto" title="從照片圖庫載入照片作為畫布主畫面（支援複選批次）">
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             <span>載入照片</span>
           </button>
-          <button class="mode-tab" data-mode="importPhoto" title="選取照片裁切後疊加於目前底圖上">
+          <button class="mode-tab is-action" data-mode="importPhoto" title="選取照片裁切後疊加於目前底圖上">
             <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/><circle cx="8" cy="8.5" r="1.2"/><polyline points="16 12 12.5 9 6 15"/></svg>
             <span>疊加照片</span>
           </button>
-          <button class="mode-tab" data-mode="layer">
+          <button class="mode-tab" data-mode="layer" title="切換圖層編輯模式（拖曳移動／縮放／旋轉疊加照片）">
             <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span>圖層編輯</span>
           </button>
-          <button class="mode-tab" data-mode="draw">
+          <button class="mode-tab" data-mode="draw" title="切換標註繪圖模式（箭頭／文字／雲朵／直線）">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
             <span>標註繪圖</span>
           </button>
@@ -2760,7 +2773,7 @@
       'use strict';
 
       /* ==================== A. Constants & Default Phrases ==================== */
-      const APP_VERSION = 'v3.12';
+      const APP_VERSION = 'v4.0';
       const IS_IOS_DEVICE = /iPad|iPhone|iPod/i.test(navigator.userAgent || '')
         || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
       const MEDIA_KEY_PREFIX = 'media_';
@@ -3669,14 +3682,21 @@
         g.restore();
       }
 
-      function drawPhotoLayerWithShadow(g, layer, pixelRatio = 1) {
+      function drawPhotoLayerWithShadow(g, layer, pixelRatio = 1, fastMode = false) {
         g.save();
         g.translate(layer.x, layer.y);
         g.rotate(layer.rotation || 0);
-        g.shadowColor = 'rgba(15, 23, 42, 0.38)';
-        g.shadowBlur = 18 * pixelRatio;
-        g.shadowOffsetX = 0;
-        g.shadowOffsetY = 4 * pixelRatio;
+        if (fastMode) {
+          // v4 60fps fast interactive drop-shadow (avoids expensive per-frame Gaussian shadowBlur on mobile GPUs)
+          const pad = Math.max(2, 4 / Math.max(0.25, state.viewport.scale || 1));
+          g.fillStyle = 'rgba(15, 23, 42, 0.28)';
+          g.fillRect(-layer.w / 2 + pad * 0.6, -layer.h / 2 + pad, layer.w, layer.h);
+        } else {
+          g.shadowColor = 'rgba(15, 23, 42, 0.38)';
+          g.shadowBlur = 18 * pixelRatio;
+          g.shadowOffsetX = 0;
+          g.shadowOffsetY = 4 * pixelRatio;
+        }
         g.drawImage(layer.croppedCanvas, -layer.w / 2, -layer.h / 2, layer.w, layer.h);
         g.restore();
       }
@@ -3687,6 +3707,7 @@
         const dpr = window.devicePixelRatio || 1;
         const cw = el.mainCanvas.width / dpr;
         const ch = el.mainCanvas.height / dpr;
+        const isInteracting = Boolean((typeof dragOp !== 'undefined' && dragOp) || (typeof pinchState !== 'undefined' && pinchState));
 
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3701,10 +3722,10 @@
           ctx.drawImage(state.cad.source, 0, 0, state.cad.width, state.cad.height);
         }
 
-        // 2. Photo Layers (with soft outline shadow)
+        // 2. Photo Layers (fast drop-shadow during drag/pinch/pan; full shadowBlur when settled or exporting)
         const shadowScale = dpr * state.viewport.scale;
         for (const layer of state.layers) {
-          drawPhotoLayerWithShadow(ctx, layer, shadowScale);
+          drawPhotoLayerWithShadow(ctx, layer, shadowScale, isInteracting);
         }
 
         // 3. Vector Annotations
@@ -4575,8 +4596,11 @@
         ));
       }
 
+      // v4 Persistent Single IndexedDB Connection (eliminates repeated open/close latency on every read/write)
+      let sharedDbSingletonPromise = null;
       function openSharedDB() {
-        return new Promise((resolve, reject) => {
+        if (sharedDbSingletonPromise) return sharedDbSingletonPromise;
+        sharedDbSingletonPromise = new Promise((resolve, reject) => {
           const req = indexedDB.open(UNIFIED_DB_NAME, 1);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
@@ -4584,9 +4608,21 @@
               db.createObjectStore(UNIFIED_STORE, { keyPath: 'id' });
             }
           };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const db = req.result;
+            db.onclose = () => { sharedDbSingletonPromise = null; };
+            db.onversionchange = () => {
+              try { db.close(); } catch (_) {}
+              sharedDbSingletonPromise = null;
+            };
+            resolve(db);
+          };
+          req.onerror = () => {
+            sharedDbSingletonPromise = null;
+            reject(req.error);
+          };
         });
+        return sharedDbSingletonPromise;
       }
 
       function yieldToMain() {
@@ -4715,66 +4751,54 @@
       async function putSharedMediaBlob(mediaId, blob, width = 0, height = 0) {
         if (!mediaId || !blob) return;
         const db = await openSharedDB();
-        try {
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(UNIFIED_STORE, 'readwrite');
-            tx.objectStore(UNIFIED_STORE).put({
-              id: MEDIA_KEY_PREFIX + mediaId,
-              blob,
-              width,
-              height,
-              updatedAt: Date.now()
-            });
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => reject(tx.error);
-            tx.onabort = () => reject(tx.error || new Error('Media write aborted'));
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+          tx.objectStore(UNIFIED_STORE).put({
+            id: MEDIA_KEY_PREFIX + mediaId,
+            blob,
+            width,
+            height,
+            updatedAt: Date.now()
           });
-        } finally {
-          db.close();
-        }
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Media write aborted'));
+        });
       }
 
       async function putSharedMediaBatch(entries) {
         if (!Array.isArray(entries) || entries.length === 0) return;
         const db = await openSharedDB();
-        try {
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(UNIFIED_STORE, 'readwrite');
-            const store = tx.objectStore(UNIFIED_STORE);
-            const now = Date.now();
-            entries.forEach((e) => {
-              if (!e || !e.mediaId || !e.blob) return;
-              store.put({
-                id: MEDIA_KEY_PREFIX + e.mediaId,
-                blob: e.blob,
-                width: e.width || 0,
-                height: e.height || 0,
-                updatedAt: now
-              });
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(UNIFIED_STORE, 'readwrite');
+          const store = tx.objectStore(UNIFIED_STORE);
+          const now = Date.now();
+          entries.forEach((e) => {
+            if (!e || !e.mediaId || !e.blob) return;
+            store.put({
+              id: MEDIA_KEY_PREFIX + e.mediaId,
+              blob: e.blob,
+              width: e.width || 0,
+              height: e.height || 0,
+              updatedAt: now
             });
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => reject(tx.error);
-            tx.onabort = () => reject(tx.error || new Error('Batch media write aborted'));
           });
-        } finally {
-          db.close();
-        }
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Batch media write aborted'));
+        });
       }
 
       async function getSharedMediaBlob(mediaId) {
         if (!mediaId) return null;
         try {
           const db = await openSharedDB();
-          try {
-            return await new Promise((resolve, reject) => {
-              const tx = db.transaction(UNIFIED_STORE, 'readonly');
-              const req = tx.objectStore(UNIFIED_STORE).get(MEDIA_KEY_PREFIX + mediaId);
-              req.onsuccess = () => resolve(req.result && req.result.blob ? req.result.blob : null);
-              req.onerror = () => reject(req.error);
-            });
-          } finally {
-            db.close();
-          }
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(UNIFIED_STORE, 'readonly');
+            const req = tx.objectStore(UNIFIED_STORE).get(MEDIA_KEY_PREFIX + mediaId);
+            req.onsuccess = () => resolve(req.result && req.result.blob ? req.result.blob : null);
+            req.onerror = () => reject(req.error);
+          });
         } catch (err) {
           console.warn('getSharedMediaBlob failed:', err);
           return null;
@@ -4861,7 +4885,6 @@
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => reject(req.error);
           });
-          db.close();
           const payload = (rec && rec.payload && Array.isArray(rec.payload.projects))
             ? rec.payload
             : createDefaultMasterPayload();
@@ -4919,7 +4942,6 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
-        db.close();
         state.sharedDbCache = payload;
 
         try {
@@ -8141,7 +8163,6 @@
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => reject(req.error);
           });
-          db.close();
           return rec ? rec.payload : null;
         } catch (_) {
           return null;
